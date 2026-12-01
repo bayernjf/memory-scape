@@ -20,7 +20,7 @@
 | MS-10 | 双模式方案定稿（沙盘 + 第一人称） | done | p1 | owner | 已定：沙盘为入口/编辑器/分享物，第一人称为进入/体验/轻量录入；共用 SceneGraph；见 `ADR-0005` | `docs/prd/PRD.md` §8.6、`ADR-0005` | 2026-12-01 |
 | MS-11 | M0.1 渲染库对比与 ADR-0003 回写 | done | p1 | self | Spark 2.4.0 vs GaussianSplats3D 0.4.7，同一 playroom-7k 样本；选定 Spark 为 M1 主库，附 M0.2 性能 gate | `docs/design/M0.1-渲染库对比报告.md`、`ADR-0003`、`spikes/m0-1/artifacts/` | 2026-12-02 |
 | MS-12 | M0.2 双模式运行时 | done | p1 | self | `.mscene`/文件夹加载、沙盘/第一人称相机 rig、SDF 剖屋、动态分辨率、HUD、60 s 基准；沙盘 gate 通过，空间漂移 0.0000 m | `docs/design/M0.2-双模式运行时报告.md`、`web/`、`web/artifacts/summary-m02.json` | 2026-12-02 |
-| MS-13 | 第一人称 1.0x 30fps 风险 | open | p1 | self | 60 s 28.8 FPS / P95 40.5 ms，复测 28.4 / 42.0 ms；0.55x 约 41.2 / 31 ms；M0.3 前做 1.2M splats 或 `.spz`/LOD 对照，或确认自适应验收口径 | `docs/design/M0.2-双模式运行时报告.md` §3.2 | 2026-12-02 |
+| MS-13 | 第一人称 1.0x 30fps 风险 | done | p1 | self | 1.2M splats 对照：第一人称 59.9 FPS / P95 19.3 ms、沙盘 59.6 / 19.7 ms，双模式约 2× 余量过 30 fps；M1 资产预算锁定约 1.2M | `docs/design/M0.2-双模式运行时报告.md` §3.3、`web/artifacts/report-m02-*-1p2m.json` | 2026-12-02 |
 <!-- /tier:todos -->
 
 ## 当前状态（2026-12-02）
@@ -32,18 +32,19 @@
 - M1 边界：单场景（一个房间或院子）→ 沙盘布景 → 物件热点 → 进入第一人称做 AI 访谈 → 导出 60 秒混合镜头短片；不做多场景、多人协作、通用编辑器。
 - 文档：立项/PRD 已迁入 `docs/prd/PRD.md`；M0/M1 技术设计 v0.4 已落 `docs/design/M0-M1-技术设计.md`，5 条 ADR 均已确认；BayJF 只保留 Tier 与产品目录登记。
 - M0.1 渲染选型：Spark 2.4.0 为 M1 主库；GaussianSplats3D 0.4.7 保留为对照。证据 `docs/design/M0.1-渲染库对比报告.md` 与 `spikes/m0-1/artifacts/`。
-- M0.2 双模式运行：`web/` 原型可加载 `.mscene`（文件夹/zip）、切换沙盘/第一人称、SDF 剖屋、动态分辨率；60 s 沙盘 gate 通过（45.6 FPS / P95 27.5 ms），第一人称 1.0x 28.8 FPS / 40.5 ms 未达标，列为 M1 前置风险。
+- M0.2 双模式运行：`web/` 原型可加载 `.mscene`（文件夹/zip）、切换沙盘/第一人称、SDF 剖屋、动态分辨率；60 s 沙盘 gate 通过（45.6 FPS / P95 27.5 ms），第一人称 1.0x（1.73M）28.8 FPS / 40.5 ms。
+- M1 资产预算：1.2M splats 对照（`playroom-1p2m`）第一人称 59.9 FPS / P95 19.3 ms、沙盘 59.6 / 19.7 ms；M1 锁定约 1.2M splats，`.spz` 只省传输。
 - 设计基线：双模式共用 SceneGraph；`.mscene`（不可变场景包）+ `.mproject`（可编辑记忆/故事）；M0 不内置 3DGS 重建；本地优先、AI 只发文本；M1 光照只做外观预设。
 - 边界：与 BayJF BJ-07 的 3DGS 视觉入口是两个独立产品，不合并、不共用渲染/资产管线。
 
 ## 下一步
 
 1. M0.3：物件代理、变换、热点草稿与 IndexedDB/OPFS。
-2. MS-13：M0.3 前用 1.2M splats 或 `.spz`/LOD 做第一人称对照；若仍不达标，和 owner 确认 M1 第一人称是否改为“自适应稳态 ≥30 fps”。
-3. M0.4：M0 验收，记录双模式性能/成本与导入导出。
+2. M0.4：M0 验收，记录双模式性能/成本与导入导出；M1 按约 1.2M splats 资产预算执行。
 
 ## 最近变更
 
+- 2026-12-02：MS-13 完成。1.2M splats 确定性降采样对照通过：第一人称 59.9 FPS / P95 19.3 ms、沙盘 59.6 / 19.7 ms；M1 资产预算锁定约 1.2M。
 - 2026-12-02：M0.2 完成（MS-12）。`web/` Vite 原型实现 `.mscene`/文件夹加载、沙盘/第一人称相机 rig、SDF 剖屋、动态分辨率与 HUD；60 s 沙盘 gate 通过（45.6 FPS / P95 27.5 ms，空间漂移 0.0000 m）；第一人称 1.0x 28.8 FPS / 40.5 ms 未达标，登记 MS-13。
 - 2026-12-02：M0.1 完成（MS-11）。同一 `playroom-7k` 样本对比 Spark 2.4.0 与 GaussianSplats3D 0.4.7；Spark 因实时 SDF 剖屋、低内存与低加载成本选为 M1 主库；`ADR-0003` 更新为 accepted（附 M0.2 性能 gate）；新增 `docs/design/M0.1-渲染库对比报告.md` 与 `spikes/m0-1/`。
 - 2026-12-02：M0.1 工程细节修正。GS3D GPU 排序路径黑屏（`instanceCount=0`），改用 CPU/WASM 排序；统一第一人称相机世界姿态，消除 90° 侧倾；`measure.mjs` 修正剖屋拍摄顺序并新增固定相机基准。

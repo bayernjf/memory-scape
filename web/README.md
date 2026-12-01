@@ -36,6 +36,17 @@ playroom/
 npm run scene:pack
 ```
 
+从大样本做确定性等距降采样（M1 预算对照用）：
+
+```bash
+npm run scene:downsample -- \
+  --input public/scenes/playroom/splats/playroom-7k.splat \
+  --output public/scenes/playroom-1p2m/splats/playroom-1p2m.splat \
+  --count 1200000
+```
+
+`playroom-1p2m/scene.json` 是 1.2M splats 对照场景；二进制样本由上述命令本地生成。
+
 `scene.json` 关键字段：
 
 | 字段 | 说明 |
@@ -58,6 +69,17 @@ npm run scene:pack
 - **动态画质**：`QualityController` 用滚动 P95 调分辨率；`Auto` 会在 P95 连续超过 35 ms 时降档，连续 4 s 低于 24 ms 时升档；也可手动选 1.0/0.85/0.7/0.5。
 - **性能 HUD**：FPS、滚动 P95、模式、分辨率、画质、剖屋状态、Heap、load/first-frame/splats。
 - **基准**：60 s 沙盘固定、60 s 沙盘环绕、60 s 第一人称固定；生成 JSON 与 `summary-m02.json`。
+
+## 性能预算对照
+
+`playroom-1p2m` 用 1.2M splats 验证第一人称预算，60 s 固定相机（1080p、1.0x、自适应关）：
+
+| 场景 | 平均 FPS | P95 |
+|---|---:|---:|
+| 沙盘固定 | 59.6 | 19.7 ms |
+| 第一人称固定 | 59.9 | 19.3 ms |
+
+详见 `docs/design/M0.2-双模式运行时报告.md` §3.3。
 
 ## M0.2 基准
 
