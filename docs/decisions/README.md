@@ -2,7 +2,7 @@
 
 架构决策记录（Architecture Decision Record）。编号从 `ADR-0001` 开始，递增，不覆盖历史。
 
-格式建议：
+格式：
 
 ```text
 # ADR-000N — 标题
@@ -14,4 +14,14 @@
 - 替代方案：
 ```
 
-当前还没有 ADR。M0/M1 的采集路线、隐私模式、场景资产格式、渲染栈、AI 访谈与叙事生成边界确定后，逐条登记。
+## 当前 ADR
+
+| ADR | 主题 | 状态 | 日期 |
+|---|---|---|---|
+| [ADR-0001](ADR-0001-scene-project-separation.md) | 场景资产与记忆/故事分层（`.mscene` + `.mproject`） | accepted | 2026-12-01 |
+| [ADR-0002](ADR-0002-local-first.md) | 本地优先与云端 AI 边界 | accepted | 2026-12-01 |
+| [ADR-0003](ADR-0003-renderer-baseline.md) | M0/M1 渲染基线：WebGL2 + 适配器 + Spark 2.4.0 | accepted（附 M0.2 性能 gate） | 2026-12-01 / 更新 2026-12-02 |
+| [ADR-0004](ADR-0004-lighting-presets.md) | M1 时间/光照采用外观预设 | accepted | 2026-12-01 |
+| [ADR-0005](ADR-0005-dual-mode.md) | 双模式：沙盘为主，第一人称进入 | accepted | 2026-12-01 |
+
+> `ADR-0001`～`0005` 均已确认；`ADR-0003` 在 M0.1 对比后选定 Spark 2.4.0，GaussianSplats3D 0.4.7 保留为对照实现，不作为 M1 基线。
