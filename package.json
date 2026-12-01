@@ -1,0 +1,23 @@
+{
+  "name": "@bayjf/memory-scape",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Memory visualization product: walkable 3D memory spaces, object-anchored memories, AI interviews, and editable stories.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "memory-scape": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.9"
+  }
+}
