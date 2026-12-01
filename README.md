@@ -1,0 +1,68 @@
+# memory-scape
+
+记忆可视化产品，对外名暂用 **「忆间」**，仓库与工程代号为 `memory-scape`。
+
+## 定位
+
+把回忆搭成可以走进去、可以点开、可以改写故事的空间：
+
+- 用 3DGS 重建老房子、老教室、老街等场景；
+- 游戏关卡式地摆放物件、调整时间与光照；
+- 物件作为记忆热点，挂文字、照片、录音、气味/声音描述；
+- AI 以“共同回忆者”身份访谈，整理结构化记忆条目；
+- 生成可逐句修改的故事线、旁白与 60 秒回忆短片。
+
+分类：**Tier 3（低频维护）**，工程与文档惯例沿用 Tier 0 产品仓。
+
+## 状态
+
+- 已建仓：本地骨架 + AGENTS/README/handoff + TypeScript/CI + 文档目录。
+- **M1 未开工**；当前只完成产品立项文档迁入与工程骨架。
+- 产品文档唯一事实源：`docs/prd/PRD.md`；活跃待办：`handoff.md`。
+- BayJF 仓库只保留 Tier/产品目录登记，不再承载本产品文档。
+
+## M1 边界
+
+单场景记忆闭环：
+
+1. 一个真实房间的 3DGS 场景，Web 端第一人称漫游；
+2. 摆放 ≥20 个物件、挂 ≥10 条记忆条目；
+3. AI 基于已有条目完成一轮“提问 → 回答 → 结构化条目”；
+4. 一键生成 60 秒短片（旁白 + 镜头路径 + 老照片），可编辑后重生成；
+5. 所有生成内容标记来源：`真实素材` / `AI 重构` / `用户口述`。
+
+不做多场景、多人协作与通用编辑器，这些留到 M2/M3。
+
+## 边界
+
+- 与 BayJF 网站的 3DGS 产品矩阵视觉入口（BJ-07）是**两个独立产品**：同技术、不合并、不共用渲染/资产管线。
+- 3DGS 只负责“场景长什么样”的实时视觉，不承担物理与因果；叙事交给 LLM，地图锚点交给地图服务。
+- AI 补全的细节必须显式标注，不能伪装成真实记忆。
+- 家庭影像、住址、亲人声音默认私有；云端只存加密产物，不做训练语料。
+
+## 文档
+
+- `docs/prd/PRD.md`：产品立项 / PRD，当前唯一产品定义源。
+- `docs/design/`：架构、M0/M1 设计与实现方案。
+- `docs/decisions/`：ADR，索引见 `docs/decisions/README.md`。
+- `docs/iteration/`：按日期的开发过程与里程碑记录。
+- `docs/references/`：外部研究与借鉴点。
+- `materials/zh`、`materials/en`：个人素材，Git 不追踪。
+- `handoff.md`：唯一活跃待办入口。
+
+## 开发
+
+```bash
+npm ci
+npm run typecheck
+npm test
+npm run build
+```
+
+验证门：`npm run typecheck && npm test && npm run build`。
+
+## 仓库
+
+- 本地：`/Users/jiangfeng/000mycodes/memory-scape`
+- GitHub：`bayernjf/memory-scape`（public）
+- 默认分支 `main`，工作分支 `dev`。
