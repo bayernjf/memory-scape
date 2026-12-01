@@ -3,7 +3,7 @@
 ## 待办登记（标准）
 
 > 本段是本产品唯一活跃待办入口；完成一项改 `done`，并在「最近变更」留证据。
-> 最近同步：2026-12-02
+> 最近同步：2026-12-02（M0.2）
 
 <!-- tier:todos v1 -->
 | id | title | status | priority | owner | next | evidence | updated |
@@ -11,7 +11,7 @@
 | MS-01 | 建仓 + Tier 0 工程惯例骨架 | done | p1 | self | 本地骨架完成：package/tsconfig/src/tests/CI + AGENTS/README/handoff + docs 目录 | 仓内文件 | 2026-12-01 |
 | MS-02 | GitHub public 建仓与 main/dev 推送 | done | p1 | self | `bayernjf/memory-scape` 已创建（public），首次推送 `main` 与 `dev` 完成 | [github.com/bayernjf/memory-scape](https://github.com/bayernjf/memory-scape) | 2026-12-01 |
 | MS-03 | 立项/PRD 文档迁入本仓 | done | p1 | self | 原 BayJF `docs/tier3/Tier3-记忆可视化-立项-2026-11-30.md` 已迁为 `docs/prd/PRD.md`；BayJF 不再维护本产品文档 | `docs/prd/PRD.md` | 2026-12-01 |
-| MS-04 | M0 概念验证：单房间双模式 | in_progress | p1 | self | M0.1 渲染选型已完成；M0.2 双模式运行待开始（场景包 loader、相机 rig、剖屋、LOD/降级） | `docs/design/M0.1-渲染库对比报告.md` | 2026-12-02 |
+| MS-04 | M0 概念验证：单房间双模式 | in_progress | p1 | self | M0.1、M0.2 已完成；M0.3 编辑与存储待开始 | `docs/design/M0.2-双模式运行时报告.md`、`web/` | 2026-12-02 |
 | MS-05 | 采集优先级拍板 | done | p1 | owner | 已定：M0/M1 只消费预生成 `.mscene`，手机视频→3DGS 管线放 P1 | `docs/prd/PRD.md` §8.1 | 2026-12-01 |
 | MS-06 | 隐私模式拍板 | done | p1 | owner | 已定：M1 本地优先（IndexedDB + OPFS），不做账号/云同步；AI/TTS 只发文本、按次授权 | `docs/prd/PRD.md` §8.2、`ADR-0002` | 2026-12-01 |
 | MS-07 | M1 后公开策略拍板 | open | p2 | owner | M1 完成后是否进入 BayJF 产品目录对外展示 | `docs/prd/PRD.md` §8.3 | 2026-12-01 |
@@ -19,28 +19,32 @@
 | MS-09 | M0/M1 技术设计与 ADR | done | p1 | self | v0.3 基线已落；`ADR-0003` 在 M0.1 后选定 Spark 2.4.0，其余 ADR accepted | `docs/design/M0-M1-技术设计.md`、`docs/decisions/ADR-0001`～`0005` | 2026-12-02 |
 | MS-10 | 双模式方案定稿（沙盘 + 第一人称） | done | p1 | owner | 已定：沙盘为入口/编辑器/分享物，第一人称为进入/体验/轻量录入；共用 SceneGraph；见 `ADR-0005` | `docs/prd/PRD.md` §8.6、`ADR-0005` | 2026-12-01 |
 | MS-11 | M0.1 渲染库对比与 ADR-0003 回写 | done | p1 | self | Spark 2.4.0 vs GaussianSplats3D 0.4.7，同一 playroom-7k 样本；选定 Spark 为 M1 主库，附 M0.2 性能 gate | `docs/design/M0.1-渲染库对比报告.md`、`ADR-0003`、`spikes/m0-1/artifacts/` | 2026-12-02 |
+| MS-12 | M0.2 双模式运行时 | done | p1 | self | `.mscene`/文件夹加载、沙盘/第一人称相机 rig、SDF 剖屋、动态分辨率、HUD、60 s 基准；沙盘 gate 通过，空间漂移 0.0000 m | `docs/design/M0.2-双模式运行时报告.md`、`web/`、`web/artifacts/summary-m02.json` | 2026-12-02 |
+| MS-13 | 第一人称 1.0x 30fps 风险 | open | p1 | self | 60 s 28.8 FPS / P95 40.5 ms，复测 28.4 / 42.0 ms；0.55x 约 41.2 / 31 ms；M0.3 前做 1.2M splats 或 `.spz`/LOD 对照，或确认自适应验收口径 | `docs/design/M0.2-双模式运行时报告.md` §3.2 | 2026-12-02 |
 <!-- /tier:todos -->
 
 ## 当前状态（2026-12-02）
 
 - 产品名：对外暂用 **「忆间」**，仓库/工程代号 **`memory-scape`**。
-- 阶段：**M0.1 已完成，M0.2 待开始，M1 未开工**。
+- 阶段：**M0.1、M0.2 已完成，M0.3 待开始，M1 未开工**。
 - 分类：Tier 3；工程与文档惯例沿用 Tier 0 产品仓。
 - 产品定位：微缩沙盘 + 第一人称记忆空间；3DGS 场景 + 沙盘布景 + 物件热点 + AI 记忆访谈 + 可编辑故事线。
 - M1 边界：单场景（一个房间或院子）→ 沙盘布景 → 物件热点 → 进入第一人称做 AI 访谈 → 导出 60 秒混合镜头短片；不做多场景、多人协作、通用编辑器。
-- 文档：立项/PRD 已迁入 `docs/prd/PRD.md`；M0/M1 技术设计 v0.3 已落 `docs/design/M0-M1-技术设计.md`，5 条 ADR 均已确认；BayJF 只保留 Tier 与产品目录登记。
+- 文档：立项/PRD 已迁入 `docs/prd/PRD.md`；M0/M1 技术设计 v0.4 已落 `docs/design/M0-M1-技术设计.md`，5 条 ADR 均已确认；BayJF 只保留 Tier 与产品目录登记。
 - M0.1 渲染选型：Spark 2.4.0 为 M1 主库；GaussianSplats3D 0.4.7 保留为对照。证据 `docs/design/M0.1-渲染库对比报告.md` 与 `spikes/m0-1/artifacts/`。
+- M0.2 双模式运行：`web/` 原型可加载 `.mscene`（文件夹/zip）、切换沙盘/第一人称、SDF 剖屋、动态分辨率；60 s 沙盘 gate 通过（45.6 FPS / P95 27.5 ms），第一人称 1.0x 28.8 FPS / 40.5 ms 未达标，列为 M1 前置风险。
 - 设计基线：双模式共用 SceneGraph；`.mscene`（不可变场景包）+ `.mproject`（可编辑记忆/故事）；M0 不内置 3DGS 重建；本地优先、AI 只发文本；M1 光照只做外观预设。
 - 边界：与 BayJF BJ-07 的 3DGS 视觉入口是两个独立产品，不合并、不共用渲染/资产管线。
 
 ## 下一步
 
-1. M0.2 双模式运行：基于 Spark 2.4.0 实现场景包 loader、沙盘/第一人称相机 rig、SDF 剖屋开关、LOD/动态分辨率与降级 UI。
-2. 执行 M0.2 性能 gate：同一 1.73M splats 样本，60 s 沙盘与第一人称；沙盘固定相机 P95 ≤33.3 ms；不通过则压场景预算到约 1.2M splats 或引入 `.spz`/LOD。
-3. 通过后进入 M0.3：物件代理、变换、热点草稿与 IndexedDB/OPFS。
+1. M0.3：物件代理、变换、热点草稿与 IndexedDB/OPFS。
+2. MS-13：M0.3 前用 1.2M splats 或 `.spz`/LOD 做第一人称对照；若仍不达标，和 owner 确认 M1 第一人称是否改为“自适应稳态 ≥30 fps”。
+3. M0.4：M0 验收，记录双模式性能/成本与导入导出。
 
 ## 最近变更
 
+- 2026-12-02：M0.2 完成（MS-12）。`web/` Vite 原型实现 `.mscene`/文件夹加载、沙盘/第一人称相机 rig、SDF 剖屋、动态分辨率与 HUD；60 s 沙盘 gate 通过（45.6 FPS / P95 27.5 ms，空间漂移 0.0000 m）；第一人称 1.0x 28.8 FPS / 40.5 ms 未达标，登记 MS-13。
 - 2026-12-02：M0.1 完成（MS-11）。同一 `playroom-7k` 样本对比 Spark 2.4.0 与 GaussianSplats3D 0.4.7；Spark 因实时 SDF 剖屋、低内存与低加载成本选为 M1 主库；`ADR-0003` 更新为 accepted（附 M0.2 性能 gate）；新增 `docs/design/M0.1-渲染库对比报告.md` 与 `spikes/m0-1/`。
 - 2026-12-02：M0.1 工程细节修正。GS3D GPU 排序路径黑屏（`instanceCount=0`），改用 CPU/WASM 排序；统一第一人称相机世界姿态，消除 90° 侧倾；`measure.mjs` 修正剖屋拍摄顺序并新增固定相机基准。
 - 2026-12-01：双模式定稿（MS-10）。owner 确认沙盘 + 第一人称共用 SceneGraph；新增 `ADR-0005`；PRD 产品形态、核心闭环与验收（六条）同步更新。

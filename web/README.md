@@ -1,0 +1,98 @@
+# memory-scape web prototype
+
+M0.2 双模式运行时原型。基于 Spark 2.4.0 + Three.js，验证一个 `.mscene` 房间在沙盘与第一人称之间稳定切换，并执行 60 秒性能基准。
+
+## 快速开始
+
+```bash
+npm ci
+npm run scene:fetch   # 首次：复制本机样本到 public/scenes/playroom/splats/
+npm run web:dev       # 默认 http://127.0.0.1:5175/
+```
+
+若 5175 被占用，Vite 会自动递增端口，以终端输出为准。
+
+默认加载 `public/scenes/playroom/scene.json`（文件夹模式）。也可在地址栏指定 `.mscene`：
+
+```text
+http://127.0.0.1:5175/?scene=/scenes/playroom.mscene
+```
+
+页面左上角 **场景包** 支持选择 `.mscene` / `.zip` 文件，或把文件拖到视口。
+
+## 场景包
+
+文件夹结构：
+
+```text
+playroom/
+  scene.json
+  splats/playroom-7k.splat   # 本地样本，Git 忽略
+```
+
+`.mscene` 是 zip 容器，根目录包含 `scene.json` 与 `splats/`；打包：
+
+```bash
+npm run scene:pack
+```
+
+`scene.json` 关键字段：
+
+| 字段 | 说明 |
+|---|---|
+| `sceneId` / `title` | 场景标识与展示名 |
+| `coordinateSystem.up` | 样本坐标约定，当前为 `-Y` |
+| `bounds` | 场景 AABB，用于沙盘构图与第一人称活动限制 |
+| `diorama` | 沙盘相机 `position` / `target` / `up` / `fov`，以及底座开关 |
+| `spawns` | 第一人称落点，含 `yawDeg` / `rollDeg` / `eyeHeight` |
+| `splats.asset` | 默认 splat 资产，相对 `scene.json` |
+| `splats.lod` | 预留的多级资产声明；当前样本只带单层 |
+| `cutaway.boxes` | SDF 剖屋盒，坐标为世界坐标；`halfExtents` 为半尺寸 |
+
+加载器会校验必填字段、asset 路径穿越、bounds 与 spawns 关系、cutaway 盒数量，并把 zip 内资产转成 Blob URL。
+
+## 运行时能力
+
+- **双模式**：沙盘 OrbitControls；第一人称 spawn、WASD/拖拽、bounds 限制；切换时保存/恢复沙盘相机，空间一致性检查输出 position/target 漂移。
+- **SDF 剖屋**：`SplatEdit` + `SplatEditSdf` 按 `cutaway.boxes` 生成；沙盘默认开启，第一人称自动关闭。
+- **动态画质**：`QualityController` 用滚动 P95 调分辨率；`Auto` 会在 P95 连续超过 35 ms 时降档，连续 4 s 低于 24 ms 时升档；也可手动选 1.0/0.85/0.7/0.5。
+- **性能 HUD**：FPS、滚动 P95、模式、分辨率、画质、剖屋状态、Heap、load/first-frame/splats。
+- **基准**：60 s 沙盘固定、60 s 沙盘环绕、60 s 第一人称固定；生成 JSON 与 `summary-m02.json`。
+
+## M0.2 基准
+
+```bash
+npm run measure:m0-2
+```
+
+脚本自行启动 Vite `5190`，用 1920×1080 加载 `.mscene`，先跑 60 s 沙盘固定、再跑 60 s 沙盘环绕、最后跑 60 s 第一人称固定，保存：
+
+- `artifacts/report-m02-diorama-fixed.json`
+- `artifacts/report-m02-diorama-orbit.json`
+- `artifacts/report-m02-first-person-fixed.json`
+- `artifacts/summary-m02.json`
+- 截图 `artifacts/m02-*.png`
+
+设置 `M02_URL` 可复用已运行的 Vite，不再自启动。
+
+正式结果与 gate 说明见 `docs/design/M0.2-双模式运行时报告.md`。
+
+## 目录
+
+```text
+web/
+  index.html
+  src/main.ts              # UI 绑定、场景导入、模式/画质/基准入口
+  src/runtime/scene.ts     # manifest 校验、文件夹/zip 加载
+  src/runtime/camera.ts    # 沙盘 OrbitControls + 第一人称 rig
+  src/runtime/runtime.ts   # SparkRenderer/SplatMesh、剖屋、benchmark
+  src/runtime/quality.ts   # P95 驱动的动态分辨率
+  src/runtime/metrics.ts   # 帧统计、滚动 P95、长帧、Heap
+  scripts/                 # 样本、打包、基准
+  public/scenes/           # scene.json；splat/.mscene 本地忽略
+  artifacts/               # 本地报告与截图，Git 忽略
+```
+
+## 样本与许可
+
+`playroom-7k.splat` 来自 `dylanebert/3dgs` 的 Mip-NeRF 360 `playroom` 派生样本，1,734,607 splats，55,507,424 字节。源数据集未声明 license，仅用于本地技术验证；样本、`.mscene` 与截图不入 Git。详见 `public/scenes/playroom/splats/README.md`。

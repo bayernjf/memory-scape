@@ -18,9 +18,10 @@
 ## 状态
 
 - 已建仓：本地骨架 + AGENTS/README/handoff + TypeScript/CI + 文档目录。
-- **M0.1 已完成**；**M1 未开工**。当前完成产品立项、工程骨架、M0/M1 技术设计与渲染库选型。
-- 技术设计：`docs/design/M0-M1-技术设计.md`（v0.3 基线；5 条 ADR，`ADR-0003` 已选 Spark 2.4.0 并附 M0.2 性能 gate）。
+- **M0.2 已完成**；**M1 未开工**。当前完成产品立项、工程骨架、M0/M1 技术设计、渲染库选型与双模式运行时原型。
+- 技术设计：`docs/design/M0-M1-技术设计.md`（v0.4 基线；5 条 ADR，`ADR-0003` 已选 Spark 2.4.0，M0.2 沙盘 gate 已通过）。
 - M0.1 对比：`docs/design/M0.1-渲染库对比报告.md`；工程与证据在 `spikes/m0-1/`。
+- M0.2 运行：`docs/design/M0.2-双模式运行时报告.md`；原型在 `web/`，第一人称 1.0x 仍有 M1 性能风险。
 - 产品文档唯一事实源：`docs/prd/PRD.md`；活跃待办：`handoff.md`。
 - BayJF 仓库只保留 Tier/产品目录登记，不再承载本产品文档。
 
@@ -47,7 +48,7 @@
 ## 文档
 
 - `docs/prd/PRD.md`：产品立项 / PRD，当前唯一产品定义源。
-- `docs/design/`：架构、M0/M1 设计与实现方案；当前为 `M0-M1-技术设计.md` 与 `M0.1-渲染库对比报告.md`。
+- `docs/design/`：架构、M0/M1 设计与实现方案；当前为 `M0-M1-技术设计.md`、`M0.1-渲染库对比报告.md`、`M0.2-双模式运行时报告.md`。
 - `docs/decisions/`：ADR，索引见 `docs/decisions/README.md`。
 - `docs/iteration/`：按日期的开发过程与里程碑记录。
 - `docs/references/`：外部研究与借鉴点。
@@ -63,9 +64,20 @@ npm test
 npm run build
 ```
 
-验证门：`npm run typecheck && npm test && npm run build`。
+Web 原型：
 
-M0.1 对比工程独立在 `spikes/m0-1`，不进入主产品包；复现命令见 `spikes/m0-1/README.md`。
+```bash
+npm run scene:fetch   # 首次拉取本地样本
+npm run web:dev       # http://127.0.0.1:5175/
+npm run web:build
+npm run typecheck:web
+npm run measure:m0-2  # 60 s 基准
+```
+
+验证门：`npm run typecheck && npm test && npm run build`；Web 相关改动追加
+`npm run typecheck:web && npm run web:build`。
+
+M0.1 对比工程独立在 `spikes/m0-1`，不进入主产品包；复现命令见 `spikes/m0-1/README.md`。M0.2 原型在 `web/`，说明见 `web/README.md`。
 
 ## 仓库
 

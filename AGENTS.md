@@ -25,6 +25,7 @@
 - TypeScript 严格全开：`strict` / `noUncheckedIndexedAccess` / `exactOptionalPropertyTypes` / `noUnusedLocals` / `noUnusedParameters`。
 - 依赖变更必须同步 `package-lock.json`；不引入与当前任务无关的框架或运行时依赖。
 - 命令、产品边界、里程碑变化必须同步 `README.md`、`docs/prd/PRD.md` 与 `handoff.md`。
+- `web/` 是 Vite 原型：模块导入省略 `.js` 后缀（由 Vite 解析）；根 `src/`、`server/` 与脚本仍按 Node ESM 带 `.js`。
 
 ## 文档与素材
 
@@ -39,6 +40,14 @@
 ```bash
 npm run typecheck && npm test && npm run build
 ```
+
+Web 相关改动追加：
+
+```bash
+npm run typecheck:web && npm run web:build
+```
+
+M0.2 60 s 基准：`npm run measure:m0-2`；产物在 `web/artifacts/`（Git 忽略）。
 
 ## 提交
 
