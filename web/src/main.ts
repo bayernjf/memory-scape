@@ -1,0 +1,398 @@
+import "./styles.css";
+import { formatFps, formatMs } from "./runtime/metrics";
+import { SceneRuntime, type BenchmarkReport, type RuntimeMetrics } from "./runtime/runtime";
+import { loadSceneFromFile, loadSceneFromUrl, type LoadedScene } from "./runtime/scene";
+
+function element<T extends HTMLElement>(id: string): T {
+  const found = document.getElementById(id);
+  if (!found) throw new Error(`Missing element #${id}`);
+  return found as T;
+}
+
+const viewport = element<HTMLElement>("viewport");
+const loader = element<HTMLElement>("loader");
+const loaderBar = element<HTMLElement>("loader-bar");
+const loaderTitle = element<HTMLElement>("loader-title");
+const loaderMeta = element<HTMLElement>("loader-meta");
+const statusText = element<HTMLElement>("status");
+const sceneTitle = element<HTMLElement>("scene-title");
+const spawnSelect = element<HTMLSelectElement>("spawn-select");
+const cutawayToggle = element<HTMLInputElement>("cutaway-toggle");
+const qualitySelect = element<HTMLSelectElement>("quality-select");
+const qualityHint = element<HTMLElement>("quality-hint");
+const benchmarkHint = element<HTMLElement>("benchmark-hint");
+const downloadButton = element<HTMLButtonElement>("download-report");
+const spaceCheckButton = element<HTMLButtonElement>("space-check");
+const sceneFile = element<HTMLInputElement>("scene-file");
+const toast = element<HTMLElement>("toast");
+const errorPanel = element<HTMLElement>("error-panel");
+const errorMessage = element<HTMLElement>("error-message");
+const errorClose = element<HTMLButtonElement>("error-close");
+
+const hud = {
+  fps: element<HTMLElement>("hud-fps"),
+  p95: element<HTMLElement>("hud-p95"),
+  mode: element<HTMLElement>("hud-mode"),
+  resolution: element<HTMLElement>("hud-resolution"),
+  quality: element<HTMLElement>("hud-quality"),
+  cutaway: element<HTMLElement>("hud-cutaway"),
+  note: element<HTMLElement>("hud-note"),
+};
+
+const diag = {
+  scene: element<HTMLElement>("diag-scene"),
+  load: element<HTMLElement>("diag-load"),
+  splats: element<HTMLElement>("diag-splats"),
+  heap: element<HTMLElement>("diag-heap"),
+  draw: element<HTMLElement>("diag-draw"),
+};
+
+let loadedScene: LoadedScene | null = null;
+let lastReport: BenchmarkReport | null = null;
+let toastTimer = 0;
+let benchmarkRunning = false;
+
+const runtime = new SceneRuntime(viewport, {
+  onMetrics: (metrics) => updateHud(metrics),
+  onProgress: (loaded, total) => updateProgress(loaded, total),
+  onStatus: (message) => setStatus(message),
+  onError: (error) => showError(error),
+});
+
+function setStatus(message: string): void {
+  statusText.textContent = message;
+  statusText.title = message;
+}
+
+function showToast(message: string): void {
+  toast.textContent = message;
+  toast.classList.add("show");
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => toast.classList.remove("show"), 3200);
+}
+
+function updateProgress(loaded: number, total: number): void {
+  if (total > 0) {
+    const percent = Math.min(100, Math.round((loaded / total) * 100));
+    loaderBar.style.width = `${percent}%`;
+    loaderMeta.textContent = `${(loaded / 1024 / 1024).toFixed(1)} / ${(total / 1024 / 1024).toFixed(1)} MB`;
+    return;
+  }
+  loaderBar.style.width = "100%";
+  loaderMeta.textContent = `${(loaded / 1024 / 1024).toFixed(1)} MB`;
+}
+
+function updateHud(metrics: RuntimeMetrics): void {
+  hud.fps.textContent = formatFps(metrics.frames.avgFps);
+  hud.p95.textContent = formatMs(metrics.rollingP95 || metrics.frames.p95FrameMs);
+  hud.mode.textContent = metrics.mode === "diorama" ? "沙盘" : "第一人称";
+  hud.resolution.textContent = `${metrics.resolution.width}×${metrics.resolution.height}`;
+  hud.quality.textContent = `${metrics.quality.scale.toFixed(2)}x`;
+  hud.cutaway.textContent = metrics.cutawaySupported ? (metrics.cutaway ? "开" : "关") : "不支持";
+  hud.note.textContent =
+    metrics.mode === "diorama"
+      ? "拖拽旋转 · 滚轮缩放 · 切第一人称进入"
+      : "WASD 移动 · 拖拽转向 · Shift 加速";
+
+  diag.scene.textContent = metrics.sceneId;
+  diag.load.textContent = `${formatMs(metrics.loadMs)} / ${formatMs(metrics.firstFrameMs)}`;
+  diag.splats.textContent = metrics.splats.toLocaleString("zh-CN");
+  diag.heap.textContent = metrics.heapMb == null ? "n/a" : `${metrics.heapMb.toFixed(1)} MB`;
+  diag.draw.textContent = `${metrics.drawCalls} calls · ${metrics.programs} programs`;
+
+  qualityHint.textContent = `${metrics.quality.scale.toFixed(2)}x · ${metrics.quality.reason}`;
+  if (benchmarkRunning) {
+    benchmarkHint.textContent = "基准运行中，固定 1920×1080";
+  } else {
+    benchmarkHint.textContent = "固定 1920×1080，关闭自适应";
+  }
+
+  const isFirstPerson = metrics.mode === "first_person";
+  cutawayToggle.disabled = !metrics.cutawaySupported || isFirstPerson;
+  cutawayToggle.checked = metrics.cutaway && metrics.cutawaySupported;
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-view]")) {
+    button.classList.toggle("active", button.dataset.view === metrics.mode);
+  }
+}
+
+function updateSceneUi(scene: LoadedScene): void {
+  sceneTitle.textContent = `${scene.manifest.title} · ${scene.manifest.sceneId}`;
+  sceneTitle.title = scene.manifest.title;
+  spawnSelect.replaceChildren();
+  for (const spawn of scene.manifest.firstPerson.spawns) {
+    const option = document.createElement("option");
+    option.value = spawn.id;
+    option.textContent = spawn.label;
+    spawnSelect.append(option);
+  }
+  if (scene.manifest.firstPerson.spawns.length > 0) {
+    spawnSelect.value = scene.manifest.firstPerson.spawns[0]?.id ?? "";
+  }
+}
+
+async function loadScene(url: string): Promise<void> {
+  loader.classList.remove("hidden");
+  loaderTitle.textContent = "加载场景包";
+  loaderBar.style.width = "0%";
+  loaderMeta.textContent = "准备 Spark 运行时…";
+  setStatus(`读取 ${url}`);
+  let scene: LoadedScene | null = null;
+  try {
+    scene = await loadSceneFromUrl(url);
+    loaderTitle.textContent = scene.manifest.title;
+    await runtime.load(scene);
+    loadedScene = scene;
+    updateSceneUi(scene);
+    if (runtime.supportsCutaway) {
+      runtime.setCutaway(true);
+    }
+    lastReport = null;
+    downloadButton.disabled = true;
+    downloadButton.textContent = "下载最近报告 JSON";
+    loader.classList.add("hidden");
+    setStatus(`已加载 · ${scene.sourceLabel}`);
+    showToast("场景已加载，可在沙盘与第一人称之间切换");
+    updateHud(runtime.getMetrics());
+  } catch (error) {
+    scene?.dispose();
+    loader.classList.add("hidden");
+    showError(error instanceof Error ? error : new Error(String(error)));
+  }
+}
+
+async function loadSceneFile(file: File): Promise<void> {
+  loader.classList.remove("hidden");
+  loaderTitle.textContent = file.name;
+  loaderBar.style.width = "0%";
+  loaderMeta.textContent = "读取 .mscene…";
+  let scene: LoadedScene | null = null;
+  try {
+    scene = await loadSceneFromFile(file);
+    await runtime.load(scene);
+    loadedScene = scene;
+    updateSceneUi(scene);
+    if (runtime.supportsCutaway) runtime.setCutaway(true);
+    lastReport = null;
+    downloadButton.disabled = true;
+    loader.classList.add("hidden");
+    setStatus(`已加载 · ${file.name}`);
+    showToast("场景包已导入");
+    updateHud(runtime.getMetrics());
+  } catch (error) {
+    scene?.dispose();
+    loader.classList.add("hidden");
+    showError(error instanceof Error ? error : new Error(String(error)));
+  }
+}
+
+function showError(error: Error): void {
+  errorMessage.textContent = error.message;
+  errorPanel.hidden = false;
+  setStatus("加载失败");
+}
+
+function setView(mode: "diorama" | "first_person"): void {
+  if (!loadedScene) return;
+  runtime.setViewMode(mode, spawnSelect.value || undefined);
+  updateHud(runtime.getMetrics());
+}
+
+async function runBenchmark(kind: "diorama-fixed" | "diorama-orbit" | "first-fixed"): Promise<BenchmarkReport> {
+  if (!loadedScene) throw new Error("scene not loaded");
+  if (benchmarkRunning) throw new Error("benchmark already running");
+  benchmarkRunning = true;
+  setBenchmarkButtonsDisabled(true);
+  downloadButton.disabled = true;
+  updateHud(runtime.getMetrics());
+
+  const config = {
+    "diorama-fixed": { mode: "diorama" as const, orbit: false, label: "沙盘固定相机" },
+    "diorama-orbit": { mode: "diorama" as const, orbit: true, label: "沙盘自动环绕" },
+    "first-fixed": { mode: "first_person" as const, orbit: false, label: "第一人称固定相机" },
+  }[kind];
+
+  runtime.setViewMode(config.mode === "diorama" ? "diorama" : "first_person", spawnSelect.value || undefined);
+  if (config.mode === "diorama" && runtime.supportsCutaway) runtime.setCutaway(true);
+  setStatus(`${config.label}基准运行中（60s）…`);
+
+  try {
+    const report = await runtime.runBenchmark(60, config.orbit);
+    lastReport = report;
+    downloadButton.disabled = false;
+    setStatus(`完成 · ${formatFps(report.frames.avgFps)} FPS / P95 ${formatMs(report.frames.p95FrameMs)}`);
+    showToast(`基准完成：${report.frames.avgFps.toFixed(1)} FPS，P95 ${report.frames.p95FrameMs.toFixed(1)} ms`);
+    return report;
+  } finally {
+    benchmarkRunning = false;
+    setBenchmarkButtonsDisabled(false);
+    updateHud(runtime.getMetrics());
+  }
+}
+
+function setBenchmarkButtonsDisabled(disabled: boolean): void {
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-benchmark]")) {
+    button.disabled = disabled;
+  }
+  spaceCheckButton.disabled = disabled;
+}
+
+function downloadReport(): void {
+  if (!lastReport) return;
+  const blob = new Blob([JSON.stringify(lastReport, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  const mode = lastReport.mode === "diorama" ? "diorama" : "first-person";
+  anchor.href = url;
+  anchor.download = `m0-2-${mode}-${lastReport.orbit ? "orbit" : "fixed"}.json`;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+
+async function checkSpaceConsistency(): Promise<{ pass: boolean; detail: string }> {
+  const before = runtime.getDioramaState();
+  runtime.setViewMode("first_person", spawnSelect.value || undefined);
+  await new Promise((resolve) => window.setTimeout(resolve, 250));
+  const firstPerson = runtime.getCameraState();
+  runtime.setViewMode("diorama");
+  await new Promise((resolve) => window.setTimeout(resolve, 250));
+  const after = runtime.getDioramaState();
+
+  const distance = (a: readonly number[] | null, b: readonly number[] | null): number => {
+    if (!a || !b) return Number.POSITIVE_INFINITY;
+    return Math.hypot((a[0] ?? 0) - (b[0] ?? 0), (a[1] ?? 0) - (b[1] ?? 0), (a[2] ?? 0) - (b[2] ?? 0));
+  };
+  const positionDelta = distance(before?.position ?? null, after?.position ?? null);
+  const targetDelta = distance(before?.target ?? null, after?.target ?? null);
+  const pass = positionDelta < 0.01 && targetDelta < 0.01;
+  const detail = `pos Δ ${positionDelta.toFixed(4)} m · target Δ ${targetDelta.toFixed(4)} m · fp ${firstPerson?.mode ?? "—"}`;
+  showToast(`空间一致性：${pass ? "通过" : "失败"}（${detail}）`);
+  return { pass, detail };
+}
+
+function bindEvents(): void {
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-view]")) {
+    button.addEventListener("click", () => {
+      const mode = button.dataset.view;
+      if (mode === "diorama" || mode === "first_person") setView(mode);
+    });
+  }
+
+  spawnSelect.addEventListener("change", () => {
+    if (runtime.viewMode === "first_person") {
+      runtime.setViewMode("first_person", spawnSelect.value);
+      updateHud(runtime.getMetrics());
+    }
+  });
+
+  cutawayToggle.addEventListener("change", () => {
+    const applied = runtime.setCutaway(cutawayToggle.checked);
+    if (!applied) {
+      cutawayToggle.checked = false;
+      showToast("当前场景没有可用的实时剖屋配置");
+    }
+    updateHud(runtime.getMetrics());
+  });
+
+  element<HTMLButtonElement>("reset-camera").addEventListener("click", () => {
+    runtime.resetDiorama();
+    showToast("已重置沙盘视角");
+  });
+
+  qualitySelect.addEventListener("change", () => {
+    const value = qualitySelect.value;
+    if (value === "auto") {
+      runtime.setQualityScale(1);
+      runtime.setAdaptiveQuality(true);
+      showToast("自适应画质开启：P95 超过 35 ms 时降分辨率");
+    } else {
+      const scale = Number(value);
+      runtime.setAdaptiveQuality(false);
+      runtime.setQualityScale(Number.isFinite(scale) ? scale : 1);
+      showToast(`画质固定 ${scale.toFixed(2)}x`);
+    }
+    updateHud(runtime.getMetrics());
+  });
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-benchmark]")) {
+    button.addEventListener("click", () => {
+      const kind = button.dataset.benchmark;
+      if (kind === "diorama-fixed" || kind === "diorama-orbit" || kind === "first-fixed") {
+        void runBenchmark(kind).catch((error: unknown) => showError(asError(error)));
+      }
+    });
+  }
+
+  spaceCheckButton.addEventListener("click", () => {
+    void checkSpaceConsistency().catch((error: unknown) => showError(asError(error)));
+  });
+
+  downloadButton.addEventListener("click", downloadReport);
+
+  sceneFile.addEventListener("change", () => {
+    const file = sceneFile.files?.[0];
+    if (file) void loadSceneFile(file);
+    sceneFile.value = "";
+  });
+
+  for (const type of ["dragenter", "dragover"] as const) {
+    viewport.addEventListener(type, (event) => {
+      event.preventDefault();
+    });
+  }
+  viewport.addEventListener("drop", (event) => {
+    event.preventDefault();
+    const file = event.dataTransfer?.files?.[0];
+    if (file) void loadSceneFile(file);
+  });
+
+  errorClose.addEventListener("click", () => {
+    errorPanel.hidden = true;
+  });
+
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && runtime.viewMode === "first_person") {
+      runtime.exitToDiorama();
+      updateHud(runtime.getMetrics());
+    }
+  });
+}
+
+function asError(error: unknown): Error {
+  return error instanceof Error ? error : new Error(String(error));
+}
+
+declare global {
+  interface Window {
+    __m02?: {
+      runtime: SceneRuntime;
+      loadScene: (url: string) => Promise<void>;
+      setView: (mode: "diorama" | "first_person") => void;
+      runBenchmark: (kind: "diorama-fixed" | "diorama-orbit" | "first-fixed") => Promise<BenchmarkReport>;
+      spaceCheck: () => Promise<{ pass: boolean; detail: string }>;
+      metrics: () => RuntimeMetrics;
+      getDioramaState: () => ReturnType<SceneRuntime["getDioramaState"]>;
+      getCameraState: () => ReturnType<SceneRuntime["getCameraState"]>;
+      get lastReport(): BenchmarkReport | null;
+    };
+  }
+}
+
+window.__m02 = {
+  runtime,
+  loadScene,
+  setView,
+  runBenchmark,
+  spaceCheck: checkSpaceConsistency,
+  metrics: () => runtime.getMetrics(),
+  getDioramaState: () => runtime.getDioramaState(),
+  getCameraState: () => runtime.getCameraState(),
+  get lastReport() {
+    return lastReport;
+  },
+};
+
+bindEvents();
+updateHud(runtime.getMetrics());
+
+const requestedScene = new URLSearchParams(window.location.search).get("scene");
+void loadScene(requestedScene || "/scenes/playroom/scene.json");

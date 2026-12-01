@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>忆间 · M0.2 双模式运行时</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">忆间</span>
+          <span class="brand-sub">memory-scape · M0.2</span>
+        </div>
+        <div class="scene-title" id="scene-title">未加载场景</div>
+        <div class="top-status" id="status">初始化…</div>
+      </header>
+
+      <main id="viewport" aria-label="3D 场景视口">
+        <div class="vignette" aria-hidden="true"></div>
+        <div class="loader" id="loader">
+          <div class="loader-card">
+            <div class="loader-title" id="loader-title">加载场景包</div>
+            <div class="loader-track"><div class="loader-bar" id="loader-bar"></div></div>
+            <div class="loader-meta" id="loader-meta">准备 Spark 运行时…</div>
+          </div>
+        </div>
+      </main>
+
+      <aside class="panel" id="panel">
+        <section>
+          <h2>视角</h2>
+          <div class="segmented">
+            <button data-view="diorama" class="active" type="button">沙盘</button>
+            <button data-view="first_person" type="button">第一人称</button>
+          </div>
+          <label class="field">
+            <span>进入落点</span>
+            <select id="spawn-select"></select>
+          </label>
+        </section>
+
+        <section>
+          <h2>显示</h2>
+          <label class="check">
+            <input type="checkbox" id="cutaway-toggle" />
+            <span>剖屋 / 开顶</span>
+          </label>
+          <button id="reset-camera" class="ghost" type="button">重置沙盘视角</button>
+        </section>
+
+        <section>
+          <h2>画质</h2>
+          <label class="field">
+            <span>分辨率策略</span>
+            <select id="quality-select">
+              <option value="auto">自适应（P95 驱动）</option>
+              <option value="1">固定 1.00x</option>
+              <option value="0.85">固定 0.85x</option>
+              <option value="0.7">固定 0.70x</option>
+              <option value="0.5">固定 0.50x</option>
+            </select>
+          </label>
+          <div class="hint" id="quality-hint">初始 1.0x</div>
+        </section>
+
+        <section>
+          <h2>场景包</h2>
+          <label class="file-input">
+            <span>导入 .mscene / .zip</span>
+            <input id="scene-file" type="file" accept=".mscene,.zip,application/zip" />
+          </label>
+          <div class="hint">也可把场景包拖到视口</div>
+        </section>
+
+        <section>
+          <h2>M0.2 基准</h2>
+          <div class="stack">
+            <button data-benchmark="diorama-fixed" type="button">60s 沙盘 · 固定相机</button>
+            <button data-benchmark="diorama-orbit" type="button">60s 沙盘 · 自动环绕</button>
+            <button data-benchmark="first-fixed" type="button">60s 第一人称 · 固定相机</button>
+          </div>
+          <button id="space-check" class="ghost" type="button">验证空间一致性</button>
+          <button id="download-report" class="ghost" type="button" disabled>下载最近报告 JSON</button>
+          <div class="hint" id="benchmark-hint">固定 1920×1080，关闭自适应</div>
+        </section>
+
+        <section class="diagnostics">
+          <h2>诊断</h2>
+          <dl>
+            <dt>场景</dt><dd id="diag-scene">—</dd>
+            <dt>加载 / 首帧</dt><dd id="diag-load">—</dd>
+            <dt>Splats</dt><dd id="diag-splats">—</dd>
+            <dt>Heap</dt><dd id="diag-heap">—</dd>
+            <dt>Draw calls</dt><dd id="diag-draw">—</dd>
+          </dl>
+        </section>
+      </aside>
+
+      <div class="hud" id="hud">
+        <div class="hud-main">
+          <div class="hud-stat">
+            <span class="hud-label">FPS</span>
+            <strong id="hud-fps">—</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">P95</span>
+            <strong id="hud-p95">—</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">模式</span>
+            <strong id="hud-mode">—</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">分辨率</span>
+            <strong id="hud-resolution">—</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">画质</span>
+            <strong id="hud-quality">—</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">剖屋</span>
+            <strong id="hud-cutaway">—</strong>
+          </div>
+        </div>
+        <div class="hud-note" id="hud-note">WASD 移动 · 拖拽转向 · Shift 加速</div>
+      </div>
+
+      <div class="toast" id="toast" role="status"></div>
+      <div class="error-panel" id="error-panel" hidden>
+        <div class="error-card">
+          <h3>场景加载失败</h3>
+          <p id="error-message"></p>
+          <p class="error-help">先在仓库根目录运行：</p>
+          <pre>npm run scene:fetch
+npm run web:dev</pre>
+          <button id="error-close" type="button">关闭</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -13,11 +13,25 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "web:dev": "vite --config web/vite.config.ts",
+    "web:build": "tsc -p web/tsconfig.json && vite build --config web/vite.config.ts",
+    "typecheck:web": "tsc -p web/tsconfig.json",
+    "scene:fetch": "node web/scripts/fetch-sample.mjs",
+    "scene:pack": "node web/scripts/pack-scene.mjs",
+    "measure:m0-2": "node web/scripts/measure-m0-2.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",
+    "@types/three": "0.180.0",
+    "playwright-core": "1.49.1",
     "typescript": "^5.7.2",
+    "vite": "6.0.7",
     "vitest": "^2.1.9"
+  },
+  "dependencies": {
+    "@sparkjsdev/spark": "2.4.0",
+    "fflate": "0.8.2",
+    "three": "0.180.0"
   }
 }
