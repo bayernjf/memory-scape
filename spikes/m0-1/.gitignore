@@ -1,0 +1,8 @@
+node_modules/
+dist/
+public/samples/*.splat
+public/samples/*.ply
+public/samples/*.spz
+public/samples/*.ksplat
+!.gitkeep
+artifacts/*.png

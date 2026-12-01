@@ -1,0 +1,175 @@
+{
+  "generatedAt": "2026-12-01T17:09:08.718Z",
+  "sparkDiorama": {
+    "createdAt": "2026-12-01T17:08:18.212Z",
+    "sample": {
+      "url": "/samples/playroom-7k.splat",
+      "id": "playroom-7k",
+      "label": "Mip-NeRF 360 · playroom",
+      "bytes": 55507424,
+      "splats": 1734607,
+      "sourceUrl": "https://hf-mirror.com/datasets/dylanebert/3dgs/resolve/main/playroom/playroom-7k.splat",
+      "sourcePage": "https://huggingface.co/datasets/dylanebert/3dgs",
+      "sourceNote": "公开派生样本，来自 dylanebert/3dgs 的 playroom-7k.splat；源数据集卡片未声明许可证，按研究/验证用途使用，不再分发样本文件。",
+      "sha256Prefix": "a1a3431a585cce9d"
+    },
+    "backend": "Spark 2.4.0",
+    "backendId": "spark",
+    "viewMode": "diorama",
+    "cutaway": false,
+    "load": {
+      "loadMs": 476.4650001525879,
+      "splats": 1734607,
+      "notes": "WebGL2 · editable splats · no LOD",
+      "firstFrameMs": 513.8249998092651
+    },
+    "frames": {
+      "count": 541,
+      "avgFps": 36.04651666387448,
+      "p50FrameMs": 27.180000066757202,
+      "p95FrameMs": 33.53999996185303,
+      "minFrameMs": 18.575000047683716,
+      "maxFrameMs": 72.64499998092651
+    },
+    "heapMb": 53.1,
+    "renderer": {
+      "calls": 1,
+      "triangles": 3469214,
+      "points": 0,
+      "lines": 0,
+      "programs": 2,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    },
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+  },
+  "sparkFirst": {
+    "createdAt": "2026-12-01T17:08:33.715Z",
+    "sample": {
+      "url": "/samples/playroom-7k.splat",
+      "id": "playroom-7k",
+      "label": "Mip-NeRF 360 · playroom",
+      "bytes": 55507424,
+      "splats": 1734607,
+      "sourceUrl": "https://hf-mirror.com/datasets/dylanebert/3dgs/resolve/main/playroom/playroom-7k.splat",
+      "sourcePage": "https://huggingface.co/datasets/dylanebert/3dgs",
+      "sourceNote": "公开派生样本，来自 dylanebert/3dgs 的 playroom-7k.splat；源数据集卡片未声明许可证，按研究/验证用途使用，不再分发样本文件。",
+      "sha256Prefix": "a1a3431a585cce9d"
+    },
+    "backend": "Spark 2.4.0",
+    "backendId": "spark",
+    "viewMode": "first_person",
+    "cutaway": false,
+    "load": {
+      "loadMs": 476.4650001525879,
+      "splats": 1734607,
+      "notes": "WebGL2 · editable splats · no LOD",
+      "firstFrameMs": 513.8249998092651
+    },
+    "frames": {
+      "count": 657,
+      "avgFps": 43.77818387198213,
+      "p50FrameMs": 22.664999961853027,
+      "p95FrameMs": 24.83999991416931,
+      "minFrameMs": 18.87000012397766,
+      "maxFrameMs": 76.95000004768372
+    },
+    "heapMb": 53.8,
+    "renderer": {
+      "calls": 1,
+      "triangles": 3469214,
+      "points": 0,
+      "lines": 0,
+      "programs": 2,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    },
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+  },
+  "gs3dDiorama": {
+    "createdAt": "2026-12-01T17:08:53.247Z",
+    "sample": {
+      "url": "/samples/playroom-7k.splat",
+      "id": "playroom-7k",
+      "label": "Mip-NeRF 360 · playroom",
+      "bytes": 55507424,
+      "splats": 1734607,
+      "sourceUrl": "https://hf-mirror.com/datasets/dylanebert/3dgs/resolve/main/playroom/playroom-7k.splat",
+      "sourcePage": "https://huggingface.co/datasets/dylanebert/3dgs",
+      "sourceNote": "公开派生样本，来自 dylanebert/3dgs 的 playroom-7k.splat；源数据集卡片未声明许可证，按研究/验证用途使用，不再分发样本文件。",
+      "sha256Prefix": "a1a3431a585cce9d"
+    },
+    "backend": "GaussianSplats3D 0.4.7",
+    "backendId": "gs3d",
+    "viewMode": "diorama",
+    "cutaway": false,
+    "load": {
+      "loadMs": 2562.119999885559,
+      "splats": 1565845,
+      "notes": "WebGL2 · CPU/WASM sort · .splat direct load",
+      "firstFrameMs": 2626.1699998378754
+    },
+    "frames": {
+      "count": 714,
+      "avgFps": 47.56084157331773,
+      "p50FrameMs": 20.460000038146973,
+      "p95FrameMs": 27.240000009536743,
+      "minFrameMs": 12.884999990463257,
+      "maxFrameMs": 31.44000005722046
+    },
+    "heapMb": 364.4,
+    "renderer": {
+      "calls": 2,
+      "triangles": 3131802,
+      "points": 0,
+      "lines": 0,
+      "programs": 3,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    },
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+  },
+  "gs3dFirst": {
+    "createdAt": "2026-12-01T17:09:08.713Z",
+    "sample": {
+      "url": "/samples/playroom-7k.splat",
+      "id": "playroom-7k",
+      "label": "Mip-NeRF 360 · playroom",
+      "bytes": 55507424,
+      "splats": 1734607,
+      "sourceUrl": "https://hf-mirror.com/datasets/dylanebert/3dgs/resolve/main/playroom/playroom-7k.splat",
+      "sourcePage": "https://huggingface.co/datasets/dylanebert/3dgs",
+      "sourceNote": "公开派生样本，来自 dylanebert/3dgs 的 playroom-7k.splat；源数据集卡片未声明许可证，按研究/验证用途使用，不再分发样本文件。",
+      "sha256Prefix": "a1a3431a585cce9d"
+    },
+    "backend": "GaussianSplats3D 0.4.7",
+    "backendId": "gs3d",
+    "viewMode": "first_person",
+    "cutaway": false,
+    "load": {
+      "loadMs": 2562.119999885559,
+      "splats": 1565845,
+      "notes": "WebGL2 · CPU/WASM sort · .splat direct load",
+      "firstFrameMs": 2626.1699998378754
+    },
+    "frames": {
+      "count": 866,
+      "avgFps": 57.71973071646421,
+      "p50FrameMs": 17.03000020980835,
+      "p95FrameMs": 19.27999997138977,
+      "minFrameMs": 13.565000057220459,
+      "maxFrameMs": 58.94500017166138
+    },
+    "heapMb": 365,
+    "renderer": {
+      "calls": 2,
+      "triangles": 2559850,
+      "points": 0,
+      "lines": 0,
+      "programs": 3,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    },
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+  }
+}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>memory-scape · M0.1 3DGS 渲染对比</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">M0.1</span>
+          <span class="brand-title">memory-scape · 3DGS 渲染对比</span>
+        </div>
+        <div class="controls">
+          <div class="control-group" role="group" aria-label="渲染库">
+            <button class="seg active" data-backend="spark">Spark 2.4</button>
+            <button class="seg" data-backend="gs3d">GaussianSplats3D 0.4.7</button>
+          </div>
+          <div class="control-group" role="group" aria-label="视角">
+            <button class="seg active" data-view="diorama">沙盘</button>
+            <button class="seg" data-view="first_person">第一人称</button>
+          </div>
+          <button class="action" id="cutaway" disabled title="当前库不支持实时剖屋">剖屋</button>
+          <button class="action" id="reset">重置相机</button>
+          <button class="primary" id="benchmark">跑 20s 基准</button>
+        </div>
+      </header>
+
+      <section class="stage-wrap">
+        <div id="stage" class="stage" aria-label="3D 渲染视口"></div>
+        <div class="stage-badge" id="stage-badge">Spark · 沙盘</div>
+        <div class="hint" id="hint">拖拽旋转 · 滚轮缩放 · 切到第一人称后 WASD 移动、拖拽转头</div>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="hud" aria-label="实时指标">
+        <div class="hud-item"><span class="label">平均 FPS</span><strong id="fps">—</strong></div>
+        <div class="hud-item"><span class="label">P50 帧时间</span><strong id="p50">—</strong></div>
+        <div class="hud-item"><span class="label">P95 帧时间</span><strong id="p95">—</strong></div>
+        <div class="hud-item"><span class="label">加载</span><strong id="load">—</strong></div>
+        <div class="hud-item"><span class="label">首帧</span><strong id="first">—</strong></div>
+        <div class="hud-item"><span class="label">Splat</span><strong id="splats">—</strong></div>
+        <div class="hud-item"><span class="label">JS Heap</span><strong id="heap">—</strong></div>
+        <div class="hud-item"><span class="label">样本</span><strong id="sample">playroom-7k</strong></div>
+      </section>
+
+      <footer class="footer">
+        <span id="sample-meta">公开样本：Mip-NeRF 360 · playroom · 1,734,607 splats · 52.9 MB</span>
+        <span class="footer-right">
+          <button class="link" id="export" disabled>导出上次报告 JSON</button>
+        </span>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
