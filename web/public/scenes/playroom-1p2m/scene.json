@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "0.1.0",
+  "sceneId": "playroom-1p2m",
+  "title": "Mip-NeRF 360 · playroom · 1.2M",
+  "coordinateSystem": {
+    "handedness": "right",
+    "up": "-Y",
+    "forward": "+Z",
+    "unit": "meter"
+  },
+  "bounds": {
+    "min": [
+      -6.35,
+      -5.9,
+      -5.1
+    ],
+    "max": [
+      5.15,
+      2.3,
+      5.4
+    ]
+  },
+  "splats": {
+    "default": "splats/playroom-1p2m.splat",
+    "lod": []
+  },
+  "diorama": {
+    "cutaway": {
+      "mode": "clip",
+      "boxes": [
+        {
+          "name": "ceiling",
+          "position": [
+            -0.6,
+            2.5,
+            0.15
+          ],
+          "halfExtents": [
+            6.5,
+            1.2,
+            6.5
+          ]
+        },
+        {
+          "name": "front-wall",
+          "position": [
+            10,
+            -1.8,
+            0.15
+          ],
+          "halfExtents": [
+            0.01,
+            0.01,
+            0.01
+          ]
+        }
+      ]
+    },
+    "base": {
+      "enabled": true,
+      "padding": 0.4
+    },
+    "camera": {
+      "position": [
+        -0.6,
+        18,
+        0.15
+      ],
+      "target": [
+        -0.6,
+        -1.8,
+        0.15
+      ],
+      "up": [
+        0,
+        0,
+        -1
+      ],
+      "fov": 60
+    },
+    "post": {
+      "tiltShift": false,
+      "dof": false
+    }
+  },
+  "firstPerson": {
+    "spawns": [
+      {
+        "id": "living-room",
+        "label": "客厅",
+        "position": [
+          -0.6,
+          -3.3,
+          -4
+        ],
+        "yawDeg": 180,
+        "rollDeg": 180,
+        "eyeHeight": -3.3
+      }
+    ]
+  },
+  "provenance": {
+    "source": "public_sample",
+    "dataset": "dylanebert/3dgs · playroom-7k",
+    "sourceUrl": "https://huggingface.co/datasets/dylanebert/3dgs",
+    "license": "NOASSERTION",
+    "note": "M0.2 first-person budget control: 1.2M deterministic subsample of playroom-7k; local validation only."
+  }
+}
