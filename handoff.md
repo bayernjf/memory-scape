@@ -9,7 +9,7 @@
 | id | title | status | priority | owner | next | evidence | updated |
 |---|---|---|---|---|---|---|---|
 | MS-01 | 建仓 + Tier 0 工程惯例骨架 | done | p1 | self | 本地骨架完成：package/tsconfig/src/tests/CI + AGENTS/README/handoff + docs 目录 | 仓内文件 | 2026-12-01 |
-| MS-02 | GitHub public 建仓与 main/dev 推送 | planned | p1 | self | 创建 `bayernjf/memory-scape`（public），推送 `main` 与 `dev` | GitHub 远端 | 2026-12-01 |
+| MS-02 | GitHub public 建仓与 main/dev 推送 | done | p1 | self | `bayernjf/memory-scape` 已创建（public），首次推送 `main` 与 `dev` 完成 | [github.com/bayernjf/memory-scape](https://github.com/bayernjf/memory-scape) | 2026-12-01 |
 | MS-03 | 立项/PRD 文档迁入本仓 | done | p1 | self | 原 BayJF `docs/tier3/Tier3-记忆可视化-立项-2026-11-30.md` 已迁为 `docs/prd/PRD.md`；BayJF 不再维护本产品文档 | `docs/prd/PRD.md` | 2026-12-01 |
 | MS-04 | M0 概念验证：单房间静态漫游 | planned | p1 | self | 一个房间 3DGS 扫描 + 手工摆放 + 静态漫游；实测帧率与单场景成本 | `docs/iteration/` | 2026-12-01 |
 | MS-05 | 采集优先级拍板 | open | p1 | owner | 手机视频 → 3DGS 重建，还是纯手工 + AI 生成先行 | `docs/prd/PRD.md` §8.1 | 2026-12-01 |
@@ -36,5 +36,6 @@
 
 ## 最近变更
 
+- 2026-12-01：GitHub public 建仓与推送（MS-02）。`bayernjf/memory-scape` 创建为 public，`main` 与 `dev` 首次推送完成。
 - 2026-12-01：建仓与骨架完成（MS-01）。按 Tier 0 产品惯例建立 TypeScript/ESM/Node 22 工程、CI、验证门、AGENTS 与 handoff；产品名称暂用「忆间」，仓库代号 `memory-scape`。
 - 2026-12-01：立项文档迁入（MS-03）。原 BayJF `docs/tier3/Tier3-记忆可视化-立项-2026-11-30.md` 迁为 `docs/prd/PRD.md`，后续产品文档在本仓维护。
