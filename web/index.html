@@ -497,6 +497,7 @@
               <div class="brain-summary" id="brain-summary">读取世界记忆…</div>
             </div>
             <div class="brain-head-actions">
+              <button id="brain-mode" class="ghost" type="button" aria-pressed="false">2D 视图</button>
               <button id="brain-reset" class="ghost" type="button">回到全图</button>
               <button id="brain-refresh" class="ghost" type="button">重新感知</button>
               <button id="brain-close" class="ghost" type="button">关闭</button>
@@ -537,6 +538,10 @@
                     <span><i style="--dot: #c084fc"></i>故事线</span>
                   </div>
                 </div>
+                <div id="brain-labels" class="brain-labels" aria-hidden="true"></div>
+                <div id="brain-2d" class="brain-2d" hidden>
+                  <svg id="brain-2d-svg" class="brain-2d-svg" role="img" aria-label="2D 记忆脑图"></svg>
+                </div>
                 <div id="brain-tooltip" class="brain-tooltip" hidden></div>
                 <div id="brain-loading" class="brain-loading" hidden>
                   <span class="brain-spinner" aria-hidden="true"></span>
@@ -548,7 +553,7 @@
                 </div>
               </div>
               <div class="brain-foot">
-                <span>拖拽旋转 · 滚轮缩放 · 悬停看关系 · 单击看法 · 双击进入现场</span>
+                <span id="brain-foot-hint">拖拽旋转 · 滚轮缩放 · 悬停看关系 · 单击看法 · 双击进入现场</span>
                 <span id="brain-node-count">—</span>
               </div>
             </section>

@@ -661,6 +661,8 @@ declare global {
       refresh: () => Promise<void>;
       setFilter: (query: string, era?: string | null) => void;
       clearFilter: () => void;
+      setMode: (mode: "3d" | "2d") => boolean;
+      setCameraDistance: (distance: number) => void;
     };
     __m04?: {
       editor: SceneEditor;
@@ -785,11 +787,14 @@ window.__brain = {
   state: () => brainPanel?.state() ?? {
     opened: false,
     loading: false,
+    mode: "3d",
     nodes: 0,
     edges: 0,
     visibleNodes: 0,
     visibleEdges: 0,
     matches: 0,
+    labels: 0,
+    labelTier: "none",
     query: "",
     era: null,
     stats: null,
@@ -805,6 +810,8 @@ window.__brain = {
   },
   setFilter: (query, era = null) => brainPanel?.setFilter(query, era),
   clearFilter: () => brainPanel?.clearFilter(),
+  setMode: (mode) => brainPanel?.setMode(mode) ?? false,
+  setCameraDistance: (distance) => brainPanel?.setCameraDistance(distance),
 };
 
 const defaultScene = "/scenes/playroom/scene.json";
