@@ -62,6 +62,8 @@ export interface MemoryEntry {
   year: number | null;
   provenance: Provenance;
   status: MemoryStatus;
+  /** Exact sentence from the user's interview answer, when the entry came from an interview. */
+  sourceQuote?: string;
   media: MediaRef[];
   createdAt: string;
   updatedAt: string;
@@ -205,6 +207,9 @@ function parseMemory(value: unknown, index: number): MemoryEntry {
     year,
     provenance: asEnum(record.provenance, `${path}.provenance`, PROVENANCE_VALUES, "user_oral"),
     status: asEnum(record.status, `${path}.status`, ["draft", "confirmed"] as const, "draft"),
+    ...(typeof record.sourceQuote === "string" && record.sourceQuote.trim().length > 0
+      ? { sourceQuote: record.sourceQuote.trim() }
+      : {}),
     media: asArray(record.media ?? [], `${path}.media`).map((entry, mediaIndex) =>
       parseMediaRef(entry, `${path}.media[${mediaIndex}]`),
     ),

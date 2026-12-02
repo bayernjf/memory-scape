@@ -1,0 +1,42 @@
+{
+  "createdAt": "2026-12-02T02:09:48.546Z",
+  "scene": "/scenes/playroom-1p2m/",
+  "checks": {
+    "seededObjects": 20,
+    "seededMemories": 10,
+    "seededConfirmed": 10,
+    "openingProvider": "fixed-script",
+    "openingQuestionHasObject": true,
+    "openingCounts": {
+      "objects": 20,
+      "memories": 10
+    },
+    "extractedQuote": "冬天就用那个铝锅烧水，旁边放把蒲扇，1998 年冬天特别冷。",
+    "quoteIsExactAnswer": true,
+    "extractedYear": 1998,
+    "memoriesBeforeConfirm": 10,
+    "confirmedStatus": "confirmed",
+    "confirmedProvenance": "user_oral",
+    "confirmedSourceQuote": "冬天就用那个铝锅烧水，旁边放把蒲扇，1998 年冬天特别冷。",
+    "confirmedCountAfter": 11,
+    "memoriesAfter": 11,
+    "nextQuestion": "你之前记下「冬天就用那个铝锅烧水」。围着「盒子 1」，还有哪个细节是你不想忘记的？",
+    "nextQuestionHasLatestTitle": true,
+    "reloadMemories": 11,
+    "reloadConfirmed": 11,
+    "panelQuote": "冬天就用那个铝锅烧水，旁边放把蒲扇，1998 年冬天特别冷。",
+    "panelQuoteMatches": true,
+    "reloadSourceQuote": "冬天就用那个铝锅烧水，旁边放把蒲扇，1998 年冬天特别冷。",
+    "reloadStatus": "confirmed",
+    "firstPersonMode": "first_person",
+    "firstPersonQuestionHasObject": true,
+    "firstPersonDraftQuote": "夏天傍晚搬个小凳子坐在门口，邻居会端来一碗绿豆汤。",
+    "firstPersonMemories": 12,
+    "firstPersonConfirmed": 12,
+    "firstPersonObjectMemory": {
+      "status": "confirmed",
+      "provenance": "user_oral"
+    }
+  },
+  "pass": true
+}

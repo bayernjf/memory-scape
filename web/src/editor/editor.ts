@@ -303,6 +303,7 @@ export class SceneEditor {
         ...(input.body === undefined ? {} : { body: input.body }),
         ...(input.year === undefined ? {} : { year: input.year }),
         ...(input.provenance === undefined ? {} : { provenance: input.provenance }),
+        ...(input.sourceQuote === undefined ? {} : { sourceQuote: input.sourceQuote }),
       },
       nowIso(),
     );

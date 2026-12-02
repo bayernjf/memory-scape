@@ -1,6 +1,7 @@
 import "./styles.css";
 import { SceneEditor } from "./editor/editor";
 import { mountEditorPanel } from "./editor/panel";
+import { mountInterviewPanel, type InterviewPanel } from "./interview/panel";
 import type {
   MediaRef,
   MemoryEntry,
@@ -87,6 +88,10 @@ const editor = new SceneEditor(runtime, {
   onStatus: (message) => setStatus(message),
 });
 mountEditorPanel(editor, {
+  onToast: (message) => showToast(message),
+  onError: (error) => showError(error),
+});
+const interviewPanel = mountInterviewPanel(editor, {
   onToast: (message) => showToast(message),
   onError: (error) => showError(error),
 });
@@ -448,6 +453,7 @@ declare global {
         body?: string;
         year?: number | null;
         provenance?: Provenance;
+        sourceQuote?: string;
         objectId?: string;
       }) => MemoryEntry | null;
       setTransform: (id: string, transform: Transform3D) => void;
@@ -464,6 +470,7 @@ declare global {
       canRedo: () => boolean;
       history: () => ReturnType<SceneEditor["historyInfo"]>;
     };
+    __m12?: InterviewPanel;
     __m04?: {
       editor: SceneEditor;
       exportArchive: () => Promise<string>;
@@ -500,6 +507,8 @@ window.__m04 = {
   flush: () => editor.flush(),
   clear: () => editor.clearProject(),
 };
+
+window.__m12 = interviewPanel;
 
 window.__m03 = {
   editor,

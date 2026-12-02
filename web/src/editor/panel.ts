@@ -57,6 +57,8 @@ export function mountEditorPanel(editor: SceneEditor, hooks: EditorPanelHooks = 
 
   const memoryHint = element<HTMLElement>("memory-hint");
   const memoryList = element<HTMLUListElement>("memory-list");
+  const memoryQuote = element<HTMLElement>("memory-quote");
+  const memoryQuoteText = element<HTMLElement>("memory-quote-text");
   const memoryTitle = element<HTMLInputElement>("memory-title");
   const memoryBody = element<HTMLTextAreaElement>("memory-body");
   const memoryYear = element<HTMLInputElement>("memory-year");
@@ -166,7 +168,7 @@ export function mountEditorPanel(editor: SceneEditor, hooks: EditorPanelHooks = 
     const year = entry.year === null ? "年份未填" : `${entry.year}`;
     meta.textContent = `${year} · ${PROVENANCE_LABELS[entry.provenance]} · ${
       entry.status === "draft" ? "草稿" : "已确认"
-    }${entry.media.length > 0 ? ` · ${entry.media.length} 媒体` : ""}`;
+    }${entry.sourceQuote ? " · 有原话" : ""}${entry.media.length > 0 ? ` · ${entry.media.length} 媒体` : ""}`;
 
     button.append(title, meta);
     button.addEventListener("click", () => {
@@ -177,6 +179,7 @@ export function mountEditorPanel(editor: SceneEditor, hooks: EditorPanelHooks = 
       memoryProvenance.value = entry.provenance;
       renderMemories();
       memoryTitle.focus();
+      memoryTitle.setSelectionRange(0, 0);
     });
     item.append(button);
     return item;
@@ -190,6 +193,7 @@ export function mountEditorPanel(editor: SceneEditor, hooks: EditorPanelHooks = 
       memoryAdd.disabled = true;
       memorySave.disabled = true;
       memoryCancel.disabled = true;
+      memoryQuote.hidden = true;
       return;
     }
 
@@ -220,6 +224,9 @@ export function mountEditorPanel(editor: SceneEditor, hooks: EditorPanelHooks = 
     memoryStatus.disabled = editingEntry === null;
     memoryStatus.textContent =
       editingEntry?.status === "confirmed" ? "退回草稿" : "确认这条记忆";
+    const sourceQuote = editingEntry?.sourceQuote;
+    memoryQuote.hidden = sourceQuote === undefined;
+    memoryQuoteText.textContent = sourceQuote ?? "";
   }
 
   function resetForm(): void {
@@ -229,6 +236,8 @@ export function mountEditorPanel(editor: SceneEditor, hooks: EditorPanelHooks = 
     memoryYear.value = "";
     memoryProvenance.value = "user_oral";
     memoryMedia.value = "";
+    memoryQuote.hidden = true;
+    memoryQuoteText.textContent = "";
   }
 
   function renderStorage(): void {

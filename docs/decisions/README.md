@@ -26,5 +26,6 @@
 | [ADR-0006](ADR-0006-local-editor-storage.md) | M0.3 编辑与本地存储基线（IndexedDB + OPFS） | accepted | 2026-12-02 |
 | [ADR-0007](ADR-0007-mproject-export-format.md) | `.mproject` M0 导出/导入格式（zip + sha256 媒体） | accepted | 2026-12-02 |
 | [ADR-0008](ADR-0008-editor-history-and-confirmation.md) | M1.1 编辑历史与记忆确认基线（100 步快照 + draft/confirmed） | accepted | 2026-12-02 |
+| [ADR-0009](ADR-0009-interview-fixed-script-and-source-quote.md) | M1.2 访谈闭环：固定脚本 Provider 与来源原话校验 | accepted | 2026-12-02 |
 
-> `ADR-0001`～`0008` 均已确认；`ADR-0003` 在 M0.1 对比后选定 Spark 2.4.0，GaussianSplats3D 0.4.7 保留为对照实现，不作为 M1 基线；M0.2 沙盘 gate 已通过，第一人称 1.0x 未达标（MS-13 以 1.2M 预算解决）。`ADR-0006` 固定 M0.3 的项目记录、自动保存与内容寻址媒体；`ADR-0007` 固定 M0.4 的 zip 归档与媒体完整性校验；`ADR-0008` 固定 M1.1 的 100 步快照历史、记忆 `draft/confirmed` 状态与第一人称编辑拦截。
+> `ADR-0001`～`0009` 均已确认；`ADR-0003` 在 M0.1 对比后选定 Spark 2.4.0，GaussianSplats3D 0.4.7 保留为对照实现，不作为 M1 基线；M0.2 沙盘 gate 已通过，第一人称 1.0x 未达标（MS-13 以 1.2M 预算解决）。`ADR-0006` 固定 M0.3 的项目记录、自动保存与内容寻址媒体；`ADR-0007` 固定 M0.4 的 zip 归档与媒体完整性校验；`ADR-0008` 固定 M1.1 的 100 步快照历史、记忆 `draft/confirmed` 状态与第一人称编辑拦截；`ADR-0009` 固定 M1.2 的固定脚本 Provider、仅已确认记忆上下文与 `sourceQuote` 硬校验。
