@@ -164,17 +164,27 @@ describe("serialization", () => {
     const { state, boxId } = projectWithObjects();
     const created = addMemory(
       state,
-      { objectId: boxId, title: "旧沙发", body: "靠窗", year: 1998 },
+      {
+        objectId: boxId,
+        title: "旧沙发",
+        body: "靠窗",
+        year: 1998,
+        sourceQuote: "沙发一直靠窗放，冬天晒得到太阳。",
+      },
       NOW,
       "memory-1",
     );
+    expect(created.entry.sourceQuote).toBe("沙发一直靠窗放，冬天晒得到太阳。");
     const confirmed = updateMemory(created.state, "memory-1", { status: "confirmed" }, NOW);
     expect(confirmed.memories[0]?.status).toBe("confirmed");
     expect(confirmed.memories[0]?.title).toBe("旧沙发");
     expect(confirmed.memories[0]?.body).toBe("靠窗");
+    expect(confirmed.memories[0]?.sourceQuote).toBe("沙发一直靠窗放，冬天晒得到太阳。");
 
     const reverted = updateMemory(confirmed, "memory-1", { status: "draft" }, NOW);
     expect(reverted.memories[0]?.status).toBe("draft");
+    const restored = parseProjectJson(serializeProject(reverted));
+    expect(restored.memories[0]?.sourceQuote).toBe("沙发一直靠窗放，冬天晒得到太阳。");
   });
 
   it("rejects unknown schema versions and orphan memories", () => {

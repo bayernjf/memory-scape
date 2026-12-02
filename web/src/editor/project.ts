@@ -35,6 +35,7 @@ export interface AddMemoryInput {
   body?: string;
   year?: number | null;
   provenance?: Provenance;
+  sourceQuote?: string;
 }
 
 export interface ObjectPatch {
@@ -48,6 +49,7 @@ export interface MemoryPatch {
   body?: string;
   year?: number | null;
   provenance?: Provenance;
+  sourceQuote?: string;
   media?: MediaRef[];
   status?: MemoryStatus;
 }
@@ -145,6 +147,7 @@ export function addMemory(
     year: input.year ?? null,
     provenance: input.provenance ?? "user_oral",
     status: "draft",
+    ...(input.sourceQuote === undefined ? {} : { sourceQuote: input.sourceQuote.trim() }),
     media: [],
     createdAt: now,
     updatedAt: now,
@@ -170,6 +173,7 @@ export function updateMemory(
       ...(patch.body === undefined ? {} : { body: patch.body.trim() }),
       ...(patch.year === undefined ? {} : { year: patch.year }),
       ...(patch.provenance === undefined ? {} : { provenance: patch.provenance }),
+      ...(patch.sourceQuote === undefined ? {} : { sourceQuote: patch.sourceQuote.trim() }),
       ...(patch.media === undefined ? {} : { media: patch.media }),
       ...(patch.status === undefined ? {} : { status: patch.status }),
       updatedAt: now,

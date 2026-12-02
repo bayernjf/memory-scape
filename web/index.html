@@ -4,14 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
-    <title>忆间 · M1.1 编辑完整</title>
+    <title>忆间 · M1.2 记忆访谈</title>
   </head>
   <body>
     <div id="app">
       <header class="topbar">
         <div class="brand">
           <span class="brand-mark">忆间</span>
-          <span class="brand-sub">memory-scape · M1.1</span>
+          <span class="brand-sub">memory-scape · M1.2</span>
         </div>
         <div class="scene-title" id="scene-title">未加载场景</div>
         <div class="top-status" id="status">初始化…</div>
@@ -104,6 +104,10 @@
           <h2>热点草稿</h2>
           <div class="hint" id="memory-hint">选中物件后可添加记忆草稿</div>
           <ul class="memory-list" id="memory-list"></ul>
+          <blockquote class="memory-quote" id="memory-quote" hidden>
+            <span>来源原话</span>
+            <q id="memory-quote-text"></q>
+          </blockquote>
           <label class="field">
             <span>标题</span>
             <input id="memory-title" type="text" maxlength="60" />
@@ -138,6 +142,15 @@
             <input id="memory-media" type="file" accept="image/*,audio/*" disabled />
           </label>
           <div class="hint" id="memory-media-hint">媒体按 sha256 内容寻址存入 OPFS</div>
+        </section>
+
+        <section>
+          <h2>记忆访谈 · M1.2</h2>
+          <button id="interview-start" class="ghost" type="button" disabled>
+            和共同回忆者聊聊
+          </button>
+          <div class="hint" id="interview-hint">先选中物件，再发起一轮访谈</div>
+          <div class="hint">固定脚本 · 本地 · 只引用已确认记忆</div>
         </section>
 
         <section>
@@ -236,6 +249,71 @@
         </div>
         <div class="hud-note" id="hud-note">WASD 移动 · 拖拽转向 · Shift 加速</div>
       </div>
+
+      <dialog id="interview-dialog" class="interview-dialog" aria-labelledby="interview-title">
+        <div class="interview-shell">
+          <header class="interview-head">
+            <div>
+              <span class="interview-kicker">共同回忆者</span>
+              <h3 id="interview-title">关于这段记忆</h3>
+              <div class="interview-sub" id="interview-sub">固定脚本 · 本地</div>
+            </div>
+            <button id="interview-close" class="ghost" type="button">关闭</button>
+          </header>
+
+          <div class="interview-log" id="interview-log" aria-live="polite"></div>
+
+          <div class="interview-compose" id="interview-compose">
+            <label class="field">
+              <span>你的回答</span>
+              <textarea
+                id="interview-answer"
+                rows="3"
+                maxlength="600"
+                placeholder="想到什么就说什么，不用组织得很完整…"
+              ></textarea>
+            </label>
+            <div class="row">
+              <button id="interview-send" type="button">发送回答</button>
+              <button id="interview-skip" class="ghost" type="button">跳过这题</button>
+            </div>
+            <div class="hint">只记录你亲口说出的事实；不补全姓名、日期或地址。⌘/Ctrl + Enter 发送。</div>
+          </div>
+
+          <div class="interview-preview" id="interview-preview" hidden>
+            <div class="interview-preview-head">
+              <span>整理成一条记忆</span>
+              <span class="interview-confidence" id="interview-confidence">可信度 —</span>
+            </div>
+            <label class="field">
+              <span>标题</span>
+              <input id="interview-draft-title" type="text" maxlength="60" />
+            </label>
+            <label class="field">
+              <span>正文</span>
+              <textarea id="interview-draft-body" rows="3" maxlength="2000"></textarea>
+            </label>
+            <label class="field">
+              <span>年份</span>
+              <input id="interview-draft-year" type="number" step="1" min="1800" max="2100" />
+            </label>
+            <blockquote class="interview-quote">
+              <span>来源原话</span>
+              <q id="interview-quote"></q>
+            </blockquote>
+            <div class="row">
+              <button id="interview-confirm" type="button">确认并入库</button>
+              <button id="interview-retry" class="ghost" type="button">重新回答</button>
+            </div>
+            <div class="hint">确认后写入「用户口述 · 已确认」，可被后续故事线引用。</div>
+          </div>
+
+          <footer class="interview-foot">
+            <span id="interview-progress">第 1 轮</span>
+            <button id="interview-end" class="ghost" type="button">结束访谈</button>
+          </footer>
+        </div>
+      </dialog>
 
       <div class="toast" id="toast" role="status"></div>
       <div class="error-panel" id="error-panel" hidden>
