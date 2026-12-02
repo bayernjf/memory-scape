@@ -445,11 +445,16 @@
         <div class="world-shell">
           <header class="world-head">
             <div>
-              <span class="story-kicker">世界地图 · M2.3</span>
+              <span class="story-kicker">世界地图 · M2</span>
               <h3 id="world-dialog-title">在同一张街区图上切换年代</h3>
               <div class="world-summary" id="world-summary">读取世界清单…</div>
             </div>
-            <button id="world-close" class="ghost" type="button">关闭</button>
+            <div class="world-head-actions">
+              <button id="world-export" class="ghost" type="button">导出 .mworld</button>
+              <button id="world-import" class="ghost" type="button">导入 .mworld</button>
+              <input id="world-archive-file" type="file" accept=".mworld,application/zip" hidden />
+              <button id="world-close" class="ghost" type="button">关闭</button>
+            </div>
           </header>
 
           <div class="world-body">

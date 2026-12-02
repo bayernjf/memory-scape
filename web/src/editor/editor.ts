@@ -573,6 +573,29 @@ export class SceneEditor {
     await this.autosave.flush();
   }
 
+  /** Re-read the current project from storage after an external import. */
+  async reloadFromStore(): Promise<AttachResult | null> {
+    if (this.scene === null || this.projectKeyValue === null) return null;
+    this.autosave.cancelPending();
+    const key = this.projectKeyValue;
+    const stored = await this.options.store.load(key);
+    if (stored === null) return null;
+    if (stored.sceneId !== this.scene.manifest.sceneId) {
+      throw new Error(`项目 ${key} 属于场景 ${stored.sceneId}，当前场景是 ${this.scene.manifest.sceneId}`);
+    }
+    this.state = stored;
+    this.selectedId = null;
+    this.history.clear();
+    this.rebuild();
+    this.notify();
+    return {
+      restored: true,
+      objects: stored.objects.length,
+      memories: stored.memories.length,
+      projectKey: key,
+    };
+  }
+
   getSaveInfo(): SaveInfo {
     return { status: this.autosave.currentStatus, savedAt: this.autosave.lastSavedAt };
   }

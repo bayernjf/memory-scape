@@ -75,6 +75,12 @@ export class Autosave {
     }
   }
 
+  /** Drop a queued write without persisting it, e.g. after importing over the same key. */
+  cancelPending(): void {
+    this.clearTimer();
+    this.queue = null;
+  }
+
   dispose(): void {
     this.disposed = true;
     this.clearTimer();

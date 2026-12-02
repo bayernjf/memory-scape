@@ -25,6 +25,12 @@ import {
 import { createOpfsMediaStore, isOpfsAvailable } from "./storage/opfs";
 import { loadWorldFromUrl } from "./world/model";
 import {
+  clearWorldArchiveData,
+  exportWorldArchive,
+  importWorldArchive,
+  type WorldArchiveStats,
+} from "./world/archive";
+import {
   checkCameraCompatibility,
   type CameraRestoreOutcome,
 } from "./world/camera-compat";
@@ -407,9 +413,19 @@ async function initWorldPanel(): Promise<{
   const hint = element<HTMLElement>("world-hint");
   try {
     loadedWorld = await loadWorldFromUrl(worldUrl);
+    const archiveDeps = () => {
+      if (!loadedWorld) throw new Error("世界清单尚未加载");
+      return { world: loadedWorld.manifest, projectStore, mediaStore };
+    };
     worldPanel = mountWorldPanel({
       world: loadedWorld,
       loadScene: (url, options) => loadScene(url, options),
+      exportArchive: async () => {
+        const bytes = await exportWorldArchive(archiveDeps());
+        return new Blob([bytes.buffer as ArrayBuffer], { type: "application/zip" });
+      },
+      importArchive: async (bytes) => importWorldArchive(bytes, archiveDeps()),
+      reloadProject: async () => editor.reloadFromStore(),
       countProject: async (projectKey) => {
         const project = await projectStore.load(projectKey);
         return {
@@ -443,6 +459,20 @@ async function initWorldPanel(): Promise<{
     current: () => worldPanel?.current() ?? null,
     places: () => worldPanel?.places() ?? [],
     open: () => worldPanel?.open(),
+  };
+  const archiveDeps = () => {
+    if (!loadedWorld) throw new Error("世界清单尚未加载");
+    return { world: loadedWorld.manifest, projectStore, mediaStore };
+  };
+  window.__m24 = {
+    exportArchive: async () => bytesToBase64(await exportWorldArchive(archiveDeps())),
+    importArchive: async (base64) => importWorldArchive(base64ToBytes(base64), archiveDeps()),
+    clear: async () => {
+      await editor.flush();
+      await clearWorldArchiveData(archiveDeps());
+    },
+    projectKeys: () => loadedWorld?.manifest.places.flatMap((place) => place.scenes.map((scene) => scene.projectKey)) ?? [],
+    mediaList: async () => (mediaStore ? mediaStore.list() : []),
   };
   return { panel: worldPanel, world: loadedWorld };
 }
@@ -613,6 +643,13 @@ declare global {
       current: () => ReturnType<WorldPanel["current"]>;
       places: () => ReturnType<WorldPanel["places"]>;
       open: () => void;
+    };
+    __m24?: {
+      exportArchive: () => Promise<string>;
+      importArchive: (base64: string) => Promise<WorldArchiveStats>;
+      clear: () => Promise<void>;
+      projectKeys: () => string[];
+      mediaList: () => Promise<string[]>;
     };
     __brain?: {
       panel: BrainPanel | null;
