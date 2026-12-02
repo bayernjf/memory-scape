@@ -66,6 +66,14 @@ export interface AttachResult {
   restored: boolean;
   objects: number;
   memories: number;
+  projectKey: string;
+}
+
+export interface AttachOptions {
+  /** M2 edit identity; defaults to the sceneId for M0/M1 projects. */
+  projectKey?: string;
+  /** Human-readable project name shown in storage/export. */
+  projectLabel?: string;
 }
 
 export interface SaveInfo {
@@ -100,6 +108,7 @@ export class SceneEditor {
 
   private scene: LoadedScene | null = null;
   private state: ProjectState | null = null;
+  private projectKeyValue: string | null = null;
   private selectedId: string | null = null;
   private labelsVisible = true;
   private transformMode: TransformMode = "translate";
@@ -128,7 +137,7 @@ export class SceneEditor {
     this.options = options;
     this.root.name = "m0.3-editor-root";
     this.autosave = new Autosave({
-      save: (state) => options.store.save(state),
+      save: (state) => options.store.save(this.projectKeyValue ?? state.sceneId, state),
       onStatus: () => this.notify(),
     });
     runtime.renderer.domElement.addEventListener("pointerdown", this.onPointerDown);
@@ -137,6 +146,10 @@ export class SceneEditor {
 
   get project(): ProjectState | null {
     return this.state;
+  }
+
+  get projectKey(): string | null {
+    return this.projectKeyValue;
   }
 
   get selectedObject(): SceneObject | null {
@@ -180,25 +193,37 @@ export class SceneEditor {
     };
   }
 
-  async attach(scene: LoadedScene): Promise<AttachResult> {
+  async attach(scene: LoadedScene, options: AttachOptions = {}): Promise<AttachResult> {
+    await this.autosave.flush().catch(() => undefined);
     this.detachScene();
     this.history.clear();
     this.scene = scene;
     const manifest = scene.manifest;
     this.upSign = manifest.coordinateSystem.up === "-Y" ? -1 : 1;
+    this.projectKeyValue = options.projectKey ?? manifest.sceneId;
 
     let restored = false;
+    let stored: ProjectState | null = null;
     try {
-      const stored = await this.options.store.load(manifest.sceneId);
-      if (stored !== null) {
-        this.state = stored;
-        restored = true;
-      }
+      stored = await this.options.store.load(this.projectKeyValue);
     } catch (error) {
       this.options.onStatus?.(`本地项目无法读取，已新建：${asError(error).message}`);
     }
+    if (stored !== null) {
+      if (stored.sceneId !== manifest.sceneId) {
+        throw new Error(
+          `项目 ${this.projectKeyValue} 属于场景 ${stored.sceneId}，当前场景是 ${manifest.sceneId}`,
+        );
+      }
+      this.state = stored;
+      restored = true;
+    }
     if (this.state === null) {
-      this.state = createProject({ sceneId: manifest.sceneId, sceneTitle: manifest.title });
+      this.state = createProject({
+        sceneId: manifest.sceneId,
+        sceneTitle: manifest.title,
+        ...(options.projectLabel === undefined ? {} : { name: options.projectLabel }),
+      });
     }
 
     this.runtime.scene.add(this.root);
@@ -209,6 +234,7 @@ export class SceneEditor {
       restored,
       objects: this.state.objects.length,
       memories: this.state.memories.length,
+      projectKey: this.projectKeyValue,
     };
   }
 
@@ -532,7 +558,7 @@ export class SceneEditor {
     if (this.scene === null) return;
     await this.autosave.flush().catch(() => undefined);
     this.recordHistory("清空项目");
-    await this.options.store.remove(this.scene.manifest.sceneId);
+    await this.options.store.remove(this.projectKeyValue ?? this.scene.manifest.sceneId);
     this.state = createProject({
       sceneId: this.scene.manifest.sceneId,
       sceneTitle: this.scene.manifest.title,
@@ -614,6 +640,7 @@ export class SceneEditor {
     this.selectedId = null;
     this.scene = null;
     this.state = null;
+    this.projectKeyValue = null;
     this.upSign = 1;
     this.history.clear();
   }

@@ -33,12 +33,25 @@ describe("memory project store", () => {
     ).state;
 
     expect(await store.load("scene-9")).toBeNull();
-    await store.save(withMemory);
+    await store.save("scene-9", withMemory);
     const restored = await store.load("scene-9");
     expect(restored?.objects).toHaveLength(1);
     expect(restored?.memories[0]?.title).toBe("第一条记忆");
 
     await store.remove("scene-9");
     expect(await store.load("scene-9")).toBeNull();
+  });
+
+  it("keeps two project keys for the same scene separate", async () => {
+    const store = createMemoryProjectStore();
+    const project = createProject({ sceneId: "scene-9", sceneTitle: "客厅" }, NOW, "project-9");
+    const era1998 = addObject(project, { kind: "box" }, NOW, "object-1998").state;
+    const era2026 = addObject(project, { kind: "sphere" }, NOW, "object-2026").state;
+
+    await store.save("world:home:1998", era1998);
+    await store.save("world:home:2026", era2026);
+
+    expect((await store.load("world:home:1998"))?.objects[0]?.kind).toBe("box");
+    expect((await store.load("world:home:2026"))?.objects[0]?.kind).toBe("sphere");
   });
 });

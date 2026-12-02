@@ -1,0 +1,156 @@
+{
+  "schemaVersion": "m2.2-verification/1",
+  "generatedAt": "2026-12-02T09:38:55.215Z",
+  "pass": true,
+  "checks": {
+    "worldManifestLoaded": true,
+    "samplePlaces": true,
+    "twoErasAtHeleli": true,
+    "mapRendered": true,
+    "firstSwitch": true,
+    "separateProjects": true,
+    "flushOnSwitch": true,
+    "reloadRestored": true,
+    "mapShowsCurrent": true
+  },
+  "manifest": {
+    "worldId": "shipai-heleli",
+    "places": [
+      {
+        "id": "heleli-1",
+        "label": "禾乐里 1 号（样例）",
+        "eras": [
+          "1998",
+          "2026"
+        ],
+        "projectKeys": [
+          "shipai-heleli:heleli-1:1998",
+          "shipai-heleli:heleli-1:2026"
+        ]
+      },
+      {
+        "id": "arcade",
+        "label": "巷口小卖部（样例复用）",
+        "eras": [
+          "1998"
+        ],
+        "projectKeys": [
+          "shipai-heleli:arcade:1998"
+        ]
+      }
+    ]
+  },
+  "mapState": {
+    "pins": 2,
+    "places": 2,
+    "eras": 3,
+    "title": "在同一张街区图上切换年代",
+    "summary": "石牌村 · 禾乐里（样例） · 2 个地点 · 3 个年代版本"
+  },
+  "after1998": {
+    "key": "shipai-heleli:heleli-1:1998",
+    "title": "禾乐里 1 号（样例） · 1998 · playroom-1p2m",
+    "dialogOpen": false
+  },
+  "switchedTo2026": {
+    "restored": false,
+    "objects": 0,
+    "memories": 0,
+    "projectKey": "shipai-heleli:heleli-1:2026"
+  },
+  "back1998": {
+    "key": "shipai-heleli:heleli-1:1998",
+    "counts": {
+      "objects": 20,
+      "memories": 10
+    },
+    "kinds": [
+      "box",
+      "cylinder",
+      "plane",
+      "sphere",
+      "box",
+      "cylinder",
+      "plane",
+      "sphere",
+      "box",
+      "cylinder",
+      "plane",
+      "sphere",
+      "box",
+      "cylinder",
+      "plane",
+      "sphere",
+      "box",
+      "cylinder",
+      "plane",
+      "sphere"
+    ],
+    "titles": [
+      "1998 记忆 1",
+      "1998 记忆 2",
+      "1998 记忆 3",
+      "1998 记忆 4",
+      "1998 记忆 5",
+      "1998 记忆 6",
+      "1998 记忆 7",
+      "1998 记忆 8",
+      "1998 记忆 9",
+      "1998 记忆 10"
+    ]
+  },
+  "reloaded": {
+    "key": "shipai-heleli:heleli-1:1998",
+    "counts": {
+      "objects": 20,
+      "memories": 10
+    },
+    "kinds": [
+      "box",
+      "cylinder",
+      "plane",
+      "sphere",
+      "box",
+      "cylinder",
+      "plane",
+      "sphere",
+      "box",
+      "cylinder",
+      "plane",
+      "sphere",
+      "box",
+      "cylinder",
+      "plane",
+      "sphere",
+      "box",
+      "cylinder",
+      "plane",
+      "sphere"
+    ],
+    "titles": [
+      "1998 记忆 1",
+      "1998 记忆 2",
+      "1998 记忆 3",
+      "1998 记忆 4",
+      "1998 记忆 5",
+      "1998 记忆 6",
+      "1998 记忆 7",
+      "1998 记忆 8",
+      "1998 记忆 9",
+      "1998 记忆 10"
+    ],
+    "title": "禾乐里 1 号（样例） · 1998 · playroom-1p2m"
+  },
+  "currentMap": {
+    "currentEras": 1,
+    "currentPins": 1,
+    "selected": "禾乐里 1 号（样例） · 1998编辑身份 shipai-heleli:heleli-1:1998 · 资产 playroom-1p2m当前正在浏览：1998 · 客厅（样例复用）。编辑数据按 projectKey 独立保存，切换年代不会互相覆盖。重新载入",
+    "counts": "禾乐里 1 号（样例）2 个年代地图锚点 52.0% / 59.0%19981998 · 客厅（样例复用） · 20 物件 / 10 记忆20262026 · 客厅（样例复用） · 20 物件 / 10 记忆巷口小卖部（样例复用）1 个年代地图锚点 24.0% / 43.0%19981998 · 巷口（样例复用） · 0 物件 / 0 记忆"
+  },
+  "artifacts": [
+    "m22-map.png",
+    "m22-restored.png",
+    "m22-map-current.png"
+  ],
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+}
