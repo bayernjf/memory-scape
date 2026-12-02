@@ -3,7 +3,7 @@
 ## 待办登记（标准）
 
 > 本段是本产品唯一活跃待办入口；完成一项改 `done`，并在「最近变更」留证据。
-> 最近同步：2026-12-02（M1.4）
+> 最近同步：2026-12-02（M1.5）
 
 <!-- tier:todos v1 -->
 | id | title | status | priority | owner | next | evidence | updated |
@@ -27,16 +27,17 @@
 | MS-17 | M1.2 AI 访谈：提问、抽取、来源引用、确认入库 | done | p1 | self | `InterviewProvider` + 固定脚本；上下文只含 confirmed；`sourceQuote` 精确子串硬校验；草稿确认后以 `user_oral` 入库；沙盘/第一人称可发起；`verify:m1-2 pass=true`（11→12 条、刷新保持） | `web/src/interview/`、`web/artifacts/report-m12-interview.json`、`ADR-0009` | 2026-12-02 |
 | MS-18 | M1.3 故事规划：5–7 镜头、旁白改写、草稿/确认 | done | p1 | self | 确定性规划器从 3–8 条 confirmed 记忆生成 5–7 镜头 / 55–65 秒；沙盘 + 第一人称；旁白逐句可改、改写回 draft、确认置 ready；story 随 IndexedDB 与 `.mproject` 持久化；`verify:m1-3 pass=true`（6 镜头 / 60 秒 / 刷新保持） | `web/src/story/`、`web/artifacts/report-m13-story.json`、`ADR-0010` | 2026-12-02 |
 | MS-19 | M1.4 短片导出：本机 TTS + MP4 + 来源片尾 | done | p1 | self | 故事线渲染为 60 秒 MP4（H.264/AAC、1920×1080/30fps、旁白音轨）；同时导出 film.json / provenance.json / 封面；片尾最后 2 秒来源清单并标 AI 重构；`verify:m1-4 pass=true`（23.28 MB / 60.07s / readyState 4） | `web/src/film/`、`web/scripts/tts-server.mjs`、`web/artifacts/report-m14-film.json`、`ADR-0011` | 2026-12-02 |
+| MS-20 | M1.5 验收：六条标准与相机恢复 | done | p1 | self | `verify:m1-5 pass=true`：双模式 60.00 FPS / P95 18.3～18.5 ms、场景 36.62 MB、20/10 刷新保持、访谈原话、6 镜头/60 秒 MP4、5 条来源含 1 条 AI 重构、双模式与导出后相机姿态误差 0；M1 完成 | `docs/design/M1-验收报告.md`、`web/artifacts/report-m15-acceptance.json`、`web/scripts/verify-m1-5.mjs` | 2026-12-02 |
 <!-- /tier:todos -->
 
 ## 当前状态（2026-12-02）
 
 - 产品名：对外暂用 **「忆间」**，仓库/工程代号 **`memory-scape`**。
-- 阶段：**M0.1～M0.4 已完成（M0 验收通过），M1.1 编辑完整、M1.2 AI 访谈闭环、M1.3 故事规划、M1.4 短片导出已完成**；下一步 M1.5 验收。
+- 阶段：**M0.1～M0.4 已完成（M0 验收通过），M1.1～M1.5 全部完成（M1 验收通过）**；下一步 M2 规划。
 - 分类：Tier 3；工程与文档惯例沿用 Tier 0 产品仓。
 - 产品定位：微缩沙盘 + 第一人称记忆空间；3DGS 场景 + 沙盘布景 + 物件热点 + AI 记忆访谈 + 可编辑故事线。
 - M1 边界：单场景（一个房间或院子）→ 沙盘布景 → 物件热点 → 进入第一人称做 AI 访谈 → 导出 60 秒混合镜头短片；不做多场景、多人协作、通用编辑器。
-- 文档：立项/PRD 已迁入 `docs/prd/PRD.md`；M0/M1 技术设计 v0.7 已落 `docs/design/M0-M1-技术设计.md`，11 条 ADR 均已确认；BayJF 只保留 Tier 与产品目录登记。
+- 文档：立项/PRD 已迁入 `docs/prd/PRD.md`；M0/M1 技术设计 v0.8 已落 `docs/design/M0-M1-技术设计.md`，11 条 ADR 均已确认；M1 验收见 `docs/design/M1-验收报告.md`；BayJF 只保留 Tier 与产品目录登记。
 - M0.1 渲染选型：Spark 2.4.0 为 M1 主库；GaussianSplats3D 0.4.7 保留为对照。证据 `docs/design/M0.1-渲染库对比报告.md` 与 `spikes/m0-1/artifacts/`。
 - M0.2 双模式运行：`web/` 原型可加载 `.mscene`（文件夹/zip）、切换沙盘/第一人称、SDF 剖屋、动态分辨率；60 s 沙盘 gate 通过（45.6 FPS / P95 27.5 ms），第一人称 1.0x（1.73M）28.8 FPS / 40.5 ms。
 - M1 资产预算：1.2M splats 对照（`playroom-1p2m`）第一人称 59.9 FPS / P95 19.3 ms、沙盘 59.6 / 19.7 ms；M1 锁定约 1.2M splats，`.spz` 只省传输。
@@ -46,17 +47,19 @@
 - M1.2 AI 访谈：`web/src/interview/` 的 `InterviewProvider` + 固定脚本 Provider；提问上下文只含 `confirmed` 记忆，抽取条目校验 `sourceQuote` 为用户回答的精确子串，确认后以 `user_oral` 入库并保留原话；沙盘与第一人称均可发起。验证 20 物件/10 条已确认→第 11 条确认并保留原话→下一问引用最新确认条目→刷新 11 条→第一人称第 12 条（见 `web/artifacts/report-m12-interview.json`；`ADR-0009`）。
 - M1.3 故事规划：`web/src/story/` 从 3–8 条已确认记忆生成 5–7 个镜头、55–65 秒故事线，含沙盘开场/关系桥/收束与第一人称物件镜头；旁白逐句可改，改写回 `draft`，确认后 `ready`。`ProjectState.story?` 随 IndexedDB 与 `.mproject` 持久化；删除被引用记忆/物件会清空故事线。验证 20 物件/10 条已确认→默认选 5 条→6 镜头/60 秒→改第 2 镜头旁白→确认→刷新后状态与文本保持（见 `web/artifacts/report-m13-story.json`；`ADR-0010`）。
 - M1.4 短片导出：`web/src/film/` 把已确认故事线渲染为 60 秒 MP4；本机 `say` TTS 逐镜头生成 48kHz 旁白，WebCodecs 编码 H.264/AAC（不支持时 VP9/Opus 回退），`mp4-muxer` 封装 1920×1080/30fps；导出期间隐藏代理/标签/gizmo，最后 2 秒覆盖来源清单并标注 AI 重构。验证 20 物件/10 条已确认→6 镜头/60 秒→UI 导出→真实下载四件套→ffprobe 校验 60.07s、视频+音频流、1920×1080/30fps→视频元素 `readyState=4`（见 `web/artifacts/report-m14-film.json`；`ADR-0011`）。
+- M1.5 验收：`verify:m1-5` 覆盖 PRD §5 六条，双模式 60.00 FPS / P95 18.3～18.5 ms、场景 36.62 MB、20/10 刷新保持、访谈 `sourceQuote` 精确校验、6 镜头/60 秒 MP4、5 条来源含 1 条 AI 重构；双模式切换 pos/target Δ 0.0000 m，导出后相机 position/target/fov Δ 均为 0。新增 `CameraRig.captureState/restoreState`，修复导出后视角回退与进度条残留；M1 验收报告 `docs/design/M1-验收报告.md`，报告 `web/artifacts/report-m15-acceptance.json`。
 - 设计基线：双模式共用 SceneGraph；`.mscene`（不可变场景包）+ `.mproject`（可编辑记忆/故事）；M0 不内置 3DGS 重建；本地优先、AI 只发文本；M1 光照只做外观预设。
 - 边界：与 BayJF BJ-07 的 3DGS 视觉入口是两个独立产品，不合并、不共用渲染/资产管线。
 
 ## 下一步
 
-1. M1.5 验收：性能、隐私、来源、双模式一致性与 M0/M1 回归；用 M1.4 导出的 60 秒短片核验 PRD §5 六条。
-2. 短片增强：片尾可配置 2–4 秒、无 H.264 时 MediaRecorder/WebM 预览回退、本机 FFmpeg 兜底转码、旁白音色/语速选择。
+1. M2 规划：地图锚点、多场景串联、老街景对照；先定场景切换与坐标锚点方案，不直接开写。
+2. 短片增强（可选）：片尾可配置 2–4 秒、无 H.264 时 MediaRecorder/WebM 预览回退、本机 FFmpeg 兜底转码、旁白音色/语速选择。
 3. 访谈/故事增强：真实 LLM Provider（服务端持钥）接入，复用同一 `sourceQuote` 校验与确认入库路径；故事线可接模型润色旁白，但仍过同一 `validateStoryPlan`。
 
 ## 最近变更
 
+- 2026-12-02：M1.5 完成（MS-20）。`verify:m1-5` 覆盖 PRD §5 六条并通过：双模式 60.00 FPS / P95 18.3～18.5 ms、场景 36.62 MB、20/10 刷新保持、访谈 `sourceQuote` 精确校验、6 镜头/60 秒 MP4、5 条来源含 1 条 AI 重构；双模式切换 pos/target Δ 0.0000 m，导出后相机 position/target/fov Δ 均为 0。新增 `CameraRig.captureState/restoreState` 精确恢复导出前视角，修复导出完成后的进度条残留与页面 M1.3 标题；M1 验收报告落盘，M1 完成。
 - 2026-12-02：M1.4 完成（MS-19）。新增本机 TTS 服务（`say` + `ffmpeg`，逐镜头对齐时长与缓存）、`web/src/film/` 旁白音轨/编码器协商/逐帧 MP4/来源片尾/短片工作台；`SceneRuntime` 增加电影渲染接口，`SceneEditor.setFilmMode` 隐藏代理、标签与 gizmo。`verify:m1-4` `pass=true`：20/10 已确认→6 镜头/60 秒→UI 导出→真实下载 MP4 + film.json + provenance.json + 封面→ffprobe 60.07s / H.264+AAC / 1920×1080/30fps / 音频流存在→视频元素 `readyState=4`；`ADR-0011` 落盘。M1.4 不接真实 LLM、不加版权音乐、不做 4K。
 - 2026-12-02：M1.3 完成（MS-18）。新增 `web/src/story/` 确定性规划器、校验、上下文与故事工作台；从 3–8 条已确认记忆生成 5–7 镜头 / 55–65 秒故事线，含沙盘与第一人称；旁白逐句可改，改写回 `draft`，确认后 `ready`；`ProjectState.story?` 随 IndexedDB 与 `.mproject` 持久化，删除被引用记忆/物件会清空故事线。`verify:m1-3` `pass=true`：20/10 已确认→选 5 条→6 镜头/60 秒→改第 2 镜头旁白→确认→刷新保持；`ADR-0010` 落盘。M1.3 不含 TTS、视频渲染与 MP4 导出。
 - 2026-12-02：M1.2 完成（MS-17）。新增 `InterviewProvider` 与固定脚本 Provider，访谈上下文只取已确认记忆；抽取条目强制 `sourceQuote` 为回答精确子串，草稿预览可编辑，确认后以 `user_oral` 入库；`sourceQuote` 进入记忆模型、IndexedDB 与 `.mproject`，热点面板展示「来源原话」。`verify:m1-2` `pass=true`：20/10 已确认→第 11 条确认并保留原话→下一问引用最新条目→刷新 11 条→第一人称第 12 条；`ADR-0009` 落盘。真实 LLM Provider 仅预留接口，M1.2 未接外部模型。
