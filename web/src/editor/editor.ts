@@ -74,6 +74,10 @@ export interface AttachOptions {
   projectKey?: string;
   /** Human-readable project name shown in storage/export. */
   projectLabel?: string;
+  /** Read-only project state supplied by a share snapshot. */
+  project?: ProjectState;
+  /** Disable every write path; used by the read-only share viewer. */
+  readOnly?: boolean;
 }
 
 export interface SaveInfo {
@@ -113,6 +117,7 @@ export class SceneEditor {
   private labelsVisible = true;
   private transformMode: TransformMode = "translate";
   private viewModeValue: ViewMode = "diorama";
+  private readOnlyValue = false;
   private gizmo: TransformControls | null = null;
   private pointerStart: { x: number; y: number } | null = null;
   private disposing = false;
@@ -186,6 +191,16 @@ export class SceneEditor {
     return Boolean(this.options.mediaStore);
   }
 
+  get readOnly(): boolean {
+    return this.readOnlyValue;
+  }
+
+  setReadOnly(value: boolean): void {
+    this.readOnlyValue = value;
+    if (value) this.gizmo?.detach();
+    this.notify();
+  }
+
   subscribe(listener: () => void): () => void {
     this.listeners.add(listener);
     return () => {
@@ -198,16 +213,22 @@ export class SceneEditor {
     this.detachScene();
     this.history.clear();
     this.scene = scene;
+    this.readOnlyValue = options.readOnly ?? false;
     const manifest = scene.manifest;
     this.upSign = manifest.coordinateSystem.up === "-Y" ? -1 : 1;
     this.projectKeyValue = options.projectKey ?? manifest.sceneId;
 
     let restored = false;
-    let stored: ProjectState | null = null;
-    try {
-      stored = await this.options.store.load(this.projectKeyValue);
-    } catch (error) {
-      this.options.onStatus?.(`本地项目无法读取，已新建：${asError(error).message}`);
+    let stored: ProjectState | null = options.project ?? null;
+    if (stored !== null && stored.sceneId !== manifest.sceneId) {
+      throw new Error(`分享项目属于场景 ${stored.sceneId}，当前场景是 ${manifest.sceneId}`);
+    }
+    if (stored === null && !this.readOnlyValue) {
+      try {
+        stored = await this.options.store.load(this.projectKeyValue);
+      } catch (error) {
+        this.options.onStatus?.(`本地项目无法读取，已新建：${asError(error).message}`);
+      }
     }
     if (stored !== null) {
       if (stored.sceneId !== manifest.sceneId) {
@@ -228,7 +249,7 @@ export class SceneEditor {
 
     this.runtime.scene.add(this.root);
     this.rebuild();
-    if (!restored) this.autosave.schedule(this.state);
+    if (!restored && !this.readOnlyValue) this.autosave.schedule(this.state);
     this.notify();
     return {
       restored,
@@ -294,6 +315,7 @@ export class SceneEditor {
   }
 
   addObject(kind: ProxyKind, transform?: Transform3D): SceneObject | null {
+    this.assertWritable("添加物件");
     this.assertDiorama("添加物件");
     if (this.state === null) return null;
     const placed = transform ?? this.nextPlacement(kind);
@@ -309,6 +331,7 @@ export class SceneEditor {
   }
 
   removeSelected(): void {
+    this.assertWritable("删除物件");
     this.assertDiorama("删除物件");
     if (this.state === null || this.selectedId === null) return;
     const removedId = this.selectedId;
@@ -327,6 +350,7 @@ export class SceneEditor {
   }
 
   updateObject(id: string, patch: { name?: string; transform?: Transform3D }): void {
+    this.assertWritable("修改物件");
     this.assertDiorama("修改物件");
     if (this.state === null) return;
     const next = updateObjectCommand(this.state, id, patch, nowIso());
@@ -357,6 +381,7 @@ export class SceneEditor {
   }
 
   addMemory(input: Omit<AddMemoryInput, "objectId"> & { objectId?: string }): MemoryEntry | null {
+    this.assertWritable("添加记忆");
     if (this.state === null) return null;
     const objectId = input.objectId ?? this.selectedId;
     if (objectId === null) return null;
@@ -378,6 +403,7 @@ export class SceneEditor {
   }
 
   updateMemory(id: string, patch: MemoryPatch): void {
+    this.assertWritable("编辑记忆");
     if (this.state === null) return;
     const next = updateMemoryCommand(this.state, id, patch, nowIso());
     if (!this.commit(next, "编辑记忆")) return;
@@ -385,6 +411,7 @@ export class SceneEditor {
   }
 
   setMemoryStatus(id: string, status: MemoryStatus): void {
+    this.assertWritable("修改记忆状态");
     if (this.state === null) return;
     const clearStory =
       status === "draft" &&
@@ -399,6 +426,7 @@ export class SceneEditor {
   }
 
   removeMemory(id: string): void {
+    this.assertWritable("删除记忆");
     if (this.state === null) return;
     const clearStory = this.state.story !== undefined && storyReferencesMemory(this.state.story, id);
     let next = removeMemoryCommand(this.state, id, nowIso());
@@ -421,6 +449,7 @@ export class SceneEditor {
   }
 
   generateStory(selectedMemoryIds: string[], targetDurationSec = 60): StoryPlan {
+    this.assertWritable("生成故事线");
     if (this.state === null) throw new Error("项目尚未加载");
     const context = this.storyContext();
     if (context === null) throw new Error("场景尚未加载，无法规划故事");
@@ -432,6 +461,7 @@ export class SceneEditor {
   }
 
   updateStoryNarration(shotId: string, text: string): void {
+    this.assertWritable("改写旁白");
     if (this.state === null || this.state.story === undefined) return;
     const story = updateStoryNarrationCommand(this.state.story, shotId, text, nowIso());
     this.commit(setStoryCommand(this.state, story, nowIso()), "改写旁白");
@@ -439,6 +469,7 @@ export class SceneEditor {
   }
 
   confirmStory(): void {
+    this.assertWritable("确认故事线");
     if (this.state === null || this.state.story === undefined) return;
     const context = this.storyContext();
     const issues = context === null
@@ -451,12 +482,14 @@ export class SceneEditor {
   }
 
   clearStory(): void {
+    this.assertWritable("清空故事线");
     if (this.state === null || this.state.story === undefined) return;
     this.commit(clearStoryCommand(this.state, nowIso()), "清空故事线");
     this.notify();
   }
 
   undo(): boolean {
+    this.assertWritable("撤销");
     if (this.state === null) return false;
     const entry = this.history.undo(this.state);
     if (entry === null) return false;
@@ -465,6 +498,7 @@ export class SceneEditor {
   }
 
   redo(): boolean {
+    this.assertWritable("重做");
     if (this.state === null) return false;
     const entry = this.history.redo(this.state);
     if (entry === null) return false;
@@ -473,6 +507,7 @@ export class SceneEditor {
   }
 
   async attachMedia(memoryId: string, file: File): Promise<MediaRef | null> {
+    this.assertWritable("附加媒体");
     const mediaStore = this.options.mediaStore;
     if (!mediaStore) throw new Error("OPFS 不可用，无法保存媒体");
     if (this.state === null) return null;
@@ -524,6 +559,7 @@ export class SceneEditor {
   }
 
   async importProject(data: Uint8Array): Promise<{ objects: number; memories: number; media: number }> {
+    this.assertWritable("导入项目");
     if (this.scene === null) throw new Error("场景尚未加载，无法导入项目");
     const archive = await parseMproject(data);
     if (archive.project.sceneId !== this.scene.manifest.sceneId) {
@@ -555,6 +591,7 @@ export class SceneEditor {
   }
 
   async clearProject(): Promise<void> {
+    this.assertWritable("清空项目");
     if (this.scene === null) return;
     await this.autosave.flush().catch(() => undefined);
     this.recordHistory("清空项目");
@@ -571,6 +608,29 @@ export class SceneEditor {
 
   async flush(): Promise<void> {
     await this.autosave.flush();
+  }
+
+  /** Re-read the current project from storage after an external import. */
+  async reloadFromStore(): Promise<AttachResult | null> {
+    if (this.scene === null || this.projectKeyValue === null) return null;
+    this.autosave.cancelPending();
+    const key = this.projectKeyValue;
+    const stored = await this.options.store.load(key);
+    if (stored === null) return null;
+    if (stored.sceneId !== this.scene.manifest.sceneId) {
+      throw new Error(`项目 ${key} 属于场景 ${stored.sceneId}，当前场景是 ${this.scene.manifest.sceneId}`);
+    }
+    this.state = stored;
+    this.selectedId = null;
+    this.history.clear();
+    this.rebuild();
+    this.notify();
+    return {
+      restored: true,
+      objects: stored.objects.length,
+      memories: stored.memories.length,
+      projectKey: key,
+    };
   }
 
   getSaveInfo(): SaveInfo {
@@ -597,7 +657,12 @@ export class SceneEditor {
     this.detachScene();
   }
 
+  private assertWritable(action: string): void {
+    if (this.readOnlyValue) throw new Error(`只读分享快照不可${action}`);
+  }
+
   private assertDiorama(action: string): void {
+    if (this.readOnlyValue) throw new Error(`只读分享快照不可${action}`);
     if (this.viewModeValue !== "diorama") {
       throw new Error(`第一人称只读布景，无法${action}；请切回沙盘`);
     }
@@ -609,6 +674,7 @@ export class SceneEditor {
   }
 
   private commit(next: ProjectState, label: string): boolean {
+    if (this.readOnlyValue) return false;
     if (this.state === null || next === this.state) return false;
     this.history.record(this.state, label);
     this.state = next;
@@ -664,7 +730,7 @@ export class SceneEditor {
   }
 
   private attachGizmo(): void {
-    if (this.viewModeValue !== "diorama" || this.selectedId === null) {
+    if (this.readOnlyValue || this.viewModeValue !== "diorama" || this.selectedId === null) {
       this.gizmo?.detach();
       return;
     }
@@ -695,6 +761,7 @@ export class SceneEditor {
   }
 
   private applyGizmoTransform(): void {
+    if (this.readOnlyValue) return;
     if (this.state === null || this.selectedId === null) return;
     const visual = this.visuals.get(this.selectedId);
     if (!visual) return;

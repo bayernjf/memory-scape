@@ -4,6 +4,13 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { buildBrainGraph } from "./graph";
+import { filterBrainGraph, type BrainFilterResult } from "./filter";
+import { layoutBrainGraph2D } from "./flat";
+import {
+  labelTierForDistance,
+  selectLabelNodes,
+  type BrainLabelTier,
+} from "./lod";
 import type {
   BrainEdge,
   BrainGraph,
@@ -18,11 +25,21 @@ export interface BrainPanelOptions {
   onEnter: (node: BrainNode) => Promise<void> | void;
 }
 
+export type BrainViewMode = "3d" | "2d";
+
 export interface BrainPanelState {
   opened: boolean;
   loading: boolean;
+  mode: BrainViewMode;
   nodes: number;
   edges: number;
+  visibleNodes: number;
+  visibleEdges: number;
+  matches: number;
+  labels: number;
+  labelTier: BrainLabelTier;
+  query: string;
+  era: string | null;
   stats: BrainStats | null;
   selectedId: string | null;
   selectedLabel: string | null;
@@ -45,6 +62,10 @@ export interface BrainPanel {
   enterNode(id: string): Promise<boolean>;
   enterSelected(): Promise<boolean>;
   clearSelection(): void;
+  setFilter(query: string, era?: string | null): void;
+  clearFilter(): void;
+  setMode(mode: BrainViewMode): boolean;
+  setCameraDistance(distance: number): void;
   state(): BrainPanelState;
   nodes(): BrainNodeSummary[];
 }
@@ -73,12 +94,20 @@ const KIND_OPACITY: Record<BrainNodeKind, number> = {
   object: 0.8,
 };
 
-function byId<T extends HTMLElement>(id: string): T {
+const FLAT_RADIUS: Record<BrainNodeKind, number> = {
+  place: 9,
+  era: 7,
+  story: 6,
+  memory: 4.5,
+  object: 3.5,
+};
+
+function byId<T extends Element>(id: string): T {
   const element = document.getElementById(id);
   if (element === null) {
     throw new Error(`Missing brain panel element #${id}`);
   }
-  return element as T;
+  return element as unknown as T;
 }
 
 function mulberry32(seed: number): () => number {
@@ -173,6 +202,17 @@ function element<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
+function svgElement<K extends keyof SVGElementTagNameMap>(
+  tag: K,
+  attributes: Record<string, string | number> = {},
+): SVGElementTagNameMap[K] {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [name, value] of Object.entries(attributes)) {
+    node.setAttribute(name, String(value));
+  }
+  return node;
+}
+
 function disposeTree(root: THREE.Object3D, preserve?: ReadonlySet<THREE.Texture>): void {
   root.traverse((child) => {
     const object = child as THREE.Object3D & {
@@ -212,6 +252,15 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
   const resetButton = byId<HTMLButtonElement>("brain-reset");
   const refreshButton = byId<HTMLButtonElement>("brain-refresh");
   const closeButton = byId<HTMLButtonElement>("brain-close");
+  const searchInput = byId<HTMLInputElement>("brain-search");
+  const searchClear = byId<HTMLButtonElement>("brain-search-clear");
+  const eraFilter = byId<HTMLDivElement>("brain-era-filter");
+  const filterCount = byId<HTMLElement>("brain-filter-count");
+  const modeButton = byId<HTMLButtonElement>("brain-mode");
+  const footHint = byId<HTMLElement>("brain-foot-hint");
+  const labelLayer = byId<HTMLDivElement>("brain-labels");
+  const flatLayer = byId<HTMLDivElement>("brain-2d");
+  const flatSvg = byId<SVGSVGElement>("brain-2d-svg");
 
   let graph: BrainGraph | null = null;
   let nodeById = new Map<string, BrainNode>();
@@ -221,6 +270,22 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
   let refreshToken = 0;
   let initialized = false;
   let loadingNow = false;
+  let filterQuery = "";
+  let filterEra: string | null = null;
+  let matchCount = 0;
+  let visibleIds = new Set<string>();
+  let viewEdges: BrainEdge[] = [];
+  let viewGraph: BrainGraph | null = null;
+  let viewMode: BrainViewMode = "3d";
+  let webglFailed = false;
+  let flatRender: (() => void) | null = null;
+  let labelElements = new Map<string, HTMLSpanElement>();
+  let visibleLabelCount = 0;
+  let labelTier: BrainLabelTier = "none";
+  let lastLabelUpdate = 0;
+  let flatNodeElements = new Map<string, SVGGElement>();
+  let flatEdgeElements = new Map<string, SVGLineElement>();
+  let filterTimer: number | null = null;
 
   let renderer: THREE.WebGLRenderer | null = null;
   let composer: EffectComposer | null = null;
@@ -244,13 +309,15 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
   let sharedGlow: THREE.CanvasTexture | null = null;
 
   const resize = (): void => {
-    if (renderer === null || composer === null || camera === null) return;
-    const width = Math.max(1, stage.clientWidth);
-    const height = Math.max(1, stage.clientHeight);
-    renderer.setSize(width, height, false);
-    composer.setSize(width, height);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
+    if (renderer !== null && composer !== null && camera !== null) {
+      const width = Math.max(1, stage.clientWidth);
+      const height = Math.max(1, stage.clientHeight);
+      renderer.setSize(width, height, false);
+      composer.setSize(width, height);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+    }
+    if (viewMode === "2d") flatRender?.();
   };
 
   const updateHighlight = (node: BrainNode | null): void => {
@@ -260,7 +327,7 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
       return;
     }
     const positions: number[] = [];
-    for (const edge of edges) {
+    for (const edge of viewEdges) {
       if (edge.source !== node.id && edge.target !== node.id) continue;
       const source = nodeById.get(edge.source);
       const target = nodeById.get(edge.target);
@@ -289,6 +356,180 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
       if (other !== undefined && labels.length < 4) labels.push(other.label);
     }
     return [...new Set(labels)];
+  };
+
+  const syncEraButtons = (): void => {
+    for (const button of eraFilter.querySelectorAll<HTMLButtonElement>("button")) {
+      button.setAttribute("aria-pressed", String((button.dataset.era ?? "") === (filterEra ?? "")));
+    }
+  };
+
+  const updateFilterUi = (result: BrainFilterResult | null): void => {
+    searchClear.hidden = filterQuery.trim().length === 0;
+    syncEraButtons();
+    if (result === null) {
+      filterCount.textContent = "—";
+      return;
+    }
+    const queryActive = filterQuery.trim().length > 0;
+    filterCount.textContent = queryActive
+      ? `命中 ${result.matches.length} · 显示 ${result.visibleCount} / ${result.totalCount}`
+      : `显示 ${result.visibleCount} / ${result.totalCount}`;
+  };
+
+  const renderEraOptions = (next: BrainGraph): void => {
+    const eras = [...new Set(
+      next.nodes
+        .filter((node) => node.kind === "era" && node.era !== undefined)
+        .map((node) => node.era as string),
+    )].sort((left, right) => left.localeCompare(right, "zh-CN", { numeric: true }));
+    eraFilter.replaceChildren();
+    const addChip = (label: string, value: string): void => {
+      const button = element("button", "brain-era-chip", label) as HTMLButtonElement;
+      button.type = "button";
+      button.dataset.era = value;
+      button.addEventListener("click", () => setFilter(filterQuery, value.length === 0 ? null : value));
+      eraFilter.append(button);
+    };
+    addChip("全部", "");
+    for (const era of eras) addChip(era, era);
+    syncEraButtons();
+  };
+
+  const cameraDistance = (): number => {
+    if (camera === null || controls === null) return Number.POSITIVE_INFINITY;
+    return camera.position.distanceTo(controls.target);
+  };
+
+  const hideAllLabels = (): void => {
+    for (const label of labelElements.values()) label.hidden = true;
+    visibleLabelCount = 0;
+    labelTier = "none";
+  };
+
+  const updateModeUi = (): void => {
+    const is2d = viewMode === "2d";
+    if (renderer !== null) renderer.domElement.hidden = is2d;
+    flatLayer.hidden = !is2d;
+    labelLayer.hidden = is2d;
+    modeButton.setAttribute("aria-pressed", String(is2d));
+    modeButton.disabled = webglFailed;
+    modeButton.textContent = webglFailed
+      ? "2D 降级"
+      : is2d
+        ? "3D 视图"
+        : "2D 视图";
+    footHint.textContent = is2d
+      ? "悬停看关系 · 单击看法 · 双击进入现场 · 切换 3D 恢复粒子视图"
+      : "拖拽旋转 · 滚轮缩放 · 悬停看关系 · 单击看法 · 双击进入现场";
+    stage.setAttribute("aria-label", is2d ? "2D 记忆脑图" : "3D 记忆脑图");
+    if (is2d) hideAllLabels();
+  };
+
+  const rebuildLabelElements = (next: BrainGraph): void => {
+    labelLayer.replaceChildren();
+    labelElements = new Map();
+    if (viewMode === "2d") {
+      labelLayer.hidden = true;
+      hideAllLabels();
+      return;
+    }
+    labelLayer.hidden = false;
+    for (const node of next.nodes) {
+      if (node.kind !== "memory" && node.kind !== "object") continue;
+      const label = element("span", "brain-label");
+      label.dataset.kind = node.kind;
+      label.style.setProperty("--label-color", node.color);
+      label.append(element("i", ""));
+      label.append(document.createTextNode(node.label));
+      label.hidden = true;
+      labelLayer.append(label);
+      labelElements.set(node.id, label);
+    }
+    updateLabels(performance.now(), true);
+  };
+
+  const updateLabels = (now: number, force = false): void => {
+    if (viewMode !== "3d" || graphGroup === null || camera === null || viewGraph === null) {
+      hideAllLabels();
+      return;
+    }
+    if (!force && now - lastLabelUpdate < 100) return;
+    lastLabelUpdate = now;
+    const distance = cameraDistance();
+    labelTier = labelTierForDistance(distance);
+    if (labelTier === "none") {
+      hideAllLabels();
+      return;
+    }
+    const chosen = selectLabelNodes(viewGraph.nodes, distance, selected?.id ?? null);
+    const chosenIds = new Set(chosen.map((node) => node.id));
+    const occupied: Array<{ left: number; top: number; right: number; bottom: number }> = [];
+    const stageWidth = Math.max(1, stage.clientWidth);
+    const stageHeight = Math.max(1, stage.clientHeight);
+    graphGroup.updateMatrixWorld();
+    let visible = 0;
+    for (const [id, label] of labelElements) {
+      const node = nodeById.get(id);
+      if (node === undefined || !chosenIds.has(id) || !visibleIds.has(id)) {
+        label.hidden = true;
+        continue;
+      }
+      const world = new THREE.Vector3(...node.position);
+      graphGroup.localToWorld(world);
+      const projected = world.project(camera);
+      if (projected.z < -1 || projected.z > 1) {
+        label.hidden = true;
+        continue;
+      }
+      const x = (projected.x * 0.5 + 0.5) * stageWidth;
+      const y = (-projected.y * 0.5 + 0.5) * stageHeight;
+      const width = Math.min(210, 28 + node.label.length * 10);
+      const height = 18;
+      const choices = [
+        { left: x + 8, top: y },
+        { left: x + 8, top: y - 16 },
+        { left: x + 8, top: y + 16 },
+        { left: x - width - 8, top: y },
+      ];
+      let placed: { left: number; top: number } | null = null;
+      for (const choice of choices) {
+        const box = {
+          left: choice.left,
+          top: choice.top - height / 2,
+          right: choice.left + width,
+          bottom: choice.top + height / 2,
+        };
+        if (
+          box.left < 4
+          || box.top < 4
+          || box.right > stageWidth - 4
+          || box.bottom > stageHeight - 4
+        ) {
+          continue;
+        }
+        if (occupied.some((entry) =>
+          box.left < entry.right
+          && box.right > entry.left
+          && box.top < entry.bottom
+          && box.bottom > entry.top
+        )) {
+          continue;
+        }
+        occupied.push(box);
+        placed = choice;
+        break;
+      }
+      if (placed === null) {
+        label.hidden = true;
+        continue;
+      }
+      label.style.left = `${placed.left}px`;
+      label.style.top = `${placed.top}px`;
+      label.hidden = false;
+      visible += 1;
+    }
+    visibleLabelCount = visible;
   };
 
   const buildCard = (node: BrainNode): void => {
@@ -351,6 +592,23 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
     card.scrollTop = 0;
   };
 
+  function applyFlatSelection(): void {
+    const selectedId = selected?.id ?? null;
+    for (const [id, group] of flatNodeElements) {
+      const active = id === selectedId;
+      group.classList.toggle("is-selected", active);
+      group.setAttribute("aria-selected", String(active));
+    }
+    if (viewGraph === null) return;
+    for (const [id, line] of flatEdgeElements) {
+      const edge = viewGraph.edges.find((candidate) => candidate.id === id);
+      line.classList.toggle(
+        "is-active",
+        edge !== undefined && (edge.source === selectedId || edge.target === selectedId),
+      );
+    }
+  }
+
   const clearSelection = (forget = false): void => {
     selected = null;
     if (forget) rememberedId = null;
@@ -362,11 +620,13 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
     cardEmpty.textContent = graph === null
       ? "先等记忆图谱亮起来"
       : "单击任意节点查看记忆，双击直接进入现场";
+    applyFlatSelection();
+    updateLabels(performance.now(), true);
   };
 
   const selectNode = (id: string): boolean => {
     const node = nodeById.get(id);
-    if (node === undefined) return false;
+    if (node === undefined || !visibleIds.has(id)) return false;
     selected = node;
     rememberedId = id;
     if (selectHalo !== null) {
@@ -378,6 +638,8 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
     shellOpacityTarget = 0.24;
     buildCard(node);
     updateHighlight(node);
+    applyFlatSelection();
+    updateLabels(performance.now(), true);
     return true;
   };
 
@@ -408,6 +670,107 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
     if (selected === null) return false;
     return enterNode(selected);
   };
+
+  const showFlatTooltip = (event: PointerEvent, node: BrainNode): void => {
+    const rect = stage.getBoundingClientRect();
+    tooltip.hidden = false;
+    tooltip.textContent = `${node.label} · ${KIND_LABELS[node.kind]}`;
+    tooltip.style.left = `${event.clientX - rect.left + 14}px`;
+    tooltip.style.top = `${event.clientY - rect.top + 12}px`;
+  };
+
+  const renderFlatGraph = (): void => {
+    const width = Math.max(1, stage.clientWidth);
+    const height = Math.max(1, stage.clientHeight);
+    flatSvg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    flatSvg.replaceChildren();
+    flatNodeElements = new Map();
+    flatEdgeElements = new Map();
+    if (viewGraph === null || viewGraph.nodes.length === 0) {
+      flatSvg.setAttribute("aria-label", "2D 记忆脑图：无节点");
+      return;
+    }
+
+    const layout = layoutBrainGraph2D(viewGraph, width, height, 34);
+    const edgeLayer = svgElement("g", { class: "brain-2d-edges" });
+    for (const edge of viewGraph.edges) {
+      const source = layout.points.get(edge.source);
+      const target = layout.points.get(edge.target);
+      if (source === undefined || target === undefined) continue;
+      const line = svgElement("line", {
+        class: "brain-2d-edge",
+        x1: source.x,
+        y1: source.y,
+        x2: target.x,
+        y2: target.y,
+      });
+      edgeLayer.append(line);
+      flatEdgeElements.set(edge.id, line);
+    }
+
+    const nodeLayer = svgElement("g", { class: "brain-2d-nodes" });
+    for (const node of viewGraph.nodes) {
+      const point = layout.points.get(node.id);
+      if (point === undefined) continue;
+      const group = svgElement("g", {
+        class: "brain-2d-node",
+        "data-id": node.id,
+        "data-kind": node.kind,
+        role: "button",
+        tabindex: "0",
+        "aria-label": `${node.label} · ${KIND_LABELS[node.kind]}`,
+      });
+      group.style.setProperty("--node-color", node.color);
+      const radius = FLAT_RADIUS[node.kind];
+      group.append(
+        svgElement("circle", {
+          cx: point.x,
+          cy: point.y,
+          r: radius,
+          fill: node.color,
+          opacity: KIND_OPACITY[node.kind],
+        }),
+      );
+      if (node.kind === "place" || node.kind === "era" || node.kind === "story") {
+        const label = svgElement("text", {
+          x: point.x + radius + 5,
+          y: point.y + 3,
+        });
+        label.textContent = node.label.length > 18
+          ? `${node.label.slice(0, 18)}…`
+          : node.label;
+        group.append(label);
+      }
+      group.addEventListener("click", (event) => {
+        event.stopPropagation();
+        selectNode(node.id);
+      });
+      group.addEventListener("dblclick", (event) => {
+        event.stopPropagation();
+        void enterNode(node);
+      });
+      group.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        selectNode(node.id);
+      });
+      group.addEventListener("pointerenter", (event) => showFlatTooltip(event, node));
+      group.addEventListener("pointermove", (event) => showFlatTooltip(event, node));
+      group.addEventListener("pointerleave", () => {
+        tooltip.hidden = true;
+      });
+      nodeLayer.append(group);
+      flatNodeElements.set(node.id, group);
+    }
+    flatSvg.append(edgeLayer, nodeLayer);
+    flatSvg.setAttribute(
+      "aria-label",
+      `2D 记忆脑图：${viewGraph.nodes.length} 个节点，${viewGraph.edges.length} 条关联`,
+    );
+    applyFlatSelection();
+  };
+
+  flatRender = renderFlatGraph;
 
   const makeShell = (): void => {
     if (worldGroup === null) return;
@@ -535,13 +898,19 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
     worldGroup.add(violet);
   };
 
-  const ensureScene = (): void => {
-    if (initialized) return;
+  const ensureScene = (): boolean => {
+    if (initialized) return !webglFailed && scene !== null;
     initialized = true;
-    renderer = new THREE.WebGLRenderer({
-      antialias: true,
-      powerPreference: "high-performance",
-    });
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        powerPreference: "high-performance",
+      });
+    } catch {
+      webglFailed = true;
+      renderer = null;
+      return false;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setClearColor(0x05080c, 1);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -549,6 +918,13 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
     renderer.toneMappingExposure = 1.1;
     renderer.domElement.className = "brain-canvas";
     stage.prepend(renderer.domElement);
+    renderer.domElement.addEventListener("webglcontextlost", (event) => {
+      event.preventDefault();
+      webglFailed = true;
+      setMode("2d");
+      errorBox.hidden = false;
+      errorBox.textContent = "WebGL 上下文丢失，已切换到 2D 视图。";
+    });
 
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0x05080c);
@@ -644,6 +1020,7 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
     window.addEventListener("resize", resize);
     clock = new THREE.Clock();
     resize();
+    return true;
   };
 
   const pick = (clientX: number, clientY: number): BrainNode | null => {
@@ -826,6 +1203,108 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
     selectHalo = makeHalo(0.62, 0.78);
   };
 
+  const applyFilter = (): void => {
+    if (graph === null) {
+      updateFilterUi(null);
+      return;
+    }
+    const result = filterBrainGraph(graph, { query: filterQuery, era: filterEra });
+    visibleIds = new Set(result.graph.nodes.map((node) => node.id));
+    viewEdges = result.graph.edges;
+    viewGraph = result.graph;
+    matchCount = result.matches.length;
+    if (viewMode === "3d") {
+      rebuildGraph(result.graph);
+      rebuildLabelElements(result.graph);
+    } else {
+      flatRender?.();
+    }
+    updateFilterUi(result);
+    nodeCount.textContent = filterQuery.trim().length > 0 || filterEra !== null
+      ? `${result.visibleCount} / ${result.totalCount} 节点 · ${result.graph.edges.length} 关联`
+      : `${result.totalCount} 节点 · ${result.graph.edges.length} 关联`;
+
+    if (result.graph.nodes.length === 0) {
+      empty.hidden = false;
+      empty.textContent = graph.nodes.length === 0
+        ? "这个世界还没有可聚合的记忆。先在地图里选一个地点，录入物件和记忆。"
+        : "没有匹配的节点，试试其他关键词或年代。";
+    } else {
+      empty.hidden = true;
+    }
+
+    if (selected !== null && !visibleIds.has(selected.id)) {
+      clearSelection();
+    }
+    if (rememberedId !== null && selected === null && visibleIds.has(rememberedId)) {
+      selectNode(rememberedId);
+    } else if (selected !== null) {
+      selectNode(selected.id);
+    }
+  };
+
+  const setFilter = (query: string, era: string | null = null): void => {
+    filterQuery = query;
+    filterEra = era;
+    searchInput.value = query;
+    applyFilter();
+  };
+
+  const scheduleFilter = (): void => {
+    if (filterTimer !== null) window.clearTimeout(filterTimer);
+    filterTimer = window.setTimeout(() => {
+      filterTimer = null;
+      applyFilter();
+    }, 120);
+  };
+
+  const setMode = (mode: BrainViewMode): boolean => {
+    if (mode === viewMode) {
+      updateModeUi();
+      if (mode === "2d") flatRender?.();
+      return true;
+    }
+    if (mode === "3d" && !ensureScene()) {
+      webglFailed = true;
+      updateModeUi();
+      errorBox.hidden = false;
+      errorBox.textContent = "当前浏览器无法创建 WebGL 上下文，已保持 2D 视图。";
+      return false;
+    }
+    viewMode = mode;
+    updateModeUi();
+    tooltip.hidden = true;
+    if (mode === "2d") {
+      renderer?.setAnimationLoop(null);
+      flatRender?.();
+    } else {
+      if (viewGraph !== null) {
+        rebuildGraph(viewGraph);
+        rebuildLabelElements(viewGraph);
+      }
+      lastInteraction = performance.now();
+      clock.start();
+      renderer?.setAnimationLoop(tick);
+      resize();
+      updateLabels(performance.now(), true);
+    }
+    return true;
+  };
+
+  const setCameraDistance = (distance: number): void => {
+    if (camera === null || controls === null) return;
+    const clamped = Math.min(
+      controls.maxDistance,
+      Math.max(controls.minDistance, distance),
+    );
+    const direction = camera.position.clone().sub(controls.target).normalize();
+    camera.position.copy(controls.target).addScaledVector(direction, clamped);
+    camera.lookAt(controls.target);
+    controls.update();
+    lastInteraction = performance.now();
+    updateLabels(performance.now(), true);
+  };
+
   const renderSummary = (next: BrainGraph): void => {
     const stats = next.stats;
     statsLine.textContent =
@@ -836,7 +1315,9 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
   };
 
   const refresh = async (): Promise<void> => {
-    ensureScene();
+    if (viewMode === "3d" && !ensureScene()) {
+      setMode("2d");
+    }
     const token = ++refreshToken;
     loadingNow = true;
     loading.hidden = false;
@@ -853,22 +1334,28 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
       graph = next;
       nodeById = new Map(next.nodes.map((node) => [node.id, node]));
       edges = next.edges;
+      renderEraOptions(next);
+      if (
+        filterEra !== null &&
+        !next.nodes.some((node) => node.kind === "era" && node.era === filterEra)
+      ) {
+        filterEra = null;
+      }
       clearSelection();
-      rebuildGraph(next);
       renderSummary(next);
-      empty.hidden = true;
-      if (rememberedId !== null && nodeById.has(rememberedId)) {
-        selectNode(rememberedId);
-      }
-      if (next.nodes.length === 0) {
-        empty.hidden = false;
-        empty.textContent = "这个世界还没有可聚合的记忆。先在地图里选一个地点，录入物件和记忆。";
-      }
+      applyFilter();
     } catch (error) {
       if (token !== refreshToken) return;
       graph = null;
       nodeById = new Map();
       edges = [];
+      visibleIds = new Set();
+      viewEdges = [];
+      viewGraph = null;
+      matchCount = 0;
+      hideAllLabels();
+      flatRender?.();
+      updateFilterUi(null);
       summary.textContent = "记忆图谱读取失败";
       statsLine.textContent = "—";
       nodeCount.textContent = "—";
@@ -908,17 +1395,18 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
     if (shellPoints !== null) {
       shellPoints.rotation.z = Math.sin(now * 0.00006) * 0.02;
     }
+    updateLabels(now);
     composer.render();
   };
 
   const open = (): void => {
     if (dialog.open) return;
-    ensureScene();
+    if (viewMode === "3d" && !ensureScene()) setMode("2d");
     dialog.showModal();
     lastInteraction = performance.now();
     resize();
     clock.start();
-    renderer?.setAnimationLoop(tick);
+    renderer?.setAnimationLoop(viewMode === "3d" ? tick : null);
     void refresh();
   };
 
@@ -933,8 +1421,12 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
     if (hoverHalo !== null) hoverHalo.visible = false;
   });
   closeButton.addEventListener("click", close);
+  modeButton.addEventListener("click", () => {
+    void setMode(viewMode === "3d" ? "2d" : "3d");
+  });
   resetButton.addEventListener("click", () => {
     clearSelection(true);
+    setFilter("", null);
     if (controls !== null) {
       controls.target.set(0, 0, 0);
     }
@@ -942,11 +1434,27 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
   refreshButton.addEventListener("click", () => {
     void refresh();
   });
+  searchInput.addEventListener("input", () => {
+    filterQuery = searchInput.value;
+    searchClear.hidden = filterQuery.trim().length === 0;
+    scheduleFilter();
+  });
+  searchInput.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setFilter("", filterEra);
+    }
+  });
+  searchClear.addEventListener("click", () => {
+    setFilter("", filterEra);
+    searchInput.focus();
+  });
 
   const openButton = document.getElementById("brain-open");
   if (openButton instanceof HTMLButtonElement) {
     openButton.addEventListener("click", open);
   }
+  updateModeUi();
 
   return {
     open,
@@ -961,11 +1469,23 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
     },
     enterSelected,
     clearSelection,
+    setFilter,
+    clearFilter: () => setFilter("", null),
+    setMode,
+    setCameraDistance,
     state: () => ({
       opened: dialog.open,
       loading: loadingNow,
+      mode: viewMode,
       nodes: graph?.nodes.length ?? 0,
       edges: graph?.edges.length ?? 0,
+      visibleNodes: visibleIds.size,
+      visibleEdges: viewEdges.length,
+      matches: filterQuery.trim().length > 0 ? matchCount : 0,
+      labels: visibleLabelCount,
+      labelTier,
+      query: filterQuery,
+      era: filterEra,
       stats: graph?.stats ?? null,
       selectedId: selected?.id ?? null,
       selectedLabel: selected?.label ?? null,

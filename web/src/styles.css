@@ -16,6 +16,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html,
 body,
 #app {
@@ -76,6 +80,73 @@ input {
   padding: 16px 22px;
   background: linear-gradient(180deg, rgba(4, 8, 12, 0.78), transparent);
   pointer-events: none;
+}
+
+.readonly-banner {
+  position: absolute;
+  top: 62px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 8px 12px 8px 16px;
+  border: 1px solid rgba(143, 211, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(8, 18, 27, 0.9);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  color: #cfe9f8;
+  font-size: 12px;
+  backdrop-filter: blur(8px);
+  max-width: min(760px, calc(100vw - 40px));
+}
+
+.readonly-banner[hidden] {
+  display: none;
+}
+
+.readonly-banner div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.readonly-banner strong {
+  color: #9ad9ff;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.readonly-banner span {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.readonly-banner button {
+  padding: 4px 10px;
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.readonly-banner button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+body.readonly .edit-only {
+  display: none;
+}
+
+body.readonly .panel {
+  padding-bottom: 12px;
 }
 
 .brand {
@@ -1627,6 +1698,14 @@ input {
   font-size: 11px;
 }
 
+.world-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
 .world-head .ghost {
   width: auto;
   flex: 0 0 auto;
@@ -2083,6 +2162,93 @@ input {
   font-size: 11px;
 }
 
+.brain-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 22px;
+  border-bottom: 1px solid rgba(137, 178, 204, 0.14);
+  background: rgba(4, 8, 13, 0.42);
+}
+
+.brain-search {
+  display: flex;
+  flex: 1 1 300px;
+  gap: 6px;
+  min-width: 180px;
+}
+
+.brain-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 11px;
+  border: 1px solid rgba(143, 211, 255, 0.2);
+  border-radius: 8px;
+  outline: 0;
+  background: rgba(8, 17, 27, 0.78);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.brain-search input::placeholder {
+  color: rgba(157, 181, 198, 0.54);
+}
+
+.brain-search input::-webkit-search-cancel-button,
+.brain-search input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.brain-search input:focus {
+  border-color: rgba(143, 211, 255, 0.55);
+  box-shadow: 0 0 0 2px rgba(80, 154, 255, 0.12);
+}
+
+.brain-search .ghost {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 6px 9px;
+  font-size: 10px;
+}
+
+.brain-era-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.brain-era-chip {
+  padding: 5px 9px;
+  border: 1px solid rgba(143, 211, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(8, 17, 27, 0.58);
+  color: rgba(190, 211, 226, 0.74);
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.brain-era-chip:hover {
+  border-color: rgba(143, 211, 255, 0.4);
+  color: #e8f6ff;
+}
+
+.brain-era-chip[aria-pressed="true"] {
+  border-color: rgba(125, 211, 252, 0.7);
+  background: rgba(37, 99, 235, 0.22);
+  color: #eaf7ff;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.12);
+}
+
+.brain-filter-count {
+  flex: 0 0 auto;
+  color: rgba(173, 197, 214, 0.7);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
 .brain-head-actions {
   display: flex;
   flex-wrap: wrap;
@@ -2128,6 +2294,131 @@ input {
   width: 100% !important;
   height: 100% !important;
   touch-action: none;
+}
+
+.brain-labels {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.brain-label {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 210px;
+  padding: 3px 7px;
+  overflow: hidden;
+  border: 1px solid rgba(143, 211, 255, 0.2);
+  border-radius: 999px;
+  background: rgba(5, 12, 20, 0.82);
+  color: #dcecf6;
+  font-size: 10px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translateY(-50%);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+}
+
+.brain-label i {
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--label-color, #fff);
+  box-shadow: 0 0 8px var(--label-color, #fff);
+}
+
+.brain-label[data-kind="memory"] {
+  border-color: rgba(251, 191, 36, 0.3);
+  color: #fde68a;
+}
+
+.brain-label[data-kind="object"] {
+  border-color: rgba(167, 243, 208, 0.24);
+  color: #bbf7d0;
+}
+
+.brain-2d {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(37, 65, 143, 0.16), transparent 62%),
+    linear-gradient(rgba(143, 211, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(143, 211, 255, 0.035) 1px, transparent 1px),
+    #05080c;
+  background-size: auto, 32px 32px, 32px 32px, auto;
+  touch-action: manipulation;
+}
+
+.brain-2d-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.brain-2d-edge {
+  stroke: rgba(125, 171, 220, 0.26);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.brain-2d-edge.is-active {
+  stroke: rgba(255, 255, 255, 0.78);
+  stroke-width: 1.6;
+}
+
+.brain-2d-node {
+  cursor: pointer;
+  outline: none;
+}
+
+.brain-2d-node circle {
+  stroke: rgba(255, 255, 255, 0.24);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 4px var(--node-color, #fff));
+}
+
+.brain-2d-node text {
+  fill: rgba(222, 236, 246, 0.76);
+  font-size: 10px;
+  paint-order: stroke;
+  stroke: rgba(3, 8, 14, 0.9);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.brain-2d-node:hover circle,
+.brain-2d-node:focus-visible circle {
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 2;
+}
+
+.brain-2d-node.is-selected circle {
+  stroke: #fff;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 9px var(--node-color, #fff));
+}
+
+.brain-2d-node[data-kind="place"] text {
+  fill: #dbeafe;
+  font-size: 11px;
+}
+
+.brain-2d-node[data-kind="era"] text {
+  fill: #9ad8ff;
+}
+
+.brain-2d-node[data-kind="story"] text {
+  fill: #e9d5ff;
 }
 
 .brain-hud {
@@ -2496,5 +2787,18 @@ input {
 
   .brain-head-actions {
     justify-content: flex-start;
+  }
+
+  .brain-toolbar {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+  }
+
+  .brain-search {
+    flex-basis: 100%;
+  }
+
+  .brain-filter-count {
+    margin-left: auto;
   }
 }

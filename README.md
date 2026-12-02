@@ -18,7 +18,7 @@
 ## 状态
 
 - 已建仓：本地骨架 + AGENTS/README/handoff + TypeScript/CI + 文档目录。
-- **M0.1～M0.4 已完成（M0 验收通过）**；**M1.1～M1.5 已完成（M1 验收通过）**；**M2.0 方案、M2.1 世界模型、M2.2 地图与场景切换、M2.3 年代对照与相机连续、M2.6 记忆脑图预览已完成**，下一步 M2.4 `.mworld` 世界归档与 M2.5 M2 验收。当前完成产品立项、工程骨架、M0/M1 技术设计、渲染库选型、双模式运行时原型、沙盘编辑与本地持久化、`.mproject` 导出/导入、撤销/重做与记忆确认闭环、“提问 → 回答 → 结构化条目确认入库”的访谈链路、“已确认记忆 → 5–7 镜头故事线 → 逐句改旁白 → 草稿/确认”的故事工作台、“故事线 → 60 秒 MP4（旁白 + 来源片尾）”的短片导出、本地 SVG 街区图 + `projectKey` 多场景切换 + 同地点年代 A/B 机位连续，以及只读 3D 记忆脑图的浏览/下潜入口。
+- **M0.1～M0.4 已完成（M0 验收通过）**；**M1.1～M1.5 已完成（M1 验收通过）**；**M2.0～M2.7b 已完成（M2 验收通过）**；**M3.0 只读分享快照已完成**。当前完成产品立项、工程骨架、M0/M1 技术设计、渲染库选型、双模式运行时原型、沙盘编辑与本地持久化、`.mproject` 导出/导入、撤销/重做与记忆确认闭环、“提问 → 回答 → 结构化条目确认入库”的访谈链路、“已确认记忆 → 5–7 镜头故事线 → 逐句改旁白 → 草稿/确认”的故事工作台、“故事线 → 60 秒 MP4（旁白 + 来源片尾）”的短片导出、本地 SVG 街区图 + `projectKey` 多场景切换 + 同地点年代 A/B 机位连续、只读 3D 记忆脑图（搜索/年代筛选/标签 LOD/2D 降级），以及 `.mshare` 自包含只读分享。
 - 技术设计：`docs/design/M0-M1-技术设计.md`（v0.8 基线；11 条 ADR，`ADR-0003` 已选 Spark 2.4.0，`ADR-0006` 固定 M0.3 编辑与本地存储，`ADR-0007` 固定 `.mproject` 格式，`ADR-0008` 固定 M1.1 历史/确认基线，`ADR-0009` 固定 M1.2 固定脚本 Provider 与来源原话校验，`ADR-0010` 固定 M1.3 确定性分镜与草稿/确认，`ADR-0011` 固定 M1.4 本机 TTS + WebCodecs MP4 与来源片尾）。
 - M0.1 对比：`docs/design/M0.1-渲染库对比报告.md`；工程与证据在 `spikes/m0-1/`。
 - M0.2 运行：`docs/design/M0.2-双模式运行时报告.md`；原型在 `web/`，第一人称 1.0x 风险已由 1.2M splats 对照关闭。
@@ -30,7 +30,10 @@
 - M1.4 短片导出：`web/src/film/` 把已确认故事线渲染为 60 秒 MP4；本机 `say` TTS 逐镜头生成 48kHz 旁白，WebCodecs + `mp4-muxer` 输出 H.264/AAC（不支持时 VP9/Opus 回退），1920×1080/30fps；导出期间隐藏编辑器代理/标签/gizmo，最后 2 秒覆盖来源清单并标注 AI 重构。导出 `film.mp4`、`film.json`、`provenance.json`、封面。出口验证 `npm run verify:m1-4`（60.07 秒 / 视频+音频流 / 1920×1080/30fps / 四个下载入口 / `readyState=4`）。
 - M1.5 验收：`npm run verify:m1-5` 覆盖 PRD §5 六条；双模式 60.00 FPS / P95 18.3～18.5 ms，20/10 刷新保持，访谈原话精确校验，6 镜头 / 60 秒 MP4，5 条来源含 1 条 AI 重构，双模式切换与导出后相机姿态误差均为 0。验收结论见 `docs/design/M1-验收报告.md`。
 - M2 多场景与地图：`docs/design/M2-多场景与地图.md` 定下 `WorldManifest` + `place.anchor` + `projectKey`/`sceneId` 分离；M2.1 已落 `web/src/world/` 解析器、10 个测试和 `web/public/worlds/shiketang.json` 样例（2 地点 / 1 地点 2 年代）；M2.2 已落 SVG 地图面板、地点/年代切换、按 `projectKey` 独立存储与刷新恢复；M2.3 已落同地点相机兼容判断、机位恢复与失败回退，`verify:m2-2` / `verify:m2-3 pass=true`。
-- M2.6 记忆脑图预览：`docs/design/M2.6-记忆脑图.md`；`web/src/brain/` 把世界内全部 `projectKey` 聚合为 place/era/object/memory/story 五类节点与六类语义边，确定性聚类布局 + 粒子脑壳 + Bloom + 悬停邻接 + 单击记忆卡 + 双击下潜；`verify:m2-6 pass=true`（34 节点 / 38 边 / 重开保留选中）。只读，不做图内编辑、人物节点或搜索筛选。
+- M2.4/M2.5 世界归档与 M2 验收：`web/src/storage/mworld.ts` 定义 `.mworld` v1（`meta.json` / `world.json` / `projects/<projectKey>/project.json` / `media/<sha256>`），支持同 worldId 导入、按 `projectKey` 覆盖与媒体去重；`verify:m2-4` 与 `verify:m2-5` 通过，M2 八条验收见 `docs/design/M2-验收报告.md`。
+- M2.6 记忆脑图预览：`docs/design/M2.6-记忆脑图.md`；`web/src/brain/` 把世界内全部 `projectKey` 聚合为 place/era/object/memory/story 五类节点与六类语义边，确定性聚类布局 + 粒子脑壳 + Bloom + 悬停邻接 + 单击记忆卡 + 双击下潜；`verify:m2-6 pass=true`（34 节点 / 38 边 / 重开保留选中）。
+- M2.7a/M2.7b 脑图增强：`docs/design/M2.7-脑图搜索与筛选.md`、`M2.7b-标签LOD与2D降级.md`；新增搜索与年代筛选、结果计数、空结果、标签 LOD（记忆/物件分层、12/20 配额、屏幕碰撞）与 SVG 2D 降级（模式/筛选/选中保持、WebGL 失败回退）；内置浏览器 `bib` 实测 65 节点/63 边、搜索 4/11、2026 32/65、叠加 6/65、2D 0/65 空结果均通过。
+- M3.0 只读分享快照：`docs/design/M3.0-只读分享快照.md`；新增 `.mshare` 自包含包（内嵌 `.mworld` + 内容寻址 `.mscene` 场景）、独立 IndexedDB `memory-scape-shares`、`?share=` 只读查看、`readOnly` 写守卫、只读世界面板与脑图；内置浏览器 `bib` 1280×960 验证导出/打开/年代切换/写拦截/退出与文件导入，门禁 21 文件 / 128 测试通过。
 - 产品文档唯一事实源：`docs/prd/PRD.md`；活跃待办：`handoff.md`。
 - BayJF 仓库只保留 Tier/产品目录登记，不再承载本产品文档。
 

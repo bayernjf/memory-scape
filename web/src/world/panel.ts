@@ -1,6 +1,7 @@
 import { findWorldPlace, findWorldScene, worldSceneUrl } from "./model";
 import type { CameraPreserveRequest, CameraRestoreOutcome } from "./camera-compat";
 import type { LoadedWorld, WorldManifest, WorldPlace, WorldSceneRef } from "./types";
+import type { WorldArchiveStats } from "./archive";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const MAP_WIDTH = 1000;
@@ -30,8 +31,13 @@ export interface WorldSceneLoadOptions {
 
 export interface WorldPanelOptions {
   world: LoadedWorld;
+  /** Read-only share snapshot: hide archive import/export controls. */
+  readOnly?: boolean;
   loadScene: (url: string, options: WorldSceneLoadOptions) => Promise<WorldLoadResult>;
   countProject?: (projectKey: string) => Promise<{ objects: number; memories: number }>;
+  exportArchive?: () => Promise<Blob>;
+  importArchive?: (bytes: Uint8Array) => Promise<WorldArchiveStats>;
+  reloadProject?: () => Promise<unknown>;
   onToast?: (message: string) => void;
 }
 
@@ -135,12 +141,20 @@ export function mountWorldPanel(options: WorldPanelOptions): WorldPanel {
   const loading = required<HTMLElement>("world-loading");
   const loadingTitle = required<HTMLElement>("world-loading-title");
   const loadingDetail = required<HTMLElement>("world-loading-detail");
-  const storage = typeof window.localStorage === "undefined" ? null : window.localStorage;
+  const exportButton = required<HTMLButtonElement>("world-export");
+  const importButton = required<HTMLButtonElement>("world-import");
+  const archiveFile = required<HTMLInputElement>("world-archive-file");
+  const readOnly = options.readOnly === true;
+  exportButton.hidden = readOnly;
+  importButton.hidden = readOnly;
+  archiveFile.disabled = readOnly;
+  const storage = readOnly || typeof window.localStorage === "undefined" ? null : window.localStorage;
 
   let selection: WorldSelection | null = null;
   let active: WorldSelection | null = null;
   let activeProjectKey: string | null = null;
   let busy = false;
+  let archiveBusy = false;
   const projectCounts = new Map<string, { objects: number; memories: number }>();
 
   const sceneCount = manifest.places.reduce((sum, place) => sum + place.scenes.length, 0);
@@ -335,13 +349,17 @@ export function mountWorldPanel(options: WorldPanelOptions): WorldPanel {
     title.textContent = `${place.label} · ${scene.era}`;
     const meta = document.createElement("div");
     meta.className = "world-selected-meta";
-    meta.textContent = `编辑身份 ${scene.projectKey} · 资产 ${scene.sceneId}`;
+    meta.textContent = `${readOnly ? "项目身份" : "编辑身份"} ${scene.projectKey} · 资产 ${scene.sceneId}`;
     const current = document.createElement("p");
     current.className = "world-selected-quote";
     current.textContent =
       active?.placeId === place.id && active.era === scene.era && activeProjectKey === scene.projectKey
-        ? `当前正在浏览：${scene.title}。编辑数据按 projectKey 独立保存，切换年代不会互相覆盖；同地点切换会保留机位，空间不兼容时回到目标年代默认视角。`
-        : `待进入：${scene.title}。载入后会恢复该 projectKey 下的物件、记忆与故事；同地点切换会保留机位。`;
+        ? readOnly
+          ? `当前正在浏览：${scene.title}。只读快照按 projectKey 展示物件与记忆，不会写入本地存储；同地点切换会保留机位。`
+          : `当前正在浏览：${scene.title}。编辑数据按 projectKey 独立保存，切换年代不会互相覆盖；同地点切换会保留机位，空间不兼容时回到目标年代默认视角。`
+        : readOnly
+          ? `待查看：${scene.title}。载入后只读展示该 projectKey 下的物件、记忆与故事。`
+          : `待进入：${scene.title}。载入后会恢复该 projectKey 下的物件、记忆与故事；同地点切换会保留机位。`;
 
     const actions = document.createElement("div");
     actions.className = "world-selected-actions";
@@ -371,6 +389,7 @@ export function mountWorldPanel(options: WorldPanelOptions): WorldPanel {
   async function refreshCounts(): Promise<void> {
     const countProject = options.countProject;
     if (!countProject) return;
+    projectCounts.clear();
     const entries = await Promise.all(
       manifest.places.flatMap((place) =>
         place.scenes.map(async (scene) => {
@@ -388,11 +407,76 @@ export function mountWorldPanel(options: WorldPanelOptions): WorldPanel {
     renderPlaces();
   }
 
+  function syncArchiveButtons(): void {
+    if (readOnly) {
+      exportButton.disabled = true;
+      importButton.disabled = true;
+      return;
+    }
+    const disabled = busy || archiveBusy || !options.exportArchive || !options.importArchive;
+    exportButton.disabled = disabled || !options.exportArchive;
+    importButton.disabled = disabled || !options.importArchive;
+  }
+
+  function archiveFileName(): string {
+    return `${manifest.worldId.replace(/[^A-Za-z0-9._-]+/g, "-")}.mworld`;
+  }
+
+  async function runExport(): Promise<void> {
+    if (archiveBusy || busy || !options.exportArchive) return;
+    archiveBusy = true;
+    syncArchiveButtons();
+    errorBox.textContent = "";
+    try {
+      const blob = await options.exportArchive();
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = archiveFileName();
+      anchor.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      options.onToast?.(`已导出 ${blob.size.toLocaleString("zh-CN")} 字节 .mworld`);
+    } catch (error) {
+      errorBox.textContent = `导出失败：${error instanceof Error ? error.message : String(error)}`;
+    } finally {
+      archiveBusy = false;
+      syncArchiveButtons();
+      render();
+    }
+  }
+
+  async function runImport(file: File): Promise<void> {
+    if (archiveBusy || busy || !options.importArchive) return;
+    archiveBusy = true;
+    syncArchiveButtons();
+    errorBox.textContent = "";
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const stats = await options.importArchive(bytes);
+      await refreshCounts();
+      options.onToast?.(
+        `已导入 ${stats.projects} 个项目 · ${stats.objects} 物件 / ${stats.memories} 记忆 / ${stats.media} 媒体`,
+      );
+      if (activeProjectKey !== null && stats.projectKeys.includes(activeProjectKey)) {
+        await options.reloadProject?.();
+        options.onToast?.("当前场景已从导入数据重新载入");
+      }
+    } catch (error) {
+      errorBox.textContent = `导入失败：${error instanceof Error ? error.message : String(error)}`;
+    } finally {
+      archiveBusy = false;
+      archiveFile.value = "";
+      syncArchiveButtons();
+      render();
+    }
+  }
+
   function setBusy(next: boolean, title = "", detail = ""): void {
     busy = next;
     loading.hidden = !next;
     loadingTitle.textContent = title;
     loadingDetail.textContent = detail;
+    syncArchiveButtons();
     render();
   }
 
@@ -430,7 +514,7 @@ export function mountWorldPanel(options: WorldPanelOptions): WorldPanel {
         objects: result.objects,
         memories: result.memories,
       });
-      writeWorldSelection(storage, active);
+      if (!readOnly) writeWorldSelection(storage, active);
       const cameraNote =
         result.camera === undefined
           ? ""
@@ -464,16 +548,25 @@ export function mountWorldPanel(options: WorldPanelOptions): WorldPanel {
     selection = null;
     active = null;
     activeProjectKey = null;
-    clearWorldSelection(storage);
+    if (!readOnly) clearWorldSelection(storage);
     render();
   }
 
+  exportButton.addEventListener("click", () => {
+    void runExport().catch(() => undefined);
+  });
+  importButton.addEventListener("click", () => archiveFile.click());
+  archiveFile.addEventListener("change", () => {
+    const file = archiveFile.files?.[0];
+    if (file) void runImport(file).catch(() => undefined);
+  });
   openButton.addEventListener("click", open);
   closeButton.addEventListener("click", close);
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) close();
   });
 
+  syncArchiveButtons();
   buildMap();
   render();
 

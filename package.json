@@ -32,7 +32,9 @@
     "verify:m1-5": "node web/scripts/verify-m1-5.mjs",
     "verify:m2-2": "node web/scripts/verify-m2-2.mjs",
     "verify:m2-3": "node web/scripts/verify-m2-3.mjs",
-    "verify:m2-6": "node web/scripts/verify-m2-6.mjs"
+    "verify:m2-6": "node web/scripts/verify-m2-6.mjs",
+    "verify:m2-4": "node web/scripts/verify-m2-4.mjs",
+    "verify:m2-5": "node web/scripts/verify-m2-5.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",

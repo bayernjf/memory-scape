@@ -1,0 +1,174 @@
+{
+  "schemaVersion": "m2.4-verification/1",
+  "generatedAt": "2026-12-02T12:36:26.723Z",
+  "pass": true,
+  "checks": {
+    "worldManifestLoaded": true,
+    "archiveEntries": true,
+    "archiveMetaCounts": true,
+    "archiveWorld": true,
+    "noScenePayload": true,
+    "exportMediaDeduped": true,
+    "exportSize": true,
+    "clearRemoved": true,
+    "importStats": true,
+    "restore1998": true,
+    "restore2026": true,
+    "mediaRoundtrip": true,
+    "uiReady": true,
+    "panelCounts": true
+  },
+  "manifest": {
+    "worldId": "shipai-heleli",
+    "projectKeys": [
+      "shipai-heleli:heleli-1:1998",
+      "shipai-heleli:heleli-1:2026",
+      "shipai-heleli:arcade:1998"
+    ]
+  },
+  "beforeArchive": {
+    "current": {
+      "worldId": "shipai-heleli",
+      "placeId": "heleli-1",
+      "era": "2026",
+      "projectKey": "shipai-heleli:heleli-1:2026"
+    },
+    "counts": {
+      "objects": 20,
+      "memories": 10
+    },
+    "projectKeys": [
+      "shipai-heleli:heleli-1:1998",
+      "shipai-heleli:heleli-1:2026",
+      "shipai-heleli:arcade:1998"
+    ],
+    "mediaList": [
+      "297f2c09d3d72200d33f0380100e31d25b1b1cf782ac6030e3db79747541f7f6"
+    ]
+  },
+  "archive": {
+    "bytes": 6285,
+    "fileCount": 6,
+    "files": [
+      "meta.json",
+      "world.json",
+      "projects/shipai-heleli:heleli-1:1998/project.json",
+      "projects/shipai-heleli:heleli-1:2026/project.json",
+      "media/297f2c09d3d72200d33f0380100e31d25b1b1cf782ac6030e3db79747541f7f6",
+      "media/297f2c09d3d72200d33f0380100e31d25b1b1cf782ac6030e3db79747541f7f6.json"
+    ],
+    "meta": {
+      "format": "memory-scape.mworld",
+      "schemaVersion": "0.1.0",
+      "worldId": "shipai-heleli",
+      "exportedAt": "2026-12-02T12:36:25.712Z",
+      "projectCount": 2,
+      "mediaCount": 1
+    },
+    "worldId": "shipai-heleli",
+    "media": [
+      "media/297f2c09d3d72200d33f0380100e31d25b1b1cf782ac6030e3db79747541f7f6"
+    ],
+    "firstSha": "297f2c09d3d72200d33f0380100e31d25b1b1cf782ac6030e3db79747541f7f6",
+    "secondSha": "297f2c09d3d72200d33f0380100e31d25b1b1cf782ac6030e3db79747541f7f6"
+  },
+  "cleared": {
+    "counts": {
+      "objects": 20,
+      "memories": 10
+    },
+    "projects": [
+      {
+        "key": "shipai-heleli:heleli-1:1998",
+        "objects": null
+      },
+      {
+        "key": "shipai-heleli:heleli-1:2026",
+        "objects": null
+      },
+      {
+        "key": "shipai-heleli:arcade:1998",
+        "objects": null
+      }
+    ],
+    "mediaList": []
+  },
+  "imported": {
+    "projects": 2,
+    "objects": 40,
+    "memories": 20,
+    "media": 1,
+    "projectKeys": [
+      "shipai-heleli:heleli-1:1998",
+      "shipai-heleli:heleli-1:2026"
+    ]
+  },
+  "afterImport": {
+    "counts": {
+      "objects": 0,
+      "memories": 0
+    },
+    "current": null,
+    "mediaList": [
+      "297f2c09d3d72200d33f0380100e31d25b1b1cf782ac6030e3db79747541f7f6"
+    ]
+  },
+  "restored1998": {
+    "counts": {
+      "objects": 20,
+      "memories": 10
+    },
+    "titles": [
+      "1998 记忆 1",
+      "1998 记忆 2",
+      "1998 记忆 3",
+      "1998 记忆 4",
+      "1998 记忆 5",
+      "1998 记忆 6",
+      "1998 记忆 7",
+      "1998 记忆 8",
+      "1998 记忆 9",
+      "1998 记忆 10"
+    ],
+    "media": {
+      "sha256": "297f2c09d3d72200d33f0380100e31d25b1b1cf782ac6030e3db79747541f7f6",
+      "mime": "text/plain",
+      "bytes": 10,
+      "name": "1998-note.txt"
+    }
+  },
+  "restored2026": {
+    "counts": {
+      "objects": 20,
+      "memories": 10
+    },
+    "titles": [
+      "2026 记忆 1",
+      "2026 记忆 2",
+      "2026 记忆 3",
+      "2026 记忆 4",
+      "2026 记忆 5",
+      "2026 记忆 6",
+      "2026 记忆 7",
+      "2026 记忆 8",
+      "2026 记忆 9",
+      "2026 记忆 10"
+    ],
+    "media": {
+      "sha256": "297f2c09d3d72200d33f0380100e31d25b1b1cf782ac6030e3db79747541f7f6",
+      "mime": "text/plain",
+      "bytes": 10,
+      "name": "2026-note.txt"
+    }
+  },
+  "uiState": {
+    "exportButton": true,
+    "importButton": true,
+    "archiveInput": true,
+    "counts": "禾乐里 1 号（样例）2 个年代地图锚点 52.0% / 59.0%19981998 · 客厅（样例复用） · 20 物件 / 10 记忆20262026 · 客厅（样例复用） · 20 物件 / 10 记忆巷口小卖部（样例复用）1 个年代地图锚点 24.0% / 43.0%19981998 · 巷口（样例复用） · 0 物件 / 0 记忆"
+  },
+  "artifacts": [
+    "m24-archive.png"
+  ],
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+}

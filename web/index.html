@@ -4,18 +4,26 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
-    <title>忆间 · M2.6 记忆脑图</title>
+    <title>忆间 · M3.0 只读分享</title>
   </head>
   <body>
     <div id="app">
       <header class="topbar">
         <div class="brand">
           <span class="brand-mark">忆间</span>
-          <span class="brand-sub">memory-scape · M2.6</span>
+          <span class="brand-sub">memory-scape · M3.0</span>
         </div>
         <div class="scene-title" id="scene-title">未加载场景</div>
         <div class="top-status" id="status">初始化…</div>
       </header>
+
+      <div class="readonly-banner" id="readonly-banner" hidden>
+        <div>
+          <strong>只读分享快照</strong>
+          <span id="readonly-meta">正在读取…</span>
+        </div>
+        <button id="readonly-exit" type="button">退出只读</button>
+      </div>
 
       <main id="viewport" aria-label="3D 场景视口">
         <div class="vignette" aria-hidden="true"></div>
@@ -42,7 +50,7 @@
         </section>
 
         <section>
-          <h2>世界 · M2.6</h2>
+          <h2>世界 · M2.7</h2>
           <button id="world-open" type="button" disabled>打开世界地图</button>
           <div class="hint" id="world-hint">正在读取世界清单…</div>
           <button id="brain-open" class="ghost brain-open-button" type="button" disabled>
@@ -60,7 +68,15 @@
           <button id="reset-camera" class="ghost" type="button">重置沙盘视角</button>
         </section>
 
-        <section>
+        <section class="edit-only">
+          <h2>分享 · M3.0</h2>
+          <button id="share-export" type="button" disabled>导出只读分享包</button>
+          <button id="share-import" class="ghost" type="button">打开 .mshare 快照</button>
+          <input id="share-import-file" type="file" accept=".mshare,application/zip" hidden />
+          <div class="hint" id="share-hint">世界、项目、媒体与场景打包为一个只读文件</div>
+        </section>
+
+        <section class="edit-only">
           <h2>编辑 · M1.1</h2>
           <div class="row history-row">
             <button id="history-undo" class="ghost" type="button" disabled>撤销</button>
@@ -110,7 +126,7 @@
           </button>
         </section>
 
-        <section>
+        <section class="edit-only">
           <h2>热点草稿</h2>
           <div class="hint" id="memory-hint">选中物件后可添加记忆草稿</div>
           <ul class="memory-list" id="memory-list"></ul>
@@ -154,7 +170,7 @@
           <div class="hint" id="memory-media-hint">媒体按 sha256 内容寻址存入 OPFS</div>
         </section>
 
-        <section>
+        <section class="edit-only">
           <h2>记忆访谈 · M1.2</h2>
           <button id="interview-start" class="ghost" type="button" disabled>
             和共同回忆者聊聊
@@ -163,7 +179,7 @@
           <div class="hint">固定脚本 · 本地 · 只引用已确认记忆</div>
         </section>
 
-        <section>
+        <section class="edit-only">
           <h2>故事线 · M1.3</h2>
           <button id="story-open" class="ghost" type="button" disabled>
             打开故事工作台
@@ -172,7 +188,7 @@
           <div class="hint">确定性脚手架 · 5–7 镜头 · 55–65 秒</div>
         </section>
 
-        <section>
+        <section class="edit-only">
           <h2>短片导出 · M1.4</h2>
           <button id="film-open" class="ghost" type="button" disabled>
             打开短片工作台
@@ -181,7 +197,7 @@
           <div class="hint">MP4 · 1920×1080 · 30fps · 本机旁白</div>
         </section>
 
-        <section>
+        <section class="edit-only">
           <h2>本地存储</h2>
           <div class="storage-line">
             <span id="storage-status">未保存</span>
@@ -215,7 +231,7 @@
           <div class="hint" id="quality-hint">初始 1.0x</div>
         </section>
 
-        <section>
+        <section class="edit-only">
           <h2>场景包</h2>
           <label class="file-input">
             <span>导入 .mscene / .zip</span>
@@ -224,7 +240,7 @@
           <div class="hint">也可把场景包拖到视口</div>
         </section>
 
-        <section>
+        <section class="edit-only">
           <h2>M0.2 基准</h2>
           <div class="stack">
             <button data-benchmark="diorama-fixed" type="button">60s 沙盘 · 固定相机</button>
@@ -445,11 +461,16 @@
         <div class="world-shell">
           <header class="world-head">
             <div>
-              <span class="story-kicker">世界地图 · M2.3</span>
+              <span class="story-kicker">世界地图 · M2</span>
               <h3 id="world-dialog-title">在同一张街区图上切换年代</h3>
               <div class="world-summary" id="world-summary">读取世界清单…</div>
             </div>
-            <button id="world-close" class="ghost" type="button">关闭</button>
+            <div class="world-head-actions">
+              <button id="world-export" class="ghost" type="button">导出 .mworld</button>
+              <button id="world-import" class="ghost" type="button">导入 .mworld</button>
+              <input id="world-archive-file" type="file" accept=".mworld,application/zip" hidden />
+              <button id="world-close" class="ghost" type="button">关闭</button>
+            </div>
           </header>
 
           <div class="world-body">
@@ -487,16 +508,38 @@
         <div class="brain-shell">
           <header class="brain-head">
             <div>
-              <span class="story-kicker">记忆脑图 · M2.6</span>
+              <span class="story-kicker">记忆脑图 · M2.7</span>
               <h3 id="brain-dialog-title">记忆不是列表，是一张会发光的网</h3>
               <div class="brain-summary" id="brain-summary">读取世界记忆…</div>
             </div>
             <div class="brain-head-actions">
+              <button id="brain-mode" class="ghost" type="button" aria-pressed="false">2D 视图</button>
               <button id="brain-reset" class="ghost" type="button">回到全图</button>
               <button id="brain-refresh" class="ghost" type="button">重新感知</button>
               <button id="brain-close" class="ghost" type="button">关闭</button>
             </div>
           </header>
+
+          <div class="brain-toolbar">
+            <div class="brain-search">
+              <input
+                id="brain-search"
+                type="search"
+                placeholder="搜索记忆、物件、年代…"
+                aria-label="搜索记忆脑图"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button id="brain-search-clear" class="ghost" type="button" hidden>清除</button>
+            </div>
+            <div
+              id="brain-era-filter"
+              class="brain-era-filter"
+              role="group"
+              aria-label="按年代筛选"
+            ></div>
+            <span id="brain-filter-count" class="brain-filter-count" aria-live="polite">—</span>
+          </div>
 
           <div class="brain-body">
             <section class="brain-stage-wrap">
@@ -511,6 +554,10 @@
                     <span><i style="--dot: #c084fc"></i>故事线</span>
                   </div>
                 </div>
+                <div id="brain-labels" class="brain-labels" aria-hidden="true"></div>
+                <div id="brain-2d" class="brain-2d" hidden>
+                  <svg id="brain-2d-svg" class="brain-2d-svg" role="img" aria-label="2D 记忆脑图"></svg>
+                </div>
                 <div id="brain-tooltip" class="brain-tooltip" hidden></div>
                 <div id="brain-loading" class="brain-loading" hidden>
                   <span class="brain-spinner" aria-hidden="true"></span>
@@ -522,7 +569,7 @@
                 </div>
               </div>
               <div class="brain-foot">
-                <span>拖拽旋转 · 滚轮缩放 · 悬停看关系 · 单击看法 · 双击进入现场</span>
+                <span id="brain-foot-hint">拖拽旋转 · 滚轮缩放 · 悬停看关系 · 单击看法 · 双击进入现场</span>
                 <span id="brain-node-count">—</span>
               </div>
             </section>
