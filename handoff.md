@@ -3,7 +3,7 @@
 ## 待办登记（标准）
 
 > 本段是本产品唯一活跃待办入口；完成一项改 `done`，并在「最近变更」留证据。
-> 最近同步：2026-12-02（M2.6）
+> 最近同步：2026-12-02（M2.4/M2.5 收口）
 
 <!-- tier:todos v1 -->
 | id | title | status | priority | owner | next | evidence | updated |
@@ -33,13 +33,13 @@
 | MS-23 | M2.2 地图面板与场景切换 | done | p1 | self | SVG 示意地图、地点/年代切换、按 `projectKey` 恢复各自项目、切换前 flush、刷新恢复；1998/2026 各 20/10 不串，`verify:m2-2 pass=true` | `web/src/world/panel.ts`、`web/scripts/verify-m2-2.mjs`、`web/artifacts/report-m22-map.json` | 2026-12-02 |
 | MS-24 | M2.3 年代对照与相机连续 | done | p1 | self | 同地点 A/B 切换保留沙盘 position/target/up/fov；坐标/transform/bounds 不兼容时回退默认视角并提示；`verify:m2-3 pass=true`，相机 position Δ 4.26e-14 | `web/src/world/camera-compat.ts`、`web/scripts/verify-m2-3.mjs`、`web/artifacts/report-m23-era.json` | 2026-12-02 |
 | MS-26 | M2.6 记忆脑图预览 | done | p1 | self | 世界内全部 `projectKey` 聚合为 place/era/object/memory/story 节点与语义边；粒子脑壳 + Bloom；单击记忆卡、双击下潜并选中物件、重开保留选中；`verify:m2-6 pass=true`（34 节点 / 38 边） | `web/src/brain/`、`web/scripts/verify-m2-6.mjs`、`web/artifacts/report-m26-brain.json`、`docs/design/M2.6-记忆脑图.md` | 2026-12-02 |
-| MS-25 | M2.4/M2.5 世界归档与验收 | open | p1 | self | `.mworld` 导出/导入、媒体去重、连续切换性能/内存、M2 E2E 报告 | `docs/design/M2-多场景与地图.md` §5/§6 | 2026-12-02 |
+| MS-25 | M2.4/M2.5 世界归档与验收 | done | p1 | self | `.mworld` 导出/导入、媒体去重、连续切换资源/性能、M2 E2E 报告；M2 八条验收全通过 | `docs/design/M2-验收报告.md`、`web/artifacts/report-m24-world.json`、`web/artifacts/report-m25-acceptance.json` | 2026-12-02 |
 <!-- /tier:todos -->
 
 ## 当前状态（2026-12-02）
 
 - 产品名：对外暂用 **「忆间」**，仓库/工程代号 **`memory-scape`**。
-- 阶段：**M0.1～M0.4 已完成（M0 验收通过），M1.1～M1.5 全部完成（M1 验收通过），M2.0 方案、M2.1 世界模型、M2.2 地图与场景切换、M2.3 年代对照与相机连续、M2.6 记忆脑图预览已完成**；下一步 M2.4 `.mworld` 世界归档与 M2.5 M2 验收。
+- 阶段：**M0.1～M0.4 已完成（M0 验收通过），M1.1～M1.5 全部完成（M1 验收通过），M2 全部完成（M2.0～M2.5 通过 M2 验收），M2.6 记忆脑图预览已完成**。
 - 分类：Tier 3；工程与文档惯例沿用 Tier 0 产品仓。
 - 产品定位：微缩沙盘 + 第一人称记忆空间；3DGS 场景 + 沙盘布景 + 物件热点 + AI 记忆访谈 + 可编辑故事线。
 - M1 边界：单场景（一个房间或院子）→ 沙盘布景 → 物件热点 → 进入第一人称做 AI 访谈 → 导出 60 秒混合镜头短片；不做多场景、多人协作、通用编辑器。
@@ -64,13 +64,13 @@
 
 ## 下一步
 
-1. M2.4 `.mworld` 世界归档：导出/导入、媒体去重、校验。
-2. M2.5 验收：同一街区两个年代对照漫游、连续切换性能/内存与 E2E 报告。
-3. 记忆脑图增强（可选，不阻塞 M2.4/M2.5）：搜索/年代筛选、标签 LOD、2D 降级、人物/标签节点（需先扩数据模型）。
-4. 短片增强（可选）与真实 LLM 接入仍排后，不阻塞 M2。
+1. 记忆脑图增强（可选）：搜索/年代筛选、标签 LOD、2D 降级、人物/标签节点（需先扩数据模型）。
+2. 真实两年代 3DGS 场景包接入：替换 `manifestUrl`/`sceneId`，不改世界数据结构。
+3. 短片增强（可选）与真实 LLM 接入仍排后。
 
 ## 最近变更
 
+- 2026-12-02：M2.4/M2.5 完成（MS-25），M2 验收通过。`.mworld` v1 落地 `meta.json` / `world.json` / `projects/<projectKey>/project.json` / `media/<sha256>`，不内嵌 `.mscene`；导出遍历当前世界全部 projectKey，媒体按 sha256 去重；导入只接受同 worldId、同名覆盖、其他保留；世界面板新增导出/导入按钮。`verify:m2-4 pass=true`：归档 6 文件 / 2 项目 / 1 媒体，清空后导入 2 项目 / 40 物件 / 20 记忆 / 1 媒体，1998 与 2026 均恢复 20/10，媒体 sha256 一致。`verify:m2-5 pass=true`：2 地点 / 3 年代、pin 误差 0、两年代 20/10 不串、刷新恢复 1998、相机 position Δ 7.816e-14、连续 10 次切换 heap -1.5 MB / textures 30→30、`.mworld` 回归、断网地图、M2.2/M2.3 回归全部通过；同会话性能基线 26.72 FPS，切换后 26.00 FPS / P95 52.0 ms（10% FPS / 15% P95 容差，相对差异约 2.7%）。修复 Spark `rgbaDisplaceEdits.sdfTexture` 未释放导致的纹理泄漏，以及导入覆盖当前项目后旧 autosave 回写；M2 验收报告 `docs/design/M2-验收报告.md`。
 - 2026-12-02：M2.6 记忆脑图预览完成（MS-26）。新增 `web/src/brain/types.ts`、`graph.ts`、`graph.test.ts`、`panel.ts`；从世界清单全部 `projectKey` 聚合 `ProjectState` 生成五类节点与六类语义边，确定性聚类布局 + Three.js 粒子脑壳 + Bloom；单击出记忆卡，双击/按钮复用 `WorldPanel.select()` 下潜并选中物件，重开保留上次选中。`verify:m2-6 pass=true`：2 地点 / 3 年代 / 16 物件 / 12 记忆 / 1 故事线，34 节点 / 38 边，canvas 1029×744，下潜 `projectKey=shipai-heleli:heleli-1:1998` 且选中物件一致；`report-m26-brain.json` 与四张截图落盘。只读，不做图内编辑、人物节点或搜索筛选。下一步 M2.4。
 - 2026-12-02：M2.3 完成（MS-24）。新增 `web/src/world/camera-compat.ts` 同地点相机兼容判断与 7 个单元测试；`SceneRuntime.captureCamera()` / `restoreCamera()` 复用 M1.5 `CameraSnapshot`，`loadScene()` 在销毁旧场景前捕获并在新场景加载后恢复或回退；`WorldPanel` 传 `preserveCamera` 并显示机位保留/回退提示。`verify:m2-3 pass=true`：1998→2026 相机 position Δ 4.26e-14、target/up/fov Δ 0；把 1998 `transform.scale` 改为 2 后回退默认视角，position Δ 7.11e-15，toast 含“两个年代场景变换不一致，已回到该年代默认视角”；`report-m23-era.json` 与三张截图落盘。下一步 M2.4。
 - 2026-12-02：M2.2 完成（MS-23）。新增 `web/src/world/panel.ts` SVG 街区图、地点卡/年代 chips、当前高亮与每个 `projectKey` 计数；IndexedDB v2 `projectRecords` 按 `projectKey` 存储并迁移 M1 `sceneId` 记录；`editor.attach()` / `loadScene()` 支持 `projectKey`/`expectedSceneId`，切换前 flush，加载后校验资产 ID；`localStorage` 恢复上次地点/年代。`verify:m2-2 pass=true`：2 地点/3 年代，1998 与 2026 各 20/10 不串，未 flush 直接切换不丢，刷新回 1998；`report-m22-map.json` 与三张截图落盘。下一步 M2.3。
