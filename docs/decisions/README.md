@@ -23,5 +23,6 @@
 | [ADR-0003](ADR-0003-renderer-baseline.md) | M0/M1 渲染基线：WebGL2 + 适配器 + Spark 2.4.0 | accepted（M0.2 沙盘 gate 通过；第一人称 1.0x 风险） | 2026-12-01 / 更新 2026-12-02 |
 | [ADR-0004](ADR-0004-lighting-presets.md) | M1 时间/光照采用外观预设 | accepted | 2026-12-01 |
 | [ADR-0005](ADR-0005-dual-mode.md) | 双模式：沙盘为主，第一人称进入 | accepted | 2026-12-01 |
+| [ADR-0006](ADR-0006-local-editor-storage.md) | M0.3 编辑与本地存储基线（IndexedDB + OPFS） | accepted | 2026-12-02 |
 
-> `ADR-0001`～`0005` 均已确认；`ADR-0003` 在 M0.1 对比后选定 Spark 2.4.0，GaussianSplats3D 0.4.7 保留为对照实现，不作为 M1 基线；M0.2 沙盘 gate 已通过，第一人称 1.0x 未达标。
+> `ADR-0001`～`0006` 均已确认；`ADR-0003` 在 M0.1 对比后选定 Spark 2.4.0，GaussianSplats3D 0.4.7 保留为对照实现，不作为 M1 基线；M0.2 沙盘 gate 已通过，第一人称 1.0x 未达标（MS-13 以 1.2M 预算解决）。`ADR-0006` 固定 M0.3 的项目记录、自动保存与内容寻址媒体。
