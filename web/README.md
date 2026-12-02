@@ -1,6 +1,6 @@
 # memory-scape web prototype
 
-M0.2 / M0.3 原型。基于 Spark 2.4.0 + Three.js，验证一个 `.mscene` 房间在沙盘与第一人称之间稳定切换、60 秒性能基准，以及沙盘内物件编辑与本地持久化。
+M0.2～M0.4 原型。基于 Spark 2.4.0 + Three.js，验证一个 `.mscene` 房间在沙盘与第一人称之间稳定切换、60 秒性能基准，以及沙盘内物件编辑、本地持久化与 `.mproject` 导入导出。
 
 ## 快速开始
 
@@ -87,7 +87,21 @@ npm run verify:m0-3
 
 产物：`web/artifacts/report-m03-persistence.json`、`m03-editor.png`、`m03-first-person.png`。判据为 20 物件 / 10 条目刷新后计数一致、探针物件变换误差为 0、1 个媒体资产按 sha256 落盘。
 
-当前边界：仅沙盘可编辑，第一人称只读；不做多场景、多项目与 `.mproject` 导入导出（M0.4）。
+## 导入导出（M0.4）
+
+- **导出**：面板「导出 .mproject」把当前项目打成 zip，含 `project.json`、`objects.json`、`memories.json`、`provenance.json` 与 `media/<sha256>`（外加 `.json` 元数据）；不内嵌 `.mscene`，归档仅几 KB 起。
+- **导入**：选 `.mproject` 后校验 schema 0.1.x、sceneId 必须与当前场景一致、媒体逐字节重算 sha256；通过后写入 OPFS 并覆盖本地项目，立即落盘。
+- **边界**：不做 merge、不做多项目、不携带场景包；媒体孤儿不自动清理。
+
+端到端验证（自起 5193 端口 Vite + 本机 Chrome）：
+
+```bash
+npm run verify:m0-4
+```
+
+判据：清空后导入 20 物件 / 10 条目、20 个变换全部一致、媒体 sha256 匹配、刷新后仍一致。报告 `web/artifacts/report-m04-import-export.json`，截图 `m04-export-panel.png`、`m04-restored.png`。
+
+当前边界：仅沙盘可编辑，第一人称只读；撤销/重做、确认状态与 AI 访谈留给 M1。
 
 ## 性能预算对照
 
