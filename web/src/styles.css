@@ -16,6 +16,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html,
 body,
 #app {
@@ -76,6 +80,73 @@ input {
   padding: 16px 22px;
   background: linear-gradient(180deg, rgba(4, 8, 12, 0.78), transparent);
   pointer-events: none;
+}
+
+.readonly-banner {
+  position: absolute;
+  top: 62px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 8px 12px 8px 16px;
+  border: 1px solid rgba(143, 211, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(8, 18, 27, 0.9);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  color: #cfe9f8;
+  font-size: 12px;
+  backdrop-filter: blur(8px);
+  max-width: min(760px, calc(100vw - 40px));
+}
+
+.readonly-banner[hidden] {
+  display: none;
+}
+
+.readonly-banner div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.readonly-banner strong {
+  color: #9ad9ff;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.readonly-banner span {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.readonly-banner button {
+  padding: 4px 10px;
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.readonly-banner button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+body.readonly .edit-only {
+  display: none;
+}
+
+body.readonly .panel {
+  padding-bottom: 12px;
 }
 
 .brand {

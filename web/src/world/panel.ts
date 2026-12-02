@@ -31,6 +31,8 @@ export interface WorldSceneLoadOptions {
 
 export interface WorldPanelOptions {
   world: LoadedWorld;
+  /** Read-only share snapshot: hide archive import/export controls. */
+  readOnly?: boolean;
   loadScene: (url: string, options: WorldSceneLoadOptions) => Promise<WorldLoadResult>;
   countProject?: (projectKey: string) => Promise<{ objects: number; memories: number }>;
   exportArchive?: () => Promise<Blob>;
@@ -142,7 +144,11 @@ export function mountWorldPanel(options: WorldPanelOptions): WorldPanel {
   const exportButton = required<HTMLButtonElement>("world-export");
   const importButton = required<HTMLButtonElement>("world-import");
   const archiveFile = required<HTMLInputElement>("world-archive-file");
-  const storage = typeof window.localStorage === "undefined" ? null : window.localStorage;
+  const readOnly = options.readOnly === true;
+  exportButton.hidden = readOnly;
+  importButton.hidden = readOnly;
+  archiveFile.disabled = readOnly;
+  const storage = readOnly || typeof window.localStorage === "undefined" ? null : window.localStorage;
 
   let selection: WorldSelection | null = null;
   let active: WorldSelection | null = null;
@@ -343,13 +349,17 @@ export function mountWorldPanel(options: WorldPanelOptions): WorldPanel {
     title.textContent = `${place.label} · ${scene.era}`;
     const meta = document.createElement("div");
     meta.className = "world-selected-meta";
-    meta.textContent = `编辑身份 ${scene.projectKey} · 资产 ${scene.sceneId}`;
+    meta.textContent = `${readOnly ? "项目身份" : "编辑身份"} ${scene.projectKey} · 资产 ${scene.sceneId}`;
     const current = document.createElement("p");
     current.className = "world-selected-quote";
     current.textContent =
       active?.placeId === place.id && active.era === scene.era && activeProjectKey === scene.projectKey
-        ? `当前正在浏览：${scene.title}。编辑数据按 projectKey 独立保存，切换年代不会互相覆盖；同地点切换会保留机位，空间不兼容时回到目标年代默认视角。`
-        : `待进入：${scene.title}。载入后会恢复该 projectKey 下的物件、记忆与故事；同地点切换会保留机位。`;
+        ? readOnly
+          ? `当前正在浏览：${scene.title}。只读快照按 projectKey 展示物件与记忆，不会写入本地存储；同地点切换会保留机位。`
+          : `当前正在浏览：${scene.title}。编辑数据按 projectKey 独立保存，切换年代不会互相覆盖；同地点切换会保留机位，空间不兼容时回到目标年代默认视角。`
+        : readOnly
+          ? `待查看：${scene.title}。载入后只读展示该 projectKey 下的物件、记忆与故事。`
+          : `待进入：${scene.title}。载入后会恢复该 projectKey 下的物件、记忆与故事；同地点切换会保留机位。`;
 
     const actions = document.createElement("div");
     actions.className = "world-selected-actions";
@@ -398,6 +408,11 @@ export function mountWorldPanel(options: WorldPanelOptions): WorldPanel {
   }
 
   function syncArchiveButtons(): void {
+    if (readOnly) {
+      exportButton.disabled = true;
+      importButton.disabled = true;
+      return;
+    }
     const disabled = busy || archiveBusy || !options.exportArchive || !options.importArchive;
     exportButton.disabled = disabled || !options.exportArchive;
     importButton.disabled = disabled || !options.importArchive;
@@ -499,7 +514,7 @@ export function mountWorldPanel(options: WorldPanelOptions): WorldPanel {
         objects: result.objects,
         memories: result.memories,
       });
-      writeWorldSelection(storage, active);
+      if (!readOnly) writeWorldSelection(storage, active);
       const cameraNote =
         result.camera === undefined
           ? ""
@@ -533,7 +548,7 @@ export function mountWorldPanel(options: WorldPanelOptions): WorldPanel {
     selection = null;
     active = null;
     activeProjectKey = null;
-    clearWorldSelection(storage);
+    if (!readOnly) clearWorldSelection(storage);
     render();
   }
 
