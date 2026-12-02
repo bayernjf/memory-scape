@@ -1,0 +1,152 @@
+{
+  "schemaVersion": "m2.3-verification/1",
+  "generatedAt": "2026-12-02T10:15:47.357Z",
+  "pass": true,
+  "checks": {
+    "entered1998": true,
+    "switchedTo2026": true,
+    "cameraRestored": true,
+    "fallbackClear": true,
+    "fallbackCurrent": true
+  },
+  "initial": {
+    "current": {
+      "worldId": "shipai-heleli",
+      "placeId": "heleli-1",
+      "era": "1998",
+      "projectKey": "shipai-heleli:heleli-1:1998"
+    },
+    "title": "禾乐里 1 号（样例） · 1998 · playroom-1p2m"
+  },
+  "beforeSwitch": {
+    "position": [
+      -14.321472407688445,
+      9.551389180315876,
+      8.80489217968821
+    ],
+    "target": [
+      -0.5999999999999996,
+      -1.8,
+      0.1499999999999999
+    ],
+    "up": [
+      0,
+      0,
+      -1
+    ],
+    "fov": 60
+  },
+  "switchResult": {
+    "result": {
+      "restored": false,
+      "objects": 0,
+      "memories": 0,
+      "projectKey": "shipai-heleli:heleli-1:2026",
+      "camera": {
+        "restored": true,
+        "reason": "ok",
+        "detail": "已保留切换前机位"
+      }
+    },
+    "current": {
+      "worldId": "shipai-heleli",
+      "placeId": "heleli-1",
+      "era": "2026",
+      "projectKey": "shipai-heleli:heleli-1:2026"
+    },
+    "title": "禾乐里 1 号（样例） · 2026 · playroom-1p2m",
+    "state": {
+      "position": [
+        -14.321472407688445,
+        9.551389180315834,
+        8.804892179688196
+      ],
+      "target": [
+        -0.5999999999999996,
+        -1.8,
+        0.1499999999999999
+      ],
+      "up": [
+        0,
+        0,
+        -1
+      ],
+      "fov": 60
+    },
+    "mode": "diorama"
+  },
+  "continuityDelta": {
+    "position": 4.263256414560601e-14,
+    "target": 0,
+    "up": 0,
+    "fov": 0
+  },
+  "fallback": {
+    "result": {
+      "restored": true,
+      "objects": 0,
+      "memories": 0,
+      "projectKey": "shipai-heleli:heleli-1:1998",
+      "camera": {
+        "restored": false,
+        "reason": "transform",
+        "detail": "两个年代场景变换不一致，已回到该年代默认视角"
+      }
+    },
+    "current": {
+      "worldId": "shipai-heleli",
+      "placeId": "heleli-1",
+      "era": "1998",
+      "projectKey": "shipai-heleli:heleli-1:1998"
+    },
+    "state": {
+      "position": [
+        -0.5999999999999999,
+        17.999999999999993,
+        0.14999999999999641
+      ],
+      "target": [
+        -0.5999999999999999,
+        -1.8,
+        0.14999999999999997
+      ],
+      "up": [
+        0,
+        0,
+        -1
+      ],
+      "fov": 60
+    },
+    "targetDefault": {
+      "position": [
+        -0.6,
+        18,
+        0.15
+      ],
+      "target": [
+        -0.6,
+        -1.8,
+        0.15
+      ],
+      "up": [
+        0,
+        0,
+        -1
+      ],
+      "fov": 60
+    },
+    "toast": "已进入 禾乐里 1 号（样例） · 1998 · 两个年代场景变换不一致，已回到该年代默认视角",
+    "delta": {
+      "position": 7.105427357601002e-15,
+      "target": 1.1102230246251565e-16,
+      "up": 0,
+      "fov": 0
+    }
+  },
+  "artifacts": [
+    "m23-before-switch.png",
+    "m23-continuity.png",
+    "m23-fallback.png"
+  ],
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+}

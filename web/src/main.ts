@@ -25,6 +25,10 @@ import {
 import { createOpfsMediaStore, isOpfsAvailable } from "./storage/opfs";
 import { loadWorldFromUrl } from "./world/model";
 import {
+  checkCameraCompatibility,
+  type CameraRestoreOutcome,
+} from "./world/camera-compat";
+import {
   mountWorldPanel,
   readWorldSelection,
   type WorldPanel,
@@ -90,6 +94,7 @@ interface SceneLoadResult {
   restored: boolean;
   objects: number;
   memories: number;
+  camera?: CameraRestoreOutcome;
 }
 
 const runtime = new SceneRuntime(viewport, {
@@ -217,9 +222,28 @@ async function loadScene(url: string, options: SceneLoadOptions = {}): Promise<S
       );
     }
     loaderTitle.textContent = scene.manifest.title;
+    const previousManifest = runtime.currentScene?.manifest ?? null;
+    const cameraBeforeSwitch =
+      options.preserveCamera === undefined ? null : runtime.captureCamera();
     await runtime.load(scene);
     loadedScene = scene;
     updateSceneUi(scene, options.displayTitle);
+    let cameraOutcome: CameraRestoreOutcome | undefined;
+    if (
+      options.preserveCamera !== undefined &&
+      cameraBeforeSwitch !== null &&
+      previousManifest !== null
+    ) {
+      cameraOutcome = checkCameraCompatibility({
+        samePlace: options.preserveCamera.samePlace,
+        fromManifest: previousManifest,
+        toManifest: scene.manifest,
+        fromSceneRef: options.preserveCamera.fromSceneRef,
+        toSceneRef: options.preserveCamera.toSceneRef,
+        camera: cameraBeforeSwitch,
+      });
+      if (cameraOutcome.restored) runtime.restoreCamera(cameraBeforeSwitch);
+    }
     editor.setViewMode(runtime.viewMode);
     const projectKey = options.projectKey ?? scene.manifest.sceneId;
     const attached = await editor.attach(scene, {
@@ -240,7 +264,10 @@ async function loadScene(url: string, options: SceneLoadOptions = {}): Promise<S
     setStatus(`已加载 · ${scene.sourceLabel}`);
     showToast(options.displayTitle ? `已进入 ${options.displayTitle}` : "场景已加载，可在沙盘与第一人称之间切换");
     updateHud(runtime.getMetrics());
-    return attached;
+    return {
+      ...attached,
+      ...(cameraOutcome === undefined ? {} : { camera: cameraOutcome }),
+    };
   } catch (error) {
     scene?.dispose();
     loader.classList.add("hidden");
