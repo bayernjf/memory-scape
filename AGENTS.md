@@ -4,7 +4,8 @@
 
 ## 定位
 
-- 产品形态：可以走进去的记忆空间——3DGS 场景重建 + 游戏式场景编辑 + AI 记忆访谈 + 地图锚点 + 可编辑故事线。
+- 产品形态：微缩沙盘 + 第一人称的双模式记忆空间——3DGS 场景重建 + 游戏式场景编辑 + AI 记忆访谈 + 地图锚点 + 可编辑故事线。
+- 沙盘是默认入口、编辑器与分享物；第一人称是进入/体验/轻量记忆录入，不做物件摆放/变换。
 - 分类 **Tier 3（低频维护）**，但工程与文档惯例按 Tier 0 产品仓执行。
 - 产品文档唯一事实源在本仓；BayJF 只保留 Tier/产品目录登记，不在 BayJF 维护本产品文档。
 - 与 BayJF 的 3DGS 产品矩阵视觉入口（BJ-07）是两个独立产品：同技术、不合并、不共用渲染/资产管线。
@@ -24,6 +25,7 @@
 - TypeScript 严格全开：`strict` / `noUncheckedIndexedAccess` / `exactOptionalPropertyTypes` / `noUnusedLocals` / `noUnusedParameters`。
 - 依赖变更必须同步 `package-lock.json`；不引入与当前任务无关的框架或运行时依赖。
 - 命令、产品边界、里程碑变化必须同步 `README.md`、`docs/prd/PRD.md` 与 `handoff.md`。
+- `web/` 是 Vite 原型：模块导入省略 `.js` 后缀（由 Vite 解析）；根 `src/`、`server/` 与脚本仍按 Node ESM 带 `.js`。
 
 ## 文档与素材
 
@@ -38,6 +40,14 @@
 ```bash
 npm run typecheck && npm test && npm run build
 ```
+
+Web 相关改动追加：
+
+```bash
+npm run typecheck:web && npm run web:build
+```
+
+M0.2 60 s 基准：`npm run measure:m0-2`；产物在 `web/artifacts/`（Git 忽略）。
 
 ## 提交
 

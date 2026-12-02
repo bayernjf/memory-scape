@@ -1,0 +1,25 @@
+{
+  "name": "memory-scape-m0-1-render-spike",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "fetch:sample": "node scripts/fetch-sample.mjs",
+    "measure": "node scripts/measure.mjs",
+    "measure:fixed": "node scripts/measure-fixed.mjs"
+  },
+  "dependencies": {
+    "@mkkellogg/gaussian-splats-3d": "0.4.7",
+    "@sparkjsdev/spark": "2.4.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.180.0",
+    "playwright-core": "^1.49.1",
+    "typescript": "5.7.2",
+    "vite": "6.0.7"
+  }
+}

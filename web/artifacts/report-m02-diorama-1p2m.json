@@ -1,0 +1,59 @@
+{
+  "createdAt": "2026-12-01T18:29:02.405Z",
+  "scene": {
+    "sceneId": "playroom-1p2m",
+    "title": "Mip-NeRF 360 · playroom · 1.2M",
+    "sourceLabel": "playroom-1p2m.mscene",
+    "provenance": {
+      "source": "public_sample",
+      "dataset": "dylanebert/3dgs · playroom-7k",
+      "sourceUrl": "https://huggingface.co/datasets/dylanebert/3dgs",
+      "license": "NOASSERTION",
+      "note": "M0.2 first-person budget control: 1.2M deterministic subsample of playroom-7k; local validation only."
+    }
+  },
+  "mode": "diorama",
+  "orbit": false,
+  "cutaway": true,
+  "quality": {
+    "scale": 1,
+    "adaptive": false,
+    "reason": "benchmark fixed 1.00x",
+    "lastChangeAt": 0
+  },
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "load": {
+    "loadMs": 159,
+    "firstFrameMs": 188.79999995231628,
+    "splats": 1200000,
+    "notes": "WebGL2 · Spark 2.4.0 · SDF cutaway"
+  },
+  "frames": {
+    "count": 3581,
+    "avgFps": 59.61358543832311,
+    "p50FrameMs": 16.700000047683716,
+    "p95FrameMs": 19.700000047683716,
+    "minFrameMs": 0.5,
+    "maxFrameMs": 84.20000004768372
+  },
+  "longFrames": {
+    "thresholdMs": 100,
+    "longFrames": 0,
+    "longestClusterFrames": 0,
+    "clusters": 0
+  },
+  "heapMb": 44.3,
+  "renderer": {
+    "calls": 1,
+    "triangles": 2400000,
+    "points": 0,
+    "lines": 0,
+    "programs": 3,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+  },
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+}

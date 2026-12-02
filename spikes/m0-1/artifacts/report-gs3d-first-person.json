@@ -1,0 +1,43 @@
+{
+  "createdAt": "2026-12-01T16:58:04.226Z",
+  "sample": {
+    "url": "/samples/playroom-7k.splat",
+    "id": "playroom-7k",
+    "label": "Mip-NeRF 360 · playroom",
+    "bytes": 55507424,
+    "splats": 1734607,
+    "sourceUrl": "https://hf-mirror.com/datasets/dylanebert/3dgs/resolve/main/playroom/playroom-7k.splat",
+    "sourcePage": "https://huggingface.co/datasets/dylanebert/3dgs",
+    "sourceNote": "公开派生样本，来自 dylanebert/3dgs 的 playroom-7k.splat；源数据集卡片未声明许可证，按研究/验证用途使用，不再分发样本文件。",
+    "sha256Prefix": "a1a3431a585cce9d"
+  },
+  "backend": "GaussianSplats3D 0.4.7",
+  "backendId": "gs3d",
+  "viewMode": "first_person",
+  "cutaway": false,
+  "load": {
+    "loadMs": 3245.9249999523163,
+    "splats": 1565845,
+    "notes": "WebGL2 · CPU/WASM sort · .splat direct load",
+    "firstFrameMs": 3325.1349999904633
+  },
+  "frames": {
+    "count": 1755,
+    "avgFps": 58.17633595497001,
+    "p50FrameMs": 16.829999923706055,
+    "p95FrameMs": 21.419999837875366,
+    "minFrameMs": 9.194999933242798,
+    "maxFrameMs": 183.3949999809265
+  },
+  "heapMb": 371,
+  "renderer": {
+    "calls": 2,
+    "triangles": 1964122,
+    "points": 0,
+    "lines": 0,
+    "programs": 4,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+    "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+  },
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+}
