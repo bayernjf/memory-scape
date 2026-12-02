@@ -4,6 +4,7 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { buildBrainGraph } from "./graph";
+import { filterBrainGraph, type BrainFilterResult } from "./filter";
 import type {
   BrainEdge,
   BrainGraph,
@@ -23,6 +24,11 @@ export interface BrainPanelState {
   loading: boolean;
   nodes: number;
   edges: number;
+  visibleNodes: number;
+  visibleEdges: number;
+  matches: number;
+  query: string;
+  era: string | null;
   stats: BrainStats | null;
   selectedId: string | null;
   selectedLabel: string | null;
@@ -45,6 +51,8 @@ export interface BrainPanel {
   enterNode(id: string): Promise<boolean>;
   enterSelected(): Promise<boolean>;
   clearSelection(): void;
+  setFilter(query: string, era?: string | null): void;
+  clearFilter(): void;
   state(): BrainPanelState;
   nodes(): BrainNodeSummary[];
 }
@@ -212,6 +220,10 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
   const resetButton = byId<HTMLButtonElement>("brain-reset");
   const refreshButton = byId<HTMLButtonElement>("brain-refresh");
   const closeButton = byId<HTMLButtonElement>("brain-close");
+  const searchInput = byId<HTMLInputElement>("brain-search");
+  const searchClear = byId<HTMLButtonElement>("brain-search-clear");
+  const eraFilter = byId<HTMLDivElement>("brain-era-filter");
+  const filterCount = byId<HTMLElement>("brain-filter-count");
 
   let graph: BrainGraph | null = null;
   let nodeById = new Map<string, BrainNode>();
@@ -221,6 +233,12 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
   let refreshToken = 0;
   let initialized = false;
   let loadingNow = false;
+  let filterQuery = "";
+  let filterEra: string | null = null;
+  let matchCount = 0;
+  let visibleIds = new Set<string>();
+  let viewEdges: BrainEdge[] = [];
+  let filterTimer: number | null = null;
 
   let renderer: THREE.WebGLRenderer | null = null;
   let composer: EffectComposer | null = null;
@@ -260,7 +278,7 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
       return;
     }
     const positions: number[] = [];
-    for (const edge of edges) {
+    for (const edge of viewEdges) {
       if (edge.source !== node.id && edge.target !== node.id) continue;
       const source = nodeById.get(edge.source);
       const target = nodeById.get(edge.target);
@@ -289,6 +307,44 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
       if (other !== undefined && labels.length < 4) labels.push(other.label);
     }
     return [...new Set(labels)];
+  };
+
+  const syncEraButtons = (): void => {
+    for (const button of eraFilter.querySelectorAll<HTMLButtonElement>("button")) {
+      button.setAttribute("aria-pressed", String((button.dataset.era ?? "") === (filterEra ?? "")));
+    }
+  };
+
+  const updateFilterUi = (result: BrainFilterResult | null): void => {
+    searchClear.hidden = filterQuery.trim().length === 0;
+    syncEraButtons();
+    if (result === null) {
+      filterCount.textContent = "—";
+      return;
+    }
+    const queryActive = filterQuery.trim().length > 0;
+    filterCount.textContent = queryActive
+      ? `命中 ${result.matches.length} · 显示 ${result.visibleCount} / ${result.totalCount}`
+      : `显示 ${result.visibleCount} / ${result.totalCount}`;
+  };
+
+  const renderEraOptions = (next: BrainGraph): void => {
+    const eras = [...new Set(
+      next.nodes
+        .filter((node) => node.kind === "era" && node.era !== undefined)
+        .map((node) => node.era as string),
+    )].sort((left, right) => left.localeCompare(right, "zh-CN", { numeric: true }));
+    eraFilter.replaceChildren();
+    const addChip = (label: string, value: string): void => {
+      const button = element("button", "brain-era-chip", label) as HTMLButtonElement;
+      button.type = "button";
+      button.dataset.era = value;
+      button.addEventListener("click", () => setFilter(filterQuery, value.length === 0 ? null : value));
+      eraFilter.append(button);
+    };
+    addChip("全部", "");
+    for (const era of eras) addChip(era, era);
+    syncEraButtons();
   };
 
   const buildCard = (node: BrainNode): void => {
@@ -366,7 +422,7 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
 
   const selectNode = (id: string): boolean => {
     const node = nodeById.get(id);
-    if (node === undefined) return false;
+    if (node === undefined || !visibleIds.has(id)) return false;
     selected = node;
     rememberedId = id;
     if (selectHalo !== null) {
@@ -826,6 +882,55 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
     selectHalo = makeHalo(0.62, 0.78);
   };
 
+  const applyFilter = (): void => {
+    if (graph === null) {
+      updateFilterUi(null);
+      return;
+    }
+    const result = filterBrainGraph(graph, { query: filterQuery, era: filterEra });
+    visibleIds = new Set(result.graph.nodes.map((node) => node.id));
+    viewEdges = result.graph.edges;
+    matchCount = result.matches.length;
+    rebuildGraph(result.graph);
+    updateFilterUi(result);
+    nodeCount.textContent = filterQuery.trim().length > 0 || filterEra !== null
+      ? `${result.visibleCount} / ${result.totalCount} 节点 · ${result.graph.edges.length} 关联`
+      : `${result.totalCount} 节点 · ${result.graph.edges.length} 关联`;
+
+    if (result.graph.nodes.length === 0) {
+      empty.hidden = false;
+      empty.textContent = graph.nodes.length === 0
+        ? "这个世界还没有可聚合的记忆。先在地图里选一个地点，录入物件和记忆。"
+        : "没有匹配的节点，试试其他关键词或年代。";
+    } else {
+      empty.hidden = true;
+    }
+
+    if (selected !== null && !visibleIds.has(selected.id)) {
+      clearSelection();
+    }
+    if (rememberedId !== null && selected === null && visibleIds.has(rememberedId)) {
+      selectNode(rememberedId);
+    } else if (selected !== null) {
+      selectNode(selected.id);
+    }
+  };
+
+  const setFilter = (query: string, era: string | null = null): void => {
+    filterQuery = query;
+    filterEra = era;
+    searchInput.value = query;
+    applyFilter();
+  };
+
+  const scheduleFilter = (): void => {
+    if (filterTimer !== null) window.clearTimeout(filterTimer);
+    filterTimer = window.setTimeout(() => {
+      filterTimer = null;
+      applyFilter();
+    }, 120);
+  };
+
   const renderSummary = (next: BrainGraph): void => {
     const stats = next.stats;
     statsLine.textContent =
@@ -853,22 +958,25 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
       graph = next;
       nodeById = new Map(next.nodes.map((node) => [node.id, node]));
       edges = next.edges;
+      renderEraOptions(next);
+      if (
+        filterEra !== null &&
+        !next.nodes.some((node) => node.kind === "era" && node.era === filterEra)
+      ) {
+        filterEra = null;
+      }
       clearSelection();
-      rebuildGraph(next);
       renderSummary(next);
-      empty.hidden = true;
-      if (rememberedId !== null && nodeById.has(rememberedId)) {
-        selectNode(rememberedId);
-      }
-      if (next.nodes.length === 0) {
-        empty.hidden = false;
-        empty.textContent = "这个世界还没有可聚合的记忆。先在地图里选一个地点，录入物件和记忆。";
-      }
+      applyFilter();
     } catch (error) {
       if (token !== refreshToken) return;
       graph = null;
       nodeById = new Map();
       edges = [];
+      visibleIds = new Set();
+      viewEdges = [];
+      matchCount = 0;
+      updateFilterUi(null);
       summary.textContent = "记忆图谱读取失败";
       statsLine.textContent = "—";
       nodeCount.textContent = "—";
@@ -935,12 +1043,28 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
   closeButton.addEventListener("click", close);
   resetButton.addEventListener("click", () => {
     clearSelection(true);
+    setFilter("", null);
     if (controls !== null) {
       controls.target.set(0, 0, 0);
     }
   });
   refreshButton.addEventListener("click", () => {
     void refresh();
+  });
+  searchInput.addEventListener("input", () => {
+    filterQuery = searchInput.value;
+    searchClear.hidden = filterQuery.trim().length === 0;
+    scheduleFilter();
+  });
+  searchInput.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setFilter("", filterEra);
+    }
+  });
+  searchClear.addEventListener("click", () => {
+    setFilter("", filterEra);
+    searchInput.focus();
   });
 
   const openButton = document.getElementById("brain-open");
@@ -961,11 +1085,18 @@ export function mountBrainPanel(options: BrainPanelOptions): BrainPanel {
     },
     enterSelected,
     clearSelection,
+    setFilter,
+    clearFilter: () => setFilter("", null),
     state: () => ({
       opened: dialog.open,
       loading: loadingNow,
       nodes: graph?.nodes.length ?? 0,
       edges: graph?.edges.length ?? 0,
+      visibleNodes: visibleIds.size,
+      visibleEdges: viewEdges.length,
+      matches: filterQuery.trim().length > 0 ? matchCount : 0,
+      query: filterQuery,
+      era: filterEra,
       stats: graph?.stats ?? null,
       selectedId: selected?.id ?? null,
       selectedLabel: selected?.label ?? null,

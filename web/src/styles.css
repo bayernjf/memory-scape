@@ -2091,6 +2091,93 @@ input {
   font-size: 11px;
 }
 
+.brain-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 22px;
+  border-bottom: 1px solid rgba(137, 178, 204, 0.14);
+  background: rgba(4, 8, 13, 0.42);
+}
+
+.brain-search {
+  display: flex;
+  flex: 1 1 300px;
+  gap: 6px;
+  min-width: 180px;
+}
+
+.brain-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 11px;
+  border: 1px solid rgba(143, 211, 255, 0.2);
+  border-radius: 8px;
+  outline: 0;
+  background: rgba(8, 17, 27, 0.78);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.brain-search input::placeholder {
+  color: rgba(157, 181, 198, 0.54);
+}
+
+.brain-search input::-webkit-search-cancel-button,
+.brain-search input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.brain-search input:focus {
+  border-color: rgba(143, 211, 255, 0.55);
+  box-shadow: 0 0 0 2px rgba(80, 154, 255, 0.12);
+}
+
+.brain-search .ghost {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 6px 9px;
+  font-size: 10px;
+}
+
+.brain-era-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.brain-era-chip {
+  padding: 5px 9px;
+  border: 1px solid rgba(143, 211, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(8, 17, 27, 0.58);
+  color: rgba(190, 211, 226, 0.74);
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.brain-era-chip:hover {
+  border-color: rgba(143, 211, 255, 0.4);
+  color: #e8f6ff;
+}
+
+.brain-era-chip[aria-pressed="true"] {
+  border-color: rgba(125, 211, 252, 0.7);
+  background: rgba(37, 99, 235, 0.22);
+  color: #eaf7ff;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.12);
+}
+
+.brain-filter-count {
+  flex: 0 0 auto;
+  color: rgba(173, 197, 214, 0.7);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
 .brain-head-actions {
   display: flex;
   flex-wrap: wrap;
@@ -2504,5 +2591,18 @@ input {
 
   .brain-head-actions {
     justify-content: flex-start;
+  }
+
+  .brain-toolbar {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+  }
+
+  .brain-search {
+    flex-basis: 100%;
+  }
+
+  .brain-filter-count {
+    margin-left: auto;
   }
 }

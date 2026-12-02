@@ -4,14 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
-    <title>忆间 · M2.6 记忆脑图</title>
+    <title>忆间 · M2.7 记忆脑图</title>
   </head>
   <body>
     <div id="app">
       <header class="topbar">
         <div class="brand">
           <span class="brand-mark">忆间</span>
-          <span class="brand-sub">memory-scape · M2.6</span>
+          <span class="brand-sub">memory-scape · M2.7</span>
         </div>
         <div class="scene-title" id="scene-title">未加载场景</div>
         <div class="top-status" id="status">初始化…</div>
@@ -42,7 +42,7 @@
         </section>
 
         <section>
-          <h2>世界 · M2.6</h2>
+          <h2>世界 · M2.7</h2>
           <button id="world-open" type="button" disabled>打开世界地图</button>
           <div class="hint" id="world-hint">正在读取世界清单…</div>
           <button id="brain-open" class="ghost brain-open-button" type="button" disabled>
@@ -492,7 +492,7 @@
         <div class="brain-shell">
           <header class="brain-head">
             <div>
-              <span class="story-kicker">记忆脑图 · M2.6</span>
+              <span class="story-kicker">记忆脑图 · M2.7</span>
               <h3 id="brain-dialog-title">记忆不是列表，是一张会发光的网</h3>
               <div class="brain-summary" id="brain-summary">读取世界记忆…</div>
             </div>
@@ -502,6 +502,27 @@
               <button id="brain-close" class="ghost" type="button">关闭</button>
             </div>
           </header>
+
+          <div class="brain-toolbar">
+            <div class="brain-search">
+              <input
+                id="brain-search"
+                type="search"
+                placeholder="搜索记忆、物件、年代…"
+                aria-label="搜索记忆脑图"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button id="brain-search-clear" class="ghost" type="button" hidden>清除</button>
+            </div>
+            <div
+              id="brain-era-filter"
+              class="brain-era-filter"
+              role="group"
+              aria-label="按年代筛选"
+            ></div>
+            <span id="brain-filter-count" class="brain-filter-count" aria-live="polite">—</span>
+          </div>
 
           <div class="brain-body">
             <section class="brain-stage-wrap">

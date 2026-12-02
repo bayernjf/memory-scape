@@ -659,6 +659,8 @@ declare global {
       select: (id: string) => boolean;
       enter: (id: string) => Promise<boolean>;
       refresh: () => Promise<void>;
+      setFilter: (query: string, era?: string | null) => void;
+      clearFilter: () => void;
     };
     __m04?: {
       editor: SceneEditor;
@@ -785,6 +787,11 @@ window.__brain = {
     loading: false,
     nodes: 0,
     edges: 0,
+    visibleNodes: 0,
+    visibleEdges: 0,
+    matches: 0,
+    query: "",
+    era: null,
     stats: null,
     selectedId: null,
     selectedLabel: null,
@@ -796,6 +803,8 @@ window.__brain = {
   refresh: async () => {
     await brainPanel?.refresh();
   },
+  setFilter: (query, era = null) => brainPanel?.setFilter(query, era),
+  clearFilter: () => brainPanel?.clearFilter(),
 };
 
 const defaultScene = "/scenes/playroom/scene.json";
