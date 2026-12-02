@@ -1,0 +1,450 @@
+{
+  "schemaVersion": "m2.5-verification/1",
+  "generatedAt": "2026-12-02T12:43:32.912Z",
+  "pass": true,
+  "checks": {
+    "locationsAndEras": true,
+    "mapPinsAndAnchors": true,
+    "twoEraProjects": true,
+    "refreshRestore": true,
+    "cameraContinuity": true,
+    "fiveSwitches": true,
+    "performance": true,
+    "archiveRoundtrip": true,
+    "offlineMap": true,
+    "priorRegressions": true
+  },
+  "manifest": {
+    "worldId": "shipai-heleli",
+    "places": [
+      {
+        "id": "heleli-1",
+        "label": "禾乐里 1 号（样例）",
+        "anchor": {
+          "x": 0.52,
+          "y": 0.59
+        },
+        "eras": [
+          "1998",
+          "2026"
+        ],
+        "projectKeys": [
+          "shipai-heleli:heleli-1:1998",
+          "shipai-heleli:heleli-1:2026"
+        ]
+      },
+      {
+        "id": "arcade",
+        "label": "巷口小卖部（样例复用）",
+        "anchor": {
+          "x": 0.24,
+          "y": 0.43
+        },
+        "eras": [
+          "1998"
+        ],
+        "projectKeys": [
+          "shipai-heleli:arcade:1998"
+        ]
+      }
+    ],
+    "aspect": 1.4
+  },
+  "mapState": {
+    "width": 1000,
+    "height": 714.2857142857143,
+    "pins": [
+      {
+        "placeId": "heleli-1",
+        "x": 520,
+        "y": 421.42857142857144
+      },
+      {
+        "placeId": "arcade",
+        "x": 240,
+        "y": 307.14285714285717
+      }
+    ],
+    "places": 2,
+    "eras": 3,
+    "summary": "石牌村 · 禾乐里（样例） · 2 个地点 · 3 个年代版本"
+  },
+  "pinAnchors": [
+    {
+      "placeId": "heleli-1",
+      "expectedX": 520,
+      "expectedY": 421.42857142857144,
+      "actualX": 520,
+      "actualY": 421.42857142857144
+    },
+    {
+      "placeId": "arcade",
+      "expectedX": 240,
+      "expectedY": 307.14285714285717,
+      "actualX": 240,
+      "actualY": 307.14285714285717
+    }
+  ],
+  "anchorMaxDelta": 0,
+  "camera": {
+    "position": 4.973799150320701e-14,
+    "target": 0
+  },
+  "era1998Snapshot": {
+    "counts": {
+      "objects": 20,
+      "memories": 10
+    },
+    "titles": [
+      "1998 记忆 1",
+      "1998 记忆 2",
+      "1998 记忆 3",
+      "1998 记忆 4",
+      "1998 记忆 5",
+      "1998 记忆 6",
+      "1998 记忆 7",
+      "1998 记忆 8",
+      "1998 记忆 9",
+      "1998 记忆 10"
+    ]
+  },
+  "era2026Snapshot": {
+    "counts": {
+      "objects": 20,
+      "memories": 10
+    },
+    "titles": [
+      "2026 记忆 1",
+      "2026 记忆 2",
+      "2026 记忆 3",
+      "2026 记忆 4",
+      "2026 记忆 5",
+      "2026 记忆 6",
+      "2026 记忆 7",
+      "2026 记忆 8",
+      "2026 记忆 9",
+      "2026 记忆 10"
+    ]
+  },
+  "switches": [
+    {
+      "era": "1998",
+      "wallMs": 1440,
+      "loadMs": 1057.2000000476837,
+      "firstFrameMs": 1092,
+      "heapMb": 39.1,
+      "renderer": {
+        "geometries": 43,
+        "textures": 26,
+        "programs": 6
+      },
+      "interactive": true
+    },
+    {
+      "era": "2026",
+      "wallMs": 845,
+      "loadMs": 592.7000000476837,
+      "firstFrameMs": 620.5,
+      "heapMb": 74.6,
+      "renderer": {
+        "geometries": 43,
+        "textures": 26,
+        "programs": 6
+      },
+      "interactive": true
+    },
+    {
+      "era": "1998",
+      "wallMs": 914,
+      "loadMs": 675.9000000953674,
+      "firstFrameMs": 708.2000000476837,
+      "heapMb": 71,
+      "renderer": {
+        "geometries": 43,
+        "textures": 26,
+        "programs": 6
+      },
+      "interactive": true
+    },
+    {
+      "era": "2026",
+      "wallMs": 471,
+      "loadMs": 317.09999990463257,
+      "firstFrameMs": 340.40000009536743,
+      "heapMb": 68.5,
+      "renderer": {
+        "geometries": 43,
+        "textures": 26,
+        "programs": 6
+      },
+      "interactive": true
+    },
+    {
+      "era": "1998",
+      "wallMs": 713,
+      "loadMs": 470.90000009536743,
+      "firstFrameMs": 502.80000019073486,
+      "heapMb": 62,
+      "renderer": {
+        "geometries": 43,
+        "textures": 26,
+        "programs": 6
+      },
+      "interactive": true
+    },
+    {
+      "era": "2026",
+      "wallMs": 767,
+      "loadMs": 563.6000001430511,
+      "firstFrameMs": 598.9000000953674,
+      "heapMb": 51.2,
+      "renderer": {
+        "geometries": 43,
+        "textures": 26,
+        "programs": 6
+      },
+      "interactive": true
+    },
+    {
+      "era": "1998",
+      "wallMs": 651,
+      "loadMs": 420.59999990463257,
+      "firstFrameMs": 448,
+      "heapMb": 60.5,
+      "renderer": {
+        "geometries": 43,
+        "textures": 26,
+        "programs": 6
+      },
+      "interactive": true
+    },
+    {
+      "era": "2026",
+      "wallMs": 408,
+      "loadMs": 281.7000000476837,
+      "firstFrameMs": 301,
+      "heapMb": 74.9,
+      "renderer": {
+        "geometries": 43,
+        "textures": 26,
+        "programs": 6
+      },
+      "interactive": true
+    },
+    {
+      "era": "1998",
+      "wallMs": 361,
+      "loadMs": 251.10000014305115,
+      "firstFrameMs": 269.10000014305115,
+      "heapMb": 71.3,
+      "renderer": {
+        "geometries": 43,
+        "textures": 26,
+        "programs": 6
+      },
+      "interactive": true
+    },
+    {
+      "era": "2026",
+      "wallMs": 417,
+      "loadMs": 279.60000014305115,
+      "firstFrameMs": 301.80000019073486,
+      "heapMb": 68.8,
+      "renderer": {
+        "geometries": 43,
+        "textures": 26,
+        "programs": 6
+      },
+      "interactive": true
+    }
+  ],
+  "heap": {
+    "before": 49.7,
+    "after": 50.2,
+    "growthMb": 0.5
+  },
+  "renderer": {
+    "before": {
+      "geometries": 43,
+      "textures": 30,
+      "programs": 6
+    },
+    "after": {
+      "geometries": 43,
+      "textures": 30,
+      "programs": 6
+    },
+    "growth": {
+      "geometries": 0,
+      "textures": 0,
+      "programs": 0
+    }
+  },
+  "performance": {
+    "createdAt": "2026-12-02T12:43:26.694Z",
+    "scene": {
+      "sceneId": "playroom-1p2m",
+      "title": "Mip-NeRF 360 · playroom · 1.2M",
+      "sourceLabel": "http://127.0.0.1:5196/scenes/playroom-1p2m/scene.json",
+      "provenance": {
+        "source": "public_sample",
+        "dataset": "dylanebert/3dgs · playroom-7k",
+        "sourceUrl": "https://huggingface.co/datasets/dylanebert/3dgs",
+        "license": "NOASSERTION",
+        "note": "M0.2 first-person budget control: 1.2M deterministic subsample of playroom-7k; local validation only."
+      }
+    },
+    "mode": "diorama",
+    "orbit": false,
+    "cutaway": true,
+    "quality": {
+      "scale": 1,
+      "adaptive": false,
+      "reason": "benchmark fixed 1.00x",
+      "lastChangeAt": 47354
+    },
+    "resolution": {
+      "width": 1920,
+      "height": 1080
+    },
+    "load": {
+      "loadMs": 470.90000009536743,
+      "firstFrameMs": 502.80000019073486,
+      "splats": 1200000,
+      "notes": "WebGL2 · Spark 2.4.0 · SDF cutaway"
+    },
+    "frames": {
+      "count": 783,
+      "avgFps": 26.000332060435003,
+      "p50FrameMs": 38.40000009536743,
+      "p95FrameMs": 52,
+      "minFrameMs": 1.2000000476837158,
+      "maxFrameMs": 126.19999980926514
+    },
+    "longFrames": {
+      "thresholdMs": 100,
+      "longFrames": 1,
+      "longestClusterFrames": 1,
+      "clusters": 1
+    },
+    "heapMb": 45.4,
+    "renderer": {
+      "calls": 61,
+      "triangles": 2403110,
+      "points": 0,
+      "lines": 3080,
+      "programs": 6,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    },
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+  },
+  "freshPerformance": {
+    "createdAt": "2026-12-02T12:42:45.693Z",
+    "scene": {
+      "sceneId": "playroom-1p2m",
+      "title": "Mip-NeRF 360 · playroom · 1.2M",
+      "sourceLabel": "http://127.0.0.1:5196/scenes/playroom-1p2m/scene.json",
+      "provenance": {
+        "source": "public_sample",
+        "dataset": "dylanebert/3dgs · playroom-7k",
+        "sourceUrl": "https://huggingface.co/datasets/dylanebert/3dgs",
+        "license": "NOASSERTION",
+        "note": "M0.2 first-person budget control: 1.2M deterministic subsample of playroom-7k; local validation only."
+      }
+    },
+    "mode": "diorama",
+    "orbit": false,
+    "cutaway": true,
+    "quality": {
+      "scale": 1,
+      "adaptive": false,
+      "reason": "benchmark fixed 1.00x",
+      "lastChangeAt": 0
+    },
+    "resolution": {
+      "width": 1920,
+      "height": 1080
+    },
+    "load": {
+      "loadMs": 1002.7000000476837,
+      "firstFrameMs": 1039.8000001907349,
+      "splats": 1200000,
+      "notes": "WebGL2 · Spark 2.4.0 · SDF cutaway"
+    },
+    "frames": {
+      "count": 805,
+      "avgFps": 26.717113887920878,
+      "p50FrameMs": 35.60000014305115,
+      "p95FrameMs": 53.299999952316284,
+      "minFrameMs": 4.299999952316284,
+      "maxFrameMs": 139.29999995231628
+    },
+    "longFrames": {
+      "thresholdMs": 100,
+      "longFrames": 2,
+      "longestClusterFrames": 1,
+      "clusters": 2
+    },
+    "heapMb": 44.6,
+    "renderer": {
+      "calls": 70,
+      "triangles": 2403250,
+      "points": 0,
+      "lines": 3116,
+      "programs": 7,
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    },
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+  },
+  "m1Baseline": {
+    "avgFps": 60.00233212840033,
+    "p95FrameMs": 18.5,
+    "resolution": {
+      "width": 1920,
+      "height": 1080
+    },
+    "mode": "diorama"
+  },
+  "performanceNote": "M2.5 uses the same-session single-scene baseline with a 10% FPS / 15% P95 tolerance. The historical M1 baseline is kept in the report for reference; current host load can differ.",
+  "restored": {
+    "current": {
+      "worldId": "shipai-heleli",
+      "placeId": "heleli-1",
+      "era": "1998",
+      "projectKey": "shipai-heleli:heleli-1:1998"
+    },
+    "counts": {
+      "objects": 20,
+      "memories": 10
+    },
+    "title": "禾乐里 1 号（样例） · 1998 · playroom-1p2m"
+  },
+  "currentMap": {
+    "currentPins": 1,
+    "currentEras": 1,
+    "selected": "禾乐里 1 号（样例） · 1998编辑身份 shipai-heleli:heleli-1:1998 · 资产 playroom-1p2m当前正在浏览：1998 · 客厅（样例复用）。编辑数据按 projectKey 独立保存，切换年代不会互相覆盖；同地点切换会保留机位，空间不兼容时回到目标年代默认视角。重新载入",
+    "counts": "禾乐里 1 号（样例）2 个年代地图锚点 52.0% / 59.0%19981998 · 客厅（样例复用） · 20 物件 / 10 记忆20262026 · 客厅（样例复用） · 20 物件 / 10 记忆巷口小卖部（样例复用）1 个年代地图锚点 24.0% / 43.0%19981998 · 巷口（样例复用） · 0 物件 / 0 记忆",
+    "externalCount": 0
+  },
+  "externalRequests": [],
+  "priorReports": {
+    "m22": {
+      "pass": true,
+      "generatedAt": "2026-12-02T09:38:55.215Z"
+    },
+    "m23": {
+      "pass": true,
+      "generatedAt": "2026-12-02T10:15:47.357Z"
+    },
+    "m24": {
+      "pass": true,
+      "generatedAt": "2026-12-02T12:36:26.723Z"
+    }
+  },
+  "artifacts": [
+    "m25-acceptance.png"
+  ],
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+}
