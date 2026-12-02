@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "0.1.0",
+  "worldId": "shipai-heleli",
+  "title": "石牌村 · 禾乐里（样例）",
+  "map": {
+    "aspect": 1.4,
+    "background": "#0b1119",
+    "streets": [
+      {
+        "id": "heleli-main",
+        "name": "禾乐里",
+        "width": 0.055,
+        "points": [
+          { "x": 0.12, "y": 0.72 },
+          { "x": 0.34, "y": 0.62 },
+          { "x": 0.56, "y": 0.58 },
+          { "x": 0.82, "y": 0.46 }
+        ]
+      },
+      {
+        "id": "shipai-east",
+        "name": "石牌东街",
+        "width": 0.035,
+        "points": [
+          { "x": 0.18, "y": 0.2 },
+          { "x": 0.48, "y": 0.38 },
+          { "x": 0.78, "y": 0.68 }
+        ]
+      },
+      {
+        "id": "lane-1",
+        "name": "一巷",
+        "width": 0.022,
+        "points": [
+          { "x": 0.5, "y": 0.3 },
+          { "x": 0.54, "y": 0.55 }
+        ]
+      }
+    ],
+    "labels": [
+      {
+        "id": "label-shipai",
+        "text": "石牌村",
+        "position": { "x": 0.26, "y": 0.2 },
+        "kind": "district"
+      },
+      {
+        "id": "label-heleli",
+        "text": "禾乐里",
+        "position": { "x": 0.6, "y": 0.78 },
+        "kind": "street"
+      },
+      {
+        "id": "label-arcade",
+        "text": "巷口小卖部",
+        "position": { "x": 0.23, "y": 0.44 },
+        "kind": "landmark"
+      }
+    ]
+  },
+  "defaultPlaceId": "heleli-1",
+  "places": [
+    {
+      "id": "heleli-1",
+      "label": "禾乐里 1 号（样例）",
+      "anchor": { "x": 0.52, "y": 0.59 },
+      "scenes": [
+        {
+          "projectKey": "shipai-heleli:heleli-1:1998",
+          "manifestUrl": "../scenes/playroom-1p2m/scene.json",
+          "sceneId": "playroom-1p2m",
+          "title": "1998 · 客厅（样例复用）",
+          "era": "1998",
+          "transform": {
+            "position": [0, 0, 0],
+            "rotationYDeg": 0,
+            "scale": 1
+          }
+        },
+        {
+          "projectKey": "shipai-heleli:heleli-1:2026",
+          "manifestUrl": "../scenes/playroom-1p2m/scene.json",
+          "sceneId": "playroom-1p2m",
+          "title": "2026 · 客厅（样例复用）",
+          "era": "2026",
+          "transform": {
+            "position": [0, 0, 0],
+            "rotationYDeg": 0,
+            "scale": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "arcade",
+      "label": "巷口小卖部（样例复用）",
+      "anchor": { "x": 0.24, "y": 0.43 },
+      "scenes": [
+        {
+          "projectKey": "shipai-heleli:arcade:1998",
+          "manifestUrl": "../scenes/playroom-1p2m/scene.json",
+          "sceneId": "playroom-1p2m",
+          "title": "1998 · 巷口（样例复用）",
+          "era": "1998",
+          "transform": {
+            "position": [0, 0, 0],
+            "rotationYDeg": 0,
+            "scale": 1
+          }
+        }
+      ]
+    }
+  ]
+}
