@@ -14,8 +14,8 @@
 | MS-04 | M0 概念验证：单房间双模式 | done | p1 | self | M0.1～M0.4 全部完成；M0 验收报告已落，进入 M1 | `docs/design/M0-验收报告.md` | 2026-12-02 |
 | MS-05 | 采集优先级拍板 | done | p1 | owner | 已定：M0/M1 只消费预生成 `.mscene`，手机视频→3DGS 管线放 P1 | `docs/prd/PRD.md` §8.1 | 2026-12-01 |
 | MS-06 | 隐私模式拍板 | done | p1 | owner | 已定：M1 本地优先（IndexedDB + OPFS），不做账号/云同步；AI/TTS 只发文本、按次授权 | `docs/prd/PRD.md` §8.2、`ADR-0002` | 2026-12-01 |
-| MS-07 | M1 后公开策略拍板 | open | p2 | owner | M1 完成后是否进入 BayJF 产品目录对外展示 | `docs/prd/PRD.md` §8.3 | 2026-12-01 |
-| MS-08 | 正式名确认 | open | p2 | owner | 当前暂用「忆间」，确认或替换后同步 README/PRD/目录 | `docs/prd/PRD.md` §8.4 | 2026-12-01 |
+| MS-07 | M1 后公开策略拍板 | done | p2 | owner | 2026-12-02 owner 已在 BayJF `src/data/projectCatalog.ts` 的 Tier 3 追加 `memory-scape`；公开策略已定，进入对外展示 | BayJF `src/data/projectCatalog.ts`、`docs/prd/PRD.md` §8.3 | 2026-12-02 |
+| MS-08 | 正式名确认 | open | p2 | owner | 2026-12-02 owner 明确先不管中文名；继续使用「忆间」，不作为 M3 阻塞 | `docs/prd/PRD.md` §8.4 | 2026-12-02 |
 | MS-09 | M0/M1 技术设计与 ADR | done | p1 | self | 技术设计已落；`ADR-0003` 在 M0.1 后选定 Spark 2.4.0；`ADR-0006`～`0011` 固定编辑存储、导出格式、M1.1～M1.4 基线 | `docs/design/M0-M1-技术设计.md`、`docs/decisions/ADR-0001`～`0011` | 2026-12-02 |
 | MS-10 | 双模式方案定稿（沙盘 + 第一人称） | done | p1 | owner | 已定：沙盘为入口/编辑器/分享物，第一人称为进入/体验/轻量录入；共用 SceneGraph；见 `ADR-0005` | `docs/prd/PRD.md` §8.6、`ADR-0005` | 2026-12-01 |
 | MS-11 | M0.1 渲染库对比与 ADR-0003 回写 | done | p1 | self | Spark 2.4.0 vs GaussianSplats3D 0.4.7，同一 playroom-7k 样本；选定 Spark 为 M1 主库，附 M0.2 性能 gate | `docs/design/M0.1-渲染库对比报告.md`、`ADR-0003`、`spikes/m0-1/artifacts/` | 2026-12-02 |
@@ -67,12 +67,13 @@
 
 ## 下一步
 
-1. M3 共享发布：受 **MS-07 公开策略** 与 **MS-08 正式名** 两个 owner 决策阻塞，决策前不进入实现。
+1. M3 共享发布：公开策略已定（BayJF catalog Tier 3）、正式名暂缓；需先确定第一个切片（只读分享快照 / 账号+家族空间 / 协作编辑）。
 2. 真实两年代 3DGS 场景包接入：替换 `manifestUrl`/`sceneId`，不改世界数据结构。
 3. 记忆脑图人物/标签节点（需先扩数据模型）；短片增强（可选）与真实 LLM 接入仍排后。
 
 ## 最近变更
 
+- 2026-12-02：owner 决策更新（MS-07/MS-08）。BayJF `src/data/projectCatalog.ts` 的 Tier 3 组已追加 `memory-scape`，公开策略按“对外展示”收口；中文名按“先不管”暂缓，继续使用「忆间」，不再作为 M3 阻塞。M3 第一切片待定。
 - 2026-12-02：M2.7b 标签 LOD 与 2D 降级完成（MS-28）。新增 `web/src/brain/lod.ts`（`labelTierForDistance`、`selectLabelNodes`、12/20 标签配额，物件层保留 8 个槽位）与 8 个单测、`flat.ts`（3D x/y 确定性投影）与 4 个单测；`panel.ts` 接入独立标签层（约 100 ms 节流、屏幕边界/矩形碰撞、选中优先）、2D SVG（边/节点、悬停 tooltip、单击出卡、键盘 Enter、双击下潜、邻接边高亮）、`setMode`/`setCameraDistance`、`state()` 的 `mode/labels/labelTier`、WebGL 创建失败与 `webglcontextlost` 自动切 2D；`main.ts` 暴露 `__brain.setMode/setCameraDistance`。按 owner 要求只用豆包工作内置浏览器（`browserId=bib`，本次 1016×811），未启动额外 Chrome：默认 3D 65/65、覆盖标签 0；4.1 记忆层 7–8 个；3.3 物件层 13 个且含物件标签；拉远归零；2D 65 节点/63 边，2026 32/65、叠加「记忆 1」6/65、空结果 0/65，单击/Enter/真实双击与模式/筛选/选中保持均通过；合成 `webglcontextlost` 自动降级。门禁：`npm test` 19 文件 / 119 测试、`npm run typecheck`、`npm run web:build` 通过。截图 `web/artifacts/m27b-bib-*.png`；设计与验证见 `docs/design/M2.7b-标签LOD与2D降级.md`、`docs/design/M2.7b-内置浏览器验证.md`。下一步 M3（受 MS-07/MS-08 阻塞）。
 - 2026-12-02：M2.7a 脑图搜索与年代筛选完成（MS-27）。新增 `web/src/brain/filter.ts` 与 13 个单测：多词连续短语优先、四位数字 token 精确匹配 year/era、纯数字 token 只搜节点自身文本并剔除四位年份、不继承地点名数字；`panel.ts` 新增搜索框、年代胶囊、结果计数、空结果、`Esc`/清除/回到全图与选中隐藏/恢复；`state()` 增加 `visibleNodes`/`visibleEdges`/`matches`/`query`/`era`。按 owner 要求只用豆包工作内置浏览器（`browserId=bib`，792×811）验证，未启动额外 Chrome：65 节点默认全图，搜索「记忆 1」命中 4 / 显示 11，2026 显示 32 / 65，叠加命中 2 / 显示 6，空结果 0，重置恢复 65 / 65，下潜选中「盒子 1」并提示「已进入 1998 记忆 1」。截图 `web/artifacts/m27-bib-full.png` / `m27-bib-search.png` / `m27-bib-era.png` / `m27-bib-combined.png`；设计与验证见 `docs/design/M2.7-脑图搜索与筛选.md`、`docs/design/M2.7-内置浏览器验证.md`。门禁：`npm test` 17 文件 / 107 测试通过，`npm run typecheck`、`npm run web:build` 通过。下一步 M2.7b（标签 LOD/2D 降级）或 M3 共享发布。
 - 2026-12-02：M2.4/M2.5 完成（MS-25），M2 验收通过。`.mworld` v1 落地 `meta.json` / `world.json` / `projects/<projectKey>/project.json` / `media/<sha256>`，不内嵌 `.mscene`；导出遍历当前世界全部 projectKey，媒体按 sha256 去重；导入只接受同 worldId、同名覆盖、其他保留；世界面板新增导出/导入按钮。`verify:m2-4 pass=true`：归档 6 文件 / 2 项目 / 1 媒体，清空后导入 2 项目 / 40 物件 / 20 记忆 / 1 媒体，1998 与 2026 均恢复 20/10，媒体 sha256 一致。`verify:m2-5 pass=true`：2 地点 / 3 年代、pin 误差 0、两年代 20/10 不串、刷新恢复 1998、相机 position Δ 7.816e-14、连续 10 次切换 heap -1.5 MB / textures 30→30、`.mworld` 回归、断网地图、M2.2/M2.3 回归全部通过；同会话性能基线 26.72 FPS，切换后 26.00 FPS / P95 52.0 ms（10% FPS / 15% P95 容差，相对差异约 2.7%）。修复 Spark `rgbaDisplaceEdits.sdfTexture` 未释放导致的纹理泄漏，以及导入覆盖当前项目后旧 autosave 回写；M2 验收报告 `docs/design/M2-验收报告.md`。
