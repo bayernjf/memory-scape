@@ -1,4 +1,5 @@
 import { findWorldPlace, findWorldScene, worldSceneUrl } from "./model";
+import type { CameraPreserveRequest, CameraRestoreOutcome } from "./camera-compat";
 import type { LoadedWorld, WorldManifest, WorldPlace, WorldSceneRef } from "./types";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -16,12 +17,15 @@ export interface WorldLoadResult {
   restored: boolean;
   objects: number;
   memories: number;
+  camera?: CameraRestoreOutcome;
 }
 
 export interface WorldSceneLoadOptions {
   projectKey: string;
   expectedSceneId: string;
   displayTitle: string;
+  /** Ask main.ts to carry the current camera into this scene when compatible. */
+  preserveCamera?: CameraPreserveRequest;
 }
 
 export interface WorldPanelOptions {
@@ -336,8 +340,8 @@ export function mountWorldPanel(options: WorldPanelOptions): WorldPanel {
     current.className = "world-selected-quote";
     current.textContent =
       active?.placeId === place.id && active.era === scene.era && activeProjectKey === scene.projectKey
-        ? `当前正在浏览：${scene.title}。编辑数据按 projectKey 独立保存，切换年代不会互相覆盖。`
-        : `待进入：${scene.title}。载入后会恢复该 projectKey 下的物件、记忆与故事。`;
+        ? `当前正在浏览：${scene.title}。编辑数据按 projectKey 独立保存，切换年代不会互相覆盖；同地点切换会保留机位，空间不兼容时回到目标年代默认视角。`
+        : `待进入：${scene.title}。载入后会恢复该 projectKey 下的物件、记忆与故事；同地点切换会保留机位。`;
 
     const actions = document.createElement("div");
     actions.className = "world-selected-actions";
@@ -398,6 +402,8 @@ export function mountWorldPanel(options: WorldPanelOptions): WorldPanel {
     if (place === null) throw new Error(`世界中没有地点 ${placeId}`);
     const scene = sceneFor(place, era);
     if (scene === null) throw new Error(`地点 ${placeId} 没有年代 ${era ?? ""}`.trim());
+    const previousScene =
+      active === null ? null : findWorldScene(manifest, active.placeId, active.era);
 
     selection = { worldId: manifest.worldId, placeId: place.id, era: scene.era };
     errorBox.textContent = "";
@@ -408,6 +414,15 @@ export function mountWorldPanel(options: WorldPanelOptions): WorldPanel {
         projectKey: scene.projectKey,
         expectedSceneId: scene.sceneId,
         displayTitle: `${place.label} · ${scene.era}`,
+        ...(active !== null && previousScene !== null
+          ? {
+              preserveCamera: {
+                samePlace: active.placeId === place.id,
+                fromSceneRef: previousScene,
+                toSceneRef: scene,
+              },
+            }
+          : {}),
       });
       active = { worldId: manifest.worldId, placeId: place.id, era: scene.era };
       activeProjectKey = result.projectKey;
@@ -416,7 +431,13 @@ export function mountWorldPanel(options: WorldPanelOptions): WorldPanel {
         memories: result.memories,
       });
       writeWorldSelection(storage, active);
-      options.onToast?.(`已进入 ${place.label} · ${scene.era}`);
+      const cameraNote =
+        result.camera === undefined
+          ? ""
+          : result.camera.restored
+            ? " · 已保留切换前机位"
+            : ` · ${result.camera.detail}`;
+      options.onToast?.(`已进入 ${place.label} · ${scene.era}${cameraNote}`);
       if (dialog.open) dialog.close();
       return result;
     } catch (error) {

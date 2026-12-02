@@ -409,6 +409,17 @@ export class SceneRuntime {
     return this.rig?.getCameraState() ?? null;
   }
 
+  captureCamera(): CameraSnapshot | null {
+    return this.rig?.captureState() ?? null;
+  }
+
+  restoreCamera(snapshot: CameraSnapshot): boolean {
+    if (!this.rig) return false;
+    this.rig.restoreState(snapshot);
+    this.emitMetrics(true);
+    return true;
+  }
+
   getMetrics(): RuntimeMetrics {
     const manifest = this.manifest;
     const quality = this.quality.getState();
