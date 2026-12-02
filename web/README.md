@@ -173,12 +173,15 @@ npm run verify:m1-3
 
 验收报告 `docs/design/M1-验收报告.md`，机器报告 `web/artifacts/report-m15-acceptance.json`。
 
-## M2 多场景底座（M2.1）
+## M2 多场景底座（M2.2）
 
 - `web/src/world/`：`WorldManifest` 解析/校验/查询；`place.anchor` 地图锚点，`projectKey` 与 `sceneId` 分离。
-- 样例 `public/worlds/shiketang.json`：2 地点、`heleli-1` 1998/2026 两个年代；当前复用 `playroom-1p2m` 资产，只验证世界模型。
-- 单元测试：`npx vitest run web/src/world/world.test.ts`（10 个）。
-- 下一步 M2.2：地图面板、场景切换、按 `projectKey` 恢复项目。
+- 样例 `public/worlds/shiketang.json`：2 地点、`heleli-1` 1998/2026 两个年代；当前复用 `playroom-1p2m` 资产，只验证世界模型与切换。
+- `web/src/world/panel.ts`：SVG 街区图、地点/年代 chips、当前高亮、每个 `projectKey` 的物件/记忆计数。
+- `web/src/storage/idb.ts`：IndexedDB v2 `projectRecords` 按 `projectKey` 存储；升级时迁移 M1 `sceneId` 记录。
+- 单元测试：`npx vitest run web/src/world/world.test.ts web/src/world/panel.test.ts`（14 个）。
+- 端到端：`npm run verify:m2-2`（Vite 5194，20/10 两年代隔离、切换 flush、刷新恢复）。
+- 下一步 M2.3：同地点 A/B 切换保留机位与坐标兼容回退。
 
 ## 性能预算对照
 
