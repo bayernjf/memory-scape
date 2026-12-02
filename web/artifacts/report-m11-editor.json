@@ -1,0 +1,38 @@
+{
+  "createdAt": "2026-12-02T01:46:11.908Z",
+  "scene": "/scenes/playroom-1p2m/",
+  "checks": {
+    "seededObjects": 20,
+    "seededMemories": 10,
+    "confirmedAfterSeed": 10,
+    "statusesAllConfirmed": true,
+    "historyDepthAfterSeed": 61,
+    "undoConfirmed": 9,
+    "redoConfirmConfirmed": 10,
+    "firstPersonMode": true,
+    "objectAddBlocked": true,
+    "transformBlocked": true,
+    "firstPersonObjects": 20,
+    "firstPersonMemories": 11,
+    "firstPersonConfirmed": 11,
+    "objectInputsDisabled": true,
+    "addObjectButtonDisabled": true,
+    "memoryAddEnabled": true,
+    "undoToDraftConfirmed": 10,
+    "undoToDraftMemories": 11,
+    "undoToRemoveMemories": 10,
+    "redoConfirmed": 11,
+    "redoMemories": 11,
+    "reloadObjects": 20,
+    "reloadMemories": 11,
+    "reloadConfirmed": 11,
+    "reloadMemoryStatus": "confirmed",
+    "reloadHistoryCleared": true
+  },
+  "messages": {
+    "objectAddBlocked": "第一人称只读布景，无法添加物件；请切回沙盘",
+    "transformBlocked": "第一人称只读布景，无法修改物件；请切回沙盘"
+  },
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "pass": true
+}

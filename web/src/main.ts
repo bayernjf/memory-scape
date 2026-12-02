@@ -4,6 +4,7 @@ import { mountEditorPanel } from "./editor/panel";
 import type {
   MediaRef,
   MemoryEntry,
+  MemoryStatus,
   ProjectState,
   Provenance,
   ProxyKind,
@@ -455,6 +456,13 @@ declare global {
       clear: () => Promise<void>;
       attachMedia: (memoryId: string, file: File) => Promise<MediaRef | null>;
       mediaList: () => Promise<string[]>;
+      setMemoryStatus: (id: string, status: MemoryStatus) => void;
+      confirmed: () => number;
+      undo: () => boolean;
+      redo: () => boolean;
+      canUndo: () => boolean;
+      canRedo: () => boolean;
+      history: () => ReturnType<SceneEditor["historyInfo"]>;
     };
     __m04?: {
       editor: SceneEditor;
@@ -505,6 +513,13 @@ window.__m03 = {
   clear: () => editor.clearProject(),
   attachMedia: (memoryId, file) => editor.attachMedia(memoryId, file),
   mediaList: async () => (mediaStore ? mediaStore.list() : []),
+  setMemoryStatus: (id, status) => editor.setMemoryStatus(id, status),
+  confirmed: () => editor.confirmedCount(),
+  undo: () => editor.undo(),
+  redo: () => editor.redo(),
+  canUndo: () => editor.canUndo,
+  canRedo: () => editor.canRedo,
+  history: () => editor.historyInfo(),
 };
 
 bindEvents();

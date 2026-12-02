@@ -5,6 +5,7 @@ import {
   proxyDefaultName,
   type MediaRef,
   type MemoryEntry,
+  type MemoryStatus,
   type ProjectState,
   type Provenance,
   type ProxyKind,
@@ -48,6 +49,7 @@ export interface MemoryPatch {
   year?: number | null;
   provenance?: Provenance;
   media?: MediaRef[];
+  status?: MemoryStatus;
 }
 
 export function nowIso(): string {
@@ -169,6 +171,7 @@ export function updateMemory(
       ...(patch.year === undefined ? {} : { year: patch.year }),
       ...(patch.provenance === undefined ? {} : { provenance: patch.provenance }),
       ...(patch.media === undefined ? {} : { media: patch.media }),
+      ...(patch.status === undefined ? {} : { status: patch.status }),
       updatedAt: now,
     };
   });
