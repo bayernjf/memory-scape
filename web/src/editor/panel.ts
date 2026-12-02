@@ -70,6 +70,9 @@ export function mountEditorPanel(editor: SceneEditor, hooks: EditorPanelHooks = 
   const storageStatus = element<HTMLElement>("storage-status");
   const storageCount = element<HTMLElement>("storage-count");
   const labelsToggle = element<HTMLInputElement>("labels-toggle");
+  const projectExport = element<HTMLButtonElement>("project-export");
+  const projectImport = element<HTMLButtonElement>("project-import");
+  const projectImportFile = element<HTMLInputElement>("project-import-file");
   const projectClear = element<HTMLButtonElement>("project-clear");
 
   let editingMemoryId: string | null = null;
@@ -355,6 +358,54 @@ export function mountEditorPanel(editor: SceneEditor, hooks: EditorPanelHooks = 
         refresh();
       })
       .catch(fail);
+  });
+
+  function download(blob: Blob, filename: string): void {
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  projectExport.addEventListener("click", () => {
+    const sceneId = editor.project?.sceneId ?? "project";
+    const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
+    projectExport.disabled = true;
+    void editor
+      .exportProject()
+      .then((blob) => {
+        download(blob, `${sceneId}-${stamp}.mproject`);
+        toast(`已导出 ${(blob.size / 1024).toFixed(1)} KB`);
+      })
+      .catch(fail)
+      .finally(() => {
+        projectExport.disabled = false;
+      });
+  });
+
+  projectImport.addEventListener("click", () => {
+    projectImportFile.click();
+  });
+
+  projectImportFile.addEventListener("change", () => {
+    const file = projectImportFile.files?.[0];
+    projectImportFile.value = "";
+    if (!file) return;
+    projectImport.disabled = true;
+    void file
+      .arrayBuffer()
+      .then((buffer) => editor.importProject(new Uint8Array(buffer)))
+      .then((result) => {
+        resetForm();
+        toast(`已导入 ${result.objects} 物件 · ${result.memories} 条目 · ${result.media} 媒体`);
+        refresh();
+      })
+      .catch(fail)
+      .finally(() => {
+        projectImport.disabled = false;
+      });
   });
 
   labelsToggle.addEventListener("change", () => {

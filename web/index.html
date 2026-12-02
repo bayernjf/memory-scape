@@ -4,14 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
-    <title>忆间 · M0.3 编辑与存储</title>
+    <title>忆间 · M0.4 导入导出</title>
   </head>
   <body>
     <div id="app">
       <header class="topbar">
         <div class="brand">
           <span class="brand-mark">忆间</span>
-          <span class="brand-sub">memory-scape · M0.3</span>
+          <span class="brand-sub">memory-scape · M0.4</span>
         </div>
         <div class="scene-title" id="scene-title">未加载场景</div>
         <div class="top-status" id="status">初始化…</div>
@@ -51,7 +51,7 @@
         </section>
 
         <section>
-          <h2>编辑 · M0.3</h2>
+          <h2>编辑 · M0.4</h2>
           <div class="editor-toolbar">
             <button data-add-object="box" type="button">+ 盒子</button>
             <button data-add-object="cylinder" type="button">+ 圆柱</button>
@@ -142,8 +142,13 @@
             <input type="checkbox" id="labels-toggle" checked />
             <span>显示物件标签</span>
           </label>
+          <div class="row">
+            <button id="project-export" class="ghost" type="button">导出 .mproject</button>
+            <button id="project-import" class="ghost" type="button">导入 .mproject</button>
+          </div>
+          <input id="project-import-file" type="file" accept=".mproject,application/zip" hidden />
           <button id="project-clear" class="ghost danger" type="button">清空本项目</button>
-          <div class="hint">IndexedDB 自动保存（500ms 防抖）；媒体走 OPFS，刷新不丢。</div>
+          <div class="hint">IndexedDB 自动保存（500ms 防抖）；媒体走 OPFS，刷新不丢。导出包含 project/objects/memories 与媒体，不含场景包。</div>
         </section>
 
         <section>

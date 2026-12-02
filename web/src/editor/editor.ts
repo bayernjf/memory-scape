@@ -6,6 +6,7 @@ import type { LoadedScene } from "../runtime/scene";
 import { Autosave, type AutosaveStatus } from "../storage/autosave";
 import type { ProjectStore } from "../storage/idb";
 import type { MediaStore } from "../storage/opfs";
+import { buildMproject, parseMproject, type MprojectMedia } from "../storage/mproject";
 import {
   addMemory as addMemoryCommand,
   addObject as addObjectCommand,
@@ -313,6 +314,68 @@ export class SceneEditor {
     const asset = await mediaStore.put(bytes, file.type || "application/octet-stream", file.name);
     this.updateMemory(memoryId, { media: [...memory.media, asset] });
     return asset;
+  }
+
+  async exportProject(): Promise<Blob> {
+    if (this.state === null) throw new Error("当前没有可导出的项目");
+    await this.autosave.flush();
+
+    const references = new Map<string, MediaRef>();
+    for (const memory of this.state.memories) {
+      for (const reference of memory.media) references.set(reference.sha256, reference);
+    }
+
+    const media: MprojectMedia[] = [];
+    for (const reference of references.values()) {
+      const store = this.options.mediaStore;
+      if (!store) throw new Error("OPFS 不可用，无法导出带媒体的项目");
+      const [metadata, blob] = await Promise.all([
+        store.metadata(reference.sha256),
+        store.get(reference.sha256),
+      ]);
+      if (metadata === null || blob === null) {
+        throw new Error(`媒体 ${reference.sha256} 缺失，无法导出`);
+      }
+      media.push({
+        sha256: reference.sha256,
+        mime: metadata.mime || reference.mime,
+        name: metadata.name || reference.name,
+        bytes: new Uint8Array(await blob.arrayBuffer()),
+      });
+    }
+
+    const bytes = buildMproject(this.state, media);
+    return new Blob([new Uint8Array(bytes)], { type: "application/zip" });
+  }
+
+  async importProject(data: Uint8Array): Promise<{ objects: number; memories: number; media: number }> {
+    if (this.scene === null) throw new Error("场景尚未加载，无法导入项目");
+    const archive = await parseMproject(data);
+    if (archive.project.sceneId !== this.scene.manifest.sceneId) {
+      throw new Error(
+        `项目属于场景 ${archive.project.sceneId}，当前场景是 ${this.scene.manifest.sceneId}`,
+      );
+    }
+    const mediaStore = this.options.mediaStore;
+    if (archive.media.length > 0 && !mediaStore) {
+      throw new Error("OPFS 不可用，无法导入带媒体的项目");
+    }
+    for (const asset of archive.media) {
+      await mediaStore?.put(asset.bytes, asset.mime, asset.name);
+    }
+
+    await this.autosave.flush().catch(() => undefined);
+    this.state = archive.project;
+    this.selectedId = null;
+    this.rebuild();
+    this.autosave.schedule(this.state);
+    await this.autosave.flush();
+    this.notify();
+    return {
+      objects: archive.project.objects.length,
+      memories: archive.project.memories.length,
+      media: archive.media.length,
+    };
   }
 
   async clearProject(): Promise<void> {

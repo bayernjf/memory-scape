@@ -8,6 +8,7 @@ export interface MediaAsset {
 export interface MediaStore {
   put(data: Uint8Array, mime: string, name?: string): Promise<MediaAsset>;
   get(sha256: string): Promise<Blob | null>;
+  metadata(sha256: string): Promise<MediaAsset | null>;
   list(): Promise<string[]>;
   remove(sha256: string): Promise<void>;
 }
@@ -59,7 +60,7 @@ export async function createOpfsMediaStore(
     await (root as unknown as DirectoryHandleLike).getDirectoryHandle(rootName, { create: true })
   ).getDirectoryHandle(directoryName, { create: true })) as DirectoryHandleLike;
 
-  async function readMetadata(sha256: string): Promise<{ mime: string; name: string } | null> {
+  async function readMetadata(sha256: string): Promise<MediaAsset | null> {
     try {
       const handle = await directory.getFileHandle(`${sha256}.json`);
       const file = await handle.getFile();
@@ -68,7 +69,8 @@ export async function createOpfsMediaStore(
       const record = parsed as Record<string, unknown>;
       const mime = typeof record.mime === "string" ? record.mime : "application/octet-stream";
       const name = typeof record.name === "string" ? record.name : sha256;
-      return { mime, name };
+      const bytes = typeof record.bytes === "number" ? record.bytes : 0;
+      return { sha256, mime, name, bytes };
     } catch (error) {
       if (isNotFound(error)) return null;
       throw error;
@@ -100,6 +102,19 @@ export async function createOpfsMediaStore(
         return new Blob([await file.arrayBuffer()], {
           type: metadata?.mime ?? "application/octet-stream",
         });
+      } catch (error) {
+        if (isNotFound(error)) return null;
+        throw error;
+      }
+    },
+
+    async metadata(sha256: string): Promise<MediaAsset | null> {
+      const metadata = await readMetadata(sha256);
+      if (metadata === null) return null;
+      try {
+        const handle = await directory.getFileHandle(sha256);
+        const file = await handle.getFile();
+        return { ...metadata, bytes: file.size };
       } catch (error) {
         if (isNotFound(error)) return null;
         throw error;
