@@ -1,6 +1,6 @@
 # memory-scape web prototype
 
-M0.2～M1.2 原型。基于 Spark 2.4.0 + Three.js，验证一个 `.mscene` 房间在沙盘与第一人称之间稳定切换、60 秒性能基准、沙盘内物件编辑、本地持久化与 `.mproject` 导入导出、撤销/重做与记忆确认，以及“提问 → 回答 → 结构化条目”的访谈闭环。
+M0.2～M1.3 原型。基于 Spark 2.4.0 + Three.js，验证一个 `.mscene` 房间在沙盘与第一人称之间稳定切换、60 秒性能基准、沙盘内物件编辑、本地持久化与 `.mproject` 导入导出、撤销/重做与记忆确认，“提问 → 回答 → 结构化条目”的访谈闭环，以及“已确认记忆 → 5–7 镜头故事线 → 逐句改旁白 → 草稿/确认”的故事工作台。
 
 ## 快速开始
 
@@ -133,7 +133,24 @@ npm run verify:m1-2
 
 判据：播种 20 物件 / 10 条已确认记忆 → 固定脚本提问 → 回答后草稿 `sourceQuote` 与回答完全一致、年份 1998、确认前不写入 → 确认后第 11 条为 `confirmed` / `user_oral` / 原话保留 → 下一问引用最新确认条目 → 面板「来源原话」一致 → 刷新后 11 条仍确认 → 第一人称再发起并确认第 12 条。报告 `web/artifacts/report-m12-interview.json`，截图 `m12-interview.png`、`m12-confirmed.png`、`m12-source-quote.png`、`m12-first-person.png`。
 
-当前边界：M1.3 故事线与短片尚未开工；M1.2 的固定脚本是验收路径，真实模型接入、多轮追问策略与跨物件访谈留到后续；第一人称下仍可撤销此前沙盘物件变更（撤销是恢复历史，不是新增编辑）。
+当前边界：M1.4 短片导出尚未开工；M1.3 的故事线是可预览分镜，不含 TTS、视频渲染与 MP4 导出；M1.2 的固定脚本是验收路径，真实模型接入、多轮追问策略与跨物件访谈留到后续；第一人称下仍可撤销此前沙盘物件变更（撤销是恢复历史，不是新增编辑）。
+
+## 故事规划（M1.3）
+
+- **入口**：左侧「故事线 · M1.3」→「打开故事工作台」。只列出 `status === "confirmed"` 的记忆，默认选中前 5 条，单次 3–8 条。
+- **生成**：目标时长默认 60 秒（55–65）；确定性规划器按物件分组，生成 5–7 个镜头：沙盘开场 → 第一人称物件组 → 沙盘关系桥 → 沙盘收束。至少包含一个沙盘镜头和一个第一人称镜头。
+- **镜头**：沙盘镜头使用 manifest 的 `diorama.camera`；第一人称镜头从最近 `firstPerson.spawns` 出发，朝物件移动 18%，并对场景 bounds 做 clamp。镜头路径由模板生成，不由模型自由编坐标。
+- **旁白**：第一人称旁白优先引用记忆 `sourceQuote`，没有则用 body/title；组内出现 `ai_reconstructed` 时标 `ai_reconstructed`，否则标 `user_oral`；开场/关系桥/收束标 `system_generated`。每条旁白可逐句改写，改写只改故事，不改原记忆。
+- **草稿/确认**：生成后为 `draft`；改写旁白会回到 `draft`；点「确认故事线」通过 `validateStoryPlan` 后置 `ready`。校验包含 5–7 镜头、55–65 秒、双模式、镜头 index、时长、相机时间单调、fov、引用非空且不重复、旁白字数预算、sourceRefs 必须落在 memoryRefs 内。
+- **持久化与失效清理**：`ProjectState.story?` 随 IndexedDB 与 `.mproject` 的 `project.json` 保存；旧项目无 story 仍可解析。删除被故事引用的记忆/物件，或把被引用记忆退回 `draft`，会清空故事线，避免悬空引用。
+
+端到端验证（自起 5196 端口 Vite + 本机 Chrome）：
+
+```bash
+npm run verify:m1-3
+```
+
+判据：播种 20 物件 / 10 条已确认记忆 → 默认选中 5 条 → 生成 6 镜头 / 60 秒 / 含沙盘与第一人称 → 改写第 2 镜头旁白后回 `draft` 且原记忆正文不变 → 确认后 `ready` → 刷新后镜头数、总时长、状态与改写文本保持。报告 `web/artifacts/report-m13-story.json`，截图 `m13-story.png`、`m13-confirmed.png`、`m13-restored.png`。
 
 ## 性能预算对照
 
@@ -171,6 +188,7 @@ web/
   index.html
   src/main.ts              # UI 绑定、场景导入、模式/画质/基准入口
   src/interview/           # 访谈 Provider、固定脚本、来源校验与弹窗
+  src/story/               # 故事类型、确定性规划器、校验、上下文与工作台
   src/runtime/scene.ts     # manifest 校验、文件夹/zip 加载
   src/runtime/camera.ts    # 沙盘 OrbitControls + 第一人称 rig
   src/runtime/runtime.ts   # SparkRenderer/SplatMesh、剖屋、benchmark
