@@ -1,7 +1,24 @@
 import "./styles.css";
+import { SceneEditor } from "./editor/editor";
+import { mountEditorPanel } from "./editor/panel";
+import type {
+  MediaRef,
+  MemoryEntry,
+  ProjectState,
+  Provenance,
+  ProxyKind,
+  SceneObject,
+  Transform3D,
+} from "./editor/types";
 import { formatFps, formatMs } from "./runtime/metrics";
 import { SceneRuntime, type BenchmarkReport, type RuntimeMetrics } from "./runtime/runtime";
 import { loadSceneFromFile, loadSceneFromUrl, type LoadedScene } from "./runtime/scene";
+import {
+  createIndexedDbProjectStore,
+  createMemoryProjectStore,
+  isIndexedDbAvailable,
+} from "./storage/idb";
+import { createOpfsMediaStore, isOpfsAvailable } from "./storage/opfs";
 
 function element<T extends HTMLElement>(id: string): T {
   const found = document.getElementById(id);
@@ -56,6 +73,20 @@ const runtime = new SceneRuntime(viewport, {
   onMetrics: (metrics) => updateHud(metrics),
   onProgress: (loaded, total) => updateProgress(loaded, total),
   onStatus: (message) => setStatus(message),
+  onError: (error) => showError(error),
+});
+
+const projectStore = isIndexedDbAvailable()
+  ? createIndexedDbProjectStore()
+  : createMemoryProjectStore();
+const mediaStore = isOpfsAvailable() ? await createOpfsMediaStore() : null;
+const editor = new SceneEditor(runtime, {
+  store: projectStore,
+  mediaStore,
+  onStatus: (message) => setStatus(message),
+});
+mountEditorPanel(editor, {
+  onToast: (message) => showToast(message),
   onError: (error) => showError(error),
 });
 
@@ -143,6 +174,11 @@ async function loadScene(url: string): Promise<void> {
     await runtime.load(scene);
     loadedScene = scene;
     updateSceneUi(scene);
+    editor.setViewMode(runtime.viewMode);
+    const attached = await editor.attach(scene);
+    if (attached.restored && (attached.objects > 0 || attached.memories > 0)) {
+      showToast(`已恢复本地项目：${attached.objects} 物件 · ${attached.memories} 条目`);
+    }
     if (runtime.supportsCutaway) {
       runtime.setCutaway(true);
     }
@@ -171,6 +207,11 @@ async function loadSceneFile(file: File): Promise<void> {
     await runtime.load(scene);
     loadedScene = scene;
     updateSceneUi(scene);
+    editor.setViewMode(runtime.viewMode);
+    const attached = await editor.attach(scene);
+    if (attached.restored && (attached.objects > 0 || attached.memories > 0)) {
+      showToast(`已恢复本地项目：${attached.objects} 物件 · ${attached.memories} 条目`);
+    }
     if (runtime.supportsCutaway) runtime.setCutaway(true);
     lastReport = null;
     downloadButton.disabled = true;
@@ -194,6 +235,7 @@ function showError(error: Error): void {
 function setView(mode: "diorama" | "first_person"): void {
   if (!loadedScene) return;
   runtime.setViewMode(mode, spawnSelect.value || undefined);
+  editor.setViewMode(mode);
   updateHud(runtime.getMetrics());
 }
 
@@ -212,6 +254,7 @@ async function runBenchmark(kind: "diorama-fixed" | "diorama-orbit" | "first-fix
   }[kind];
 
   runtime.setViewMode(config.mode === "diorama" ? "diorama" : "first_person", spawnSelect.value || undefined);
+  editor.setViewMode(config.mode);
   if (config.mode === "diorama" && runtime.supportsCutaway) runtime.setCutaway(true);
   setStatus(`${config.label}基准运行中（60s）…`);
 
@@ -224,6 +267,7 @@ async function runBenchmark(kind: "diorama-fixed" | "diorama-orbit" | "first-fix
     return report;
   } finally {
     benchmarkRunning = false;
+    editor.setViewMode(runtime.viewMode);
     setBenchmarkButtonsDisabled(false);
     updateHud(runtime.getMetrics());
   }
@@ -352,6 +396,7 @@ function bindEvents(): void {
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && runtime.viewMode === "first_person") {
       runtime.exitToDiorama();
+      editor.setViewMode("diorama");
       updateHud(runtime.getMetrics());
     }
   });
@@ -374,6 +419,25 @@ declare global {
       getCameraState: () => ReturnType<SceneRuntime["getCameraState"]>;
       get lastReport(): BenchmarkReport | null;
     };
+    __m03?: {
+      editor: SceneEditor;
+      state: () => ProjectState | null;
+      counts: () => { objects: number; memories: number };
+      addObject: (kind: ProxyKind) => SceneObject | null;
+      addMemory: (input: {
+        title: string;
+        body?: string;
+        year?: number | null;
+        provenance?: Provenance;
+        objectId?: string;
+      }) => MemoryEntry | null;
+      setTransform: (id: string, transform: Transform3D) => void;
+      select: (id: string | null) => void;
+      flush: () => Promise<void>;
+      clear: () => Promise<void>;
+      attachMedia: (memoryId: string, file: File) => Promise<MediaRef | null>;
+      mediaList: () => Promise<string[]>;
+    };
   }
 }
 
@@ -389,6 +453,20 @@ window.__m02 = {
   get lastReport() {
     return lastReport;
   },
+};
+
+window.__m03 = {
+  editor,
+  state: () => editor.snapshot(),
+  counts: () => editor.counts(),
+  addObject: (kind) => editor.addObject(kind),
+  addMemory: (input) => editor.addMemory(input),
+  setTransform: (id, transform) => editor.setTransform(id, transform),
+  select: (id) => editor.select(id),
+  flush: () => editor.flush(),
+  clear: () => editor.clearProject(),
+  attachMedia: (memoryId, file) => editor.attachMedia(memoryId, file),
+  mediaList: async () => (mediaStore ? mediaStore.list() : []),
 };
 
 bindEvents();

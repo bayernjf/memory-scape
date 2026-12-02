@@ -1,0 +1,57 @@
+{
+  "createdAt": "2026-12-02T01:08:33.438Z",
+  "scene": "/scenes/playroom-1p2m/",
+  "sceneId": "playroom-1p2m",
+  "projectId": "92a6ab5d-53c7-4d2b-bc0d-a0264717364e",
+  "checks": {
+    "objectsBefore": 20,
+    "memoriesBefore": 10,
+    "objectsAfter": 20,
+    "memoriesAfter": 10,
+    "countsMatch": true,
+    "indexedDbRecord": true,
+    "transformMatch": true,
+    "mediaRefsAfter": 1,
+    "opfsAssets": 1,
+    "opfsContentAddressed": true
+  },
+  "probe": {
+    "objectId": "8a78824f-fe9d-460e-b227-d7f35a33b721",
+    "before": {
+      "position": [
+        -0.6,
+        -1.94,
+        -0.16
+      ],
+      "rotation": [
+        0,
+        42,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "after": {
+      "position": [
+        -0.6,
+        -1.94,
+        -0.16
+      ],
+      "rotation": [
+        0,
+        42,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "pass": true
+}

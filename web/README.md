@@ -1,6 +1,6 @@
 # memory-scape web prototype
 
-M0.2 双模式运行时原型。基于 Spark 2.4.0 + Three.js，验证一个 `.mscene` 房间在沙盘与第一人称之间稳定切换，并执行 60 秒性能基准。
+M0.2 / M0.3 原型。基于 Spark 2.4.0 + Three.js，验证一个 `.mscene` 房间在沙盘与第一人称之间稳定切换、60 秒性能基准，以及沙盘内物件编辑与本地持久化。
 
 ## 快速开始
 
@@ -69,6 +69,25 @@ npm run scene:downsample -- \
 - **动态画质**：`QualityController` 用滚动 P95 调分辨率；`Auto` 会在 P95 连续超过 35 ms 时降档，连续 4 s 低于 24 ms 时升档；也可手动选 1.0/0.85/0.7/0.5。
 - **性能 HUD**：FPS、滚动 P95、模式、分辨率、画质、剖屋状态、Heap、load/first-frame/splats。
 - **基准**：60 s 沙盘固定、60 s 沙盘环绕、60 s 第一人称固定；生成 JSON 与 `summary-m02.json`。
+
+## 编辑与本地存储（M0.3）
+
+- **物件代理**：盒子 / 圆柱 / 平面 / 球体四种低模，带名称标签；沙盘点选或面板添加，支持移动、旋转 Y、统一缩放，`Esc` 取消选择。
+- **热点草稿**：每个物件可挂多条记忆草稿（标题、正文、年份、来源标签）；新建默认 `draft` + `user_oral`，支持编辑与删除。
+- **自动保存**：所有编辑进入 500 ms 防抖队列，写入 IndexedDB 数据库 `memory-scape` 的对象仓 `projects`，主键 `sceneId`；面板显示 `idle/pending/saving/saved/error`。
+- **媒体**：图片等文件写入 OPFS `memory-scape/media/<sha256>`，元数据存同名 `.json`；同一内容只占一份，条目只保存 `sha256/mime/bytes/name` 引用。
+- **刷新恢复**：重载同一 `?scene=` 后自动读回项目；IndexedDB 不可用时退化为内存仓，媒体入口禁用，结构化编辑仍可用。
+- **坐标系**：`playroom` 系列 manifest 为 `up: "-Y"`，代理落地与标签偏移按 -Y 朝上换算，避免悬空/埋地。
+
+端到端验证（自起 5191 端口 Vite + 本机 Chrome，非 headless）：
+
+```bash
+npm run verify:m0-3
+```
+
+产物：`web/artifacts/report-m03-persistence.json`、`m03-editor.png`、`m03-first-person.png`。判据为 20 物件 / 10 条目刷新后计数一致、探针物件变换误差为 0、1 个媒体资产按 sha256 落盘。
+
+当前边界：仅沙盘可编辑，第一人称只读；不做多场景、多项目与 `.mproject` 导入导出（M0.4）。
 
 ## 性能预算对照
 
