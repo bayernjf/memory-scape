@@ -1,0 +1,105 @@
+{
+  "createdAt": "2026-12-02T01:22:04.304Z",
+  "scene": "/scenes/playroom-1p2m/",
+  "sceneId": "playroom-1p2m",
+  "projectId": "79f373cb-b2d9-4876-a98d-4d74245bd9f6",
+  "archive": {
+    "entries": [
+      "media/c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77",
+      "media/c414cd0e204de974f73753c7e28d7638e7b3691bb8b1a2bab6b25bb7fed7ce77.json",
+      "memories.json",
+      "objects.json",
+      "project.json",
+      "provenance.json"
+    ],
+    "fileCount": 6,
+    "projectSchema": "0.1.0",
+    "sceneId": "playroom-1p2m",
+    "hasObjects": true,
+    "hasMemories": true,
+    "hasProvenance": true,
+    "mediaHashMatch": true,
+    "mediaMetaMatch": true,
+    "mediaSize": 70
+  },
+  "checks": {
+    "objectsBefore": 20,
+    "memoriesBefore": 10,
+    "objectsAfterClear": 0,
+    "memoriesAfterClear": 0,
+    "objectsImported": 20,
+    "memoriesImported": 10,
+    "objectsAfterReload": 20,
+    "memoriesAfterReload": 10,
+    "importCountsMatch": true,
+    "reloadCountsMatch": true,
+    "archiveFileCount": 6,
+    "archiveHasRequiredEntries": true,
+    "archiveSceneMatches": true,
+    "archiveMediaMatch": true,
+    "importedMediaRefs": 1,
+    "reloadMediaRefs": 1,
+    "mediaRestored": true,
+    "importTransformMatch": true,
+    "reloadTransformMatch": true,
+    "allTransformsMatchAfterImport": true,
+    "allTransformsMatchAfterReload": true,
+    "saveStatus": "idle"
+  },
+  "probe": {
+    "objectId": "5b33ed24-ad23-404b-b3a9-f04f5fdf9435",
+    "before": {
+      "position": [
+        -0.6,
+        -1.94,
+        -0.16
+      ],
+      "rotation": [
+        0,
+        42,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "afterImport": {
+      "position": [
+        -0.6,
+        -1.94,
+        -0.16
+      ],
+      "rotation": [
+        0,
+        42,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "afterReload": {
+      "position": [
+        -0.6,
+        -1.94,
+        -0.16
+      ],
+      "rotation": [
+        0,
+        42,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "pass": true
+}

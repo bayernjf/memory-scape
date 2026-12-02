@@ -3,7 +3,7 @@
 ## 待办登记（标准）
 
 > 本段是本产品唯一活跃待办入口；完成一项改 `done`，并在「最近变更」留证据。
-> 最近同步：2026-12-02（M0.3）
+> 最近同步：2026-12-02（M0.4）
 
 <!-- tier:todos v1 -->
 | id | title | status | priority | owner | next | evidence | updated |
@@ -11,40 +11,44 @@
 | MS-01 | 建仓 + Tier 0 工程惯例骨架 | done | p1 | self | 本地骨架完成：package/tsconfig/src/tests/CI + AGENTS/README/handoff + docs 目录 | 仓内文件 | 2026-12-01 |
 | MS-02 | GitHub public 建仓与 main/dev 推送 | done | p1 | self | `bayernjf/memory-scape` 已创建（public），首次推送 `main` 与 `dev` 完成 | [github.com/bayernjf/memory-scape](https://github.com/bayernjf/memory-scape) | 2026-12-01 |
 | MS-03 | 立项/PRD 文档迁入本仓 | done | p1 | self | 原 BayJF `docs/tier3/Tier3-记忆可视化-立项-2026-11-30.md` 已迁为 `docs/prd/PRD.md`；BayJF 不再维护本产品文档 | `docs/prd/PRD.md` | 2026-12-01 |
-| MS-04 | M0 概念验证：单房间双模式 | in_progress | p1 | self | M0.1、M0.2、M0.3 已完成；M0.4 导入导出与 M0 验收待开始 | `docs/design/M0.2-双模式运行时报告.md`、`web/` | 2026-12-02 |
+| MS-04 | M0 概念验证：单房间双模式 | done | p1 | self | M0.1～M0.4 全部完成；M0 验收报告已落，进入 M1 | `docs/design/M0-验收报告.md` | 2026-12-02 |
 | MS-05 | 采集优先级拍板 | done | p1 | owner | 已定：M0/M1 只消费预生成 `.mscene`，手机视频→3DGS 管线放 P1 | `docs/prd/PRD.md` §8.1 | 2026-12-01 |
 | MS-06 | 隐私模式拍板 | done | p1 | owner | 已定：M1 本地优先（IndexedDB + OPFS），不做账号/云同步；AI/TTS 只发文本、按次授权 | `docs/prd/PRD.md` §8.2、`ADR-0002` | 2026-12-01 |
 | MS-07 | M1 后公开策略拍板 | open | p2 | owner | M1 完成后是否进入 BayJF 产品目录对外展示 | `docs/prd/PRD.md` §8.3 | 2026-12-01 |
 | MS-08 | 正式名确认 | open | p2 | owner | 当前暂用「忆间」，确认或替换后同步 README/PRD/目录 | `docs/prd/PRD.md` §8.4 | 2026-12-01 |
-| MS-09 | M0/M1 技术设计与 ADR | done | p1 | self | 技术设计已落；`ADR-0003` 在 M0.1 后选定 Spark 2.4.0；`ADR-0006` 固定 M0.3 编辑与本地存储 | `docs/design/M0-M1-技术设计.md`、`docs/decisions/ADR-0001`～`0006` | 2026-12-02 |
+| MS-09 | M0/M1 技术设计与 ADR | done | p1 | self | 技术设计已落；`ADR-0003` 在 M0.1 后选定 Spark 2.4.0；`ADR-0006`/`0007` 固定编辑存储与导出格式 | `docs/design/M0-M1-技术设计.md`、`docs/decisions/ADR-0001`～`0007` | 2026-12-02 |
 | MS-10 | 双模式方案定稿（沙盘 + 第一人称） | done | p1 | owner | 已定：沙盘为入口/编辑器/分享物，第一人称为进入/体验/轻量录入；共用 SceneGraph；见 `ADR-0005` | `docs/prd/PRD.md` §8.6、`ADR-0005` | 2026-12-01 |
 | MS-11 | M0.1 渲染库对比与 ADR-0003 回写 | done | p1 | self | Spark 2.4.0 vs GaussianSplats3D 0.4.7，同一 playroom-7k 样本；选定 Spark 为 M1 主库，附 M0.2 性能 gate | `docs/design/M0.1-渲染库对比报告.md`、`ADR-0003`、`spikes/m0-1/artifacts/` | 2026-12-02 |
 | MS-12 | M0.2 双模式运行时 | done | p1 | self | `.mscene`/文件夹加载、沙盘/第一人称相机 rig、SDF 剖屋、动态分辨率、HUD、60 s 基准；沙盘 gate 通过，空间漂移 0.0000 m | `docs/design/M0.2-双模式运行时报告.md`、`web/`、`web/artifacts/summary-m02.json` | 2026-12-02 |
 | MS-13 | 第一人称 1.0x 30fps 风险 | done | p1 | self | 1.2M splats 对照：第一人称 59.9 FPS / P95 19.3 ms、沙盘 59.6 / 19.7 ms，双模式约 2× 余量过 30 fps；M1 资产预算锁定约 1.2M | `docs/design/M0.2-双模式运行时报告.md` §3.3、`web/artifacts/report-m02-*-1p2m.json` | 2026-12-02 |
 | MS-14 | M0.3 编辑与存储 | done | p1 | self | 物件代理（4 种）、TransformControls 变换、热点草稿；IndexedDB 500ms 自动保存 + OPFS 内容寻址媒体；20 物件/10 条目刷新后计数与变换一致，OPFS 媒体按 sha256 命名 | `web/src/editor/`、`web/src/storage/`、`web/artifacts/report-m03-persistence.json` | 2026-12-02 |
+| MS-15 | M0.4 导入导出与 M0 验收 | done | p1 | self | `.mproject` zip 导出/导入；清空后导入 20/10、20 个变换全一致、媒体 sha256 校验通过，刷新仍一致；M0 验收报告落盘 | `web/src/storage/mproject.ts`、`web/artifacts/report-m04-import-export.json`、`docs/design/M0-验收报告.md` | 2026-12-02 |
 <!-- /tier:todos -->
 
 ## 当前状态（2026-12-02）
 
 - 产品名：对外暂用 **「忆间」**，仓库/工程代号 **`memory-scape`**。
-- 阶段：**M0.1、M0.2、M0.3 已完成，M0.4 待开始，M1 未开工**。
+- 阶段：**M0.1～M0.4 已完成（M0 验收通过），M1 未开工**。
 - 分类：Tier 3；工程与文档惯例沿用 Tier 0 产品仓。
 - 产品定位：微缩沙盘 + 第一人称记忆空间；3DGS 场景 + 沙盘布景 + 物件热点 + AI 记忆访谈 + 可编辑故事线。
 - M1 边界：单场景（一个房间或院子）→ 沙盘布景 → 物件热点 → 进入第一人称做 AI 访谈 → 导出 60 秒混合镜头短片；不做多场景、多人协作、通用编辑器。
-- 文档：立项/PRD 已迁入 `docs/prd/PRD.md`；M0/M1 技术设计 v0.4 已落 `docs/design/M0-M1-技术设计.md`，5 条 ADR 均已确认；BayJF 只保留 Tier 与产品目录登记。
+- 文档：立项/PRD 已迁入 `docs/prd/PRD.md`；M0/M1 技术设计 v0.4 已落 `docs/design/M0-M1-技术设计.md`，7 条 ADR 均已确认；BayJF 只保留 Tier 与产品目录登记。
 - M0.1 渲染选型：Spark 2.4.0 为 M1 主库；GaussianSplats3D 0.4.7 保留为对照。证据 `docs/design/M0.1-渲染库对比报告.md` 与 `spikes/m0-1/artifacts/`。
 - M0.2 双模式运行：`web/` 原型可加载 `.mscene`（文件夹/zip）、切换沙盘/第一人称、SDF 剖屋、动态分辨率；60 s 沙盘 gate 通过（45.6 FPS / P95 27.5 ms），第一人称 1.0x（1.73M）28.8 FPS / 40.5 ms。
 - M1 资产预算：1.2M splats 对照（`playroom-1p2m`）第一人称 59.9 FPS / P95 19.3 ms、沙盘 59.6 / 19.7 ms；M1 锁定约 1.2M splats，`.spz` 只省传输。
 - M0.3 编辑与存储：`web/` 支持 4 种物件代理、TransformControls 移动/旋转/缩放、热点草稿（标题/正文/年份/来源）；IndexedDB `memory-scape/projects`（key=`sceneId`）500ms 防抖自动保存，OPFS `memory-scape/media/<sha256>` 内容寻址；20 物件 + 10 条目刷新后计数与变换一致（见 `web/artifacts/report-m03-persistence.json`）。`ADR-0006` 记录基线。
+- M0.4 导入导出：`.mproject` zip（project/objects/memories/provenance + 媒体），导入校验 sha256、限当前场景、覆盖本地项目；清空后导入 20/10、20 个变换全一致，刷新仍一致（见 `web/artifacts/report-m04-import-export.json`）。`ADR-0007` 记录格式；M0 验收见 `docs/design/M0-验收报告.md`。
 - 设计基线：双模式共用 SceneGraph；`.mscene`（不可变场景包）+ `.mproject`（可编辑记忆/故事）；M0 不内置 3DGS 重建；本地优先、AI 只发文本；M1 光照只做外观预设。
 - 边界：与 BayJF BJ-07 的 3DGS 视觉入口是两个独立产品，不合并、不共用渲染/资产管线。
 
 ## 下一步
 
-1. M0.4：`.mproject` 导出/导入（zip 容器）、M0 验收与跨浏览器恢复；M1 按约 1.2M splats 资产预算执行。
+1. M1.1：沙盘热点面板完善、记忆确认状态、撤销/重做（≥50 步）、第一人称查看/轻量录入。
+2. M1 主闭环：AI 访谈 → 结构化条目 → 故事线 → 60 秒短片；按约 1.2M splats 资产预算执行。
 
 ## 最近变更
 
+- 2026-12-02：M0.4 完成（MS-15）。`.mproject` zip 导出/导入落地：project/objects/memories/provenance + `media/<sha256>`；导入重算哈希、限当前 sceneId、覆盖本地项目；清空后导入 20 物件/10 条目，20 个变换全一致，刷新仍一致；M0 验收报告与 `ADR-0007` 落盘。
 - 2026-12-02：M0.3 完成（MS-14）。`web/` 新增 4 种物件代理、TransformControls 变换、热点草稿；IndexedDB（key=`sceneId`）500 ms 防抖自动保存 + OPFS `media/<sha256>` 内容寻址；`verify:m0-3` 验证 20 物件 / 10 条目刷新后计数与变换一致、1 个媒体资产内容寻址通过；`ADR-0006` 记录基线。
 - 2026-12-02：MS-13 完成。1.2M splats 确定性降采样对照通过：第一人称 59.9 FPS / P95 19.3 ms、沙盘 59.6 / 19.7 ms；M1 资产预算锁定约 1.2M。
 - 2026-12-02：M0.2 完成（MS-12）。`web/` Vite 原型实现 `.mscene`/文件夹加载、沙盘/第一人称相机 rig、SDF 剖屋、动态分辨率与 HUD；60 s 沙盘 gate 通过（45.6 FPS / P95 27.5 ms，空间漂移 0.0000 m）；第一人称 1.0x 28.8 FPS / 40.5 ms 未达标，登记 MS-13。

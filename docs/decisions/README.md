@@ -24,5 +24,6 @@
 | [ADR-0004](ADR-0004-lighting-presets.md) | M1 时间/光照采用外观预设 | accepted | 2026-12-01 |
 | [ADR-0005](ADR-0005-dual-mode.md) | 双模式：沙盘为主，第一人称进入 | accepted | 2026-12-01 |
 | [ADR-0006](ADR-0006-local-editor-storage.md) | M0.3 编辑与本地存储基线（IndexedDB + OPFS） | accepted | 2026-12-02 |
+| [ADR-0007](ADR-0007-mproject-export-format.md) | `.mproject` M0 导出/导入格式（zip + sha256 媒体） | accepted | 2026-12-02 |
 
-> `ADR-0001`～`0006` 均已确认；`ADR-0003` 在 M0.1 对比后选定 Spark 2.4.0，GaussianSplats3D 0.4.7 保留为对照实现，不作为 M1 基线；M0.2 沙盘 gate 已通过，第一人称 1.0x 未达标（MS-13 以 1.2M 预算解决）。`ADR-0006` 固定 M0.3 的项目记录、自动保存与内容寻址媒体。
+> `ADR-0001`～`0007` 均已确认；`ADR-0003` 在 M0.1 对比后选定 Spark 2.4.0，GaussianSplats3D 0.4.7 保留为对照实现，不作为 M1 基线；M0.2 沙盘 gate 已通过，第一人称 1.0x 未达标（MS-13 以 1.2M 预算解决）。`ADR-0006` 固定 M0.3 的项目记录、自动保存与内容寻址媒体；`ADR-0007` 固定 M0.4 的 zip 归档与媒体完整性校验。

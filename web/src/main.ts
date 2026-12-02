@@ -406,6 +406,24 @@ function asError(error: unknown): Error {
   return error instanceof Error ? error : new Error(String(error));
 }
 
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = "";
+  const chunk = 0x8000;
+  for (let offset = 0; offset < bytes.length; offset += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunk));
+  }
+  return btoa(binary);
+}
+
+function base64ToBytes(text: string): Uint8Array {
+  const binary = atob(text);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) {
+    bytes[index] = binary.charCodeAt(index);
+  }
+  return bytes;
+}
+
 declare global {
   interface Window {
     __m02?: {
@@ -438,6 +456,14 @@ declare global {
       attachMedia: (memoryId: string, file: File) => Promise<MediaRef | null>;
       mediaList: () => Promise<string[]>;
     };
+    __m04?: {
+      editor: SceneEditor;
+      exportArchive: () => Promise<string>;
+      importArchive: (base64: string) => Promise<{ objects: number; memories: number; media: number }>;
+      counts: () => { objects: number; memories: number };
+      flush: () => Promise<void>;
+      clear: () => Promise<void>;
+    };
   }
 }
 
@@ -453,6 +479,18 @@ window.__m02 = {
   get lastReport() {
     return lastReport;
   },
+};
+
+window.__m04 = {
+  editor,
+  exportArchive: async () => {
+    const blob = await editor.exportProject();
+    return bytesToBase64(new Uint8Array(await blob.arrayBuffer()));
+  },
+  importArchive: (base64) => editor.importProject(base64ToBytes(base64)),
+  counts: () => editor.counts(),
+  flush: () => editor.flush(),
+  clear: () => editor.clearProject(),
 };
 
 window.__m03 = {
