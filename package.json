@@ -20,7 +20,8 @@
     "scene:fetch": "node web/scripts/fetch-sample.mjs",
     "scene:pack": "node web/scripts/pack-scene.mjs",
     "scene:downsample": "node web/scripts/downsample-splat.mjs",
-    "measure:m0-2": "node web/scripts/measure-m0-2.mjs"
+    "measure:m0-2": "node web/scripts/measure-m0-2.mjs",
+    "verify:m0-3": "node web/scripts/verify-m0-3.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",
