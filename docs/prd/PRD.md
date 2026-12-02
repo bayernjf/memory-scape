@@ -1,7 +1,7 @@
 # 忆间（memory-scape）— 产品立项 / PRD
 
-- 日期：2026-11-30（原始立项）；2026-12-01 迁入产品仓并更新状态；2026-12-02 同步 M0.1～M0.4、M1.1～M1.5、M2.0/M2.1/M2.2/M2.3 状态
-- 状态：**M0 已完成（M0.1～M0.4），M1.1～M1.5 已完成（M1 完成），M2.0 方案、M2.1 世界模型、M2.2 地图与切换、M2.3 年代对照与相机连续已完成**；下一步 M2.4 `.mworld` 世界归档；M0/M1 技术设计 v0.8 基线已定
+- 日期：2026-11-30（原始立项）；2026-12-01 迁入产品仓并更新状态；2026-12-02 同步 M0.1～M0.4、M1.1～M1.5、M2.0/M2.1/M2.2/M2.3/M2.6 状态
+- 状态：**M0 已完成（M0.1～M0.4），M1.1～M1.5 已完成（M1 完成），M2.0 方案、M2.1 世界模型、M2.2 地图与切换、M2.3 年代对照与相机连续、M2.6 记忆脑图预览已完成**；下一步 M2.4 `.mworld` 世界归档与 M2.5 M2 验收；M0/M1 技术设计 v0.8 基线已定
 - 分类：Tier **3（低频维护，工程惯例沿用 Tier 0 产品仓）**
 - 技术设计：`docs/design/M0-M1-技术设计.md`（2026-12-01，v0.8；ADR-0003 已选 Spark 2.4.0，ADR-0006/0007/0008/0009/0010/0011 固定编辑存储、导出格式、M1.1 历史/确认基线、M1.2 访谈来源基线、M1.3 故事规划基线与 M1.4 短片导出基线）
 - M0.1 渲染对比：`docs/design/M0.1-渲染库对比报告.md`
@@ -9,6 +9,7 @@
 - M0 验收：`docs/design/M0-验收报告.md`（M0.4 完成，20/10 编辑与 `.mproject` 往返通过）
 - M1 验收：`docs/design/M1-验收报告.md`（M1.5 完成，§5 六条通过）
 - M2 设计：`docs/design/M2-多场景与地图.md`（M2.0 方案 + M2.1 世界模型 + M2.2 地图与切换 + M2.3 年代对照完成）
+- M2.6 脑图设计：`docs/design/M2.6-记忆脑图.md`（只读 3D 记忆脑图；地图仍是空间入口，脑图是第二入口）
 - 产品名：**忆间**（对外暂用；正式名待 owner 确认）
 - 仓库：`bayernjf/memory-scape`（public；本地 `/Users/jiangfeng/000mycodes/memory-scape`；默认分支 `main`，工作分支 `dev`）
 - Tier 权威：BayJF `docs/PROJECT-TIER-CONVENTION.md` §4；BayJF 只保留 Tier/产品目录登记，不再承载本产品文档
@@ -113,7 +114,7 @@
 |---|---|---|
 | M0 概念验证 | 一个房间的 3DGS 扫描 + 沙盘剖屋 + 第一人称切换 + 手工摆放；成本与帧率实测 | **M0 done（2026-12-02）**：M0.1～M0.4 全部完成，20/10 编辑、刷新持久化与 `.mproject` 往返通过 |
 | M1 单场景闭环 | P0 全部；一条可导出的回忆短片 | **M1 done（2026-12-02）**：§5 六条验收全过 |
-| M2 地图与多场景 | 地图锚点、老街景对照、多场景串联 | **M2.0 方案 + M2.1 世界模型 + M2.2 地图与切换 + M2.3 年代对照 done（2026-12-02）**；`verify:m2-2` / `verify:m2-3 pass=true`；下一步 M2.4 `.mworld`；出口仍为同一街区两个年代可对照漫游 |
+| M2 地图与多场景 | 地图锚点、老街景对照、多场景串联 | **M2.0 方案 + M2.1 世界模型 + M2.2 地图与切换 + M2.3 年代对照 done（2026-12-02）**；`verify:m2-2` / `verify:m2-3 pass=true`；M2.6 记忆脑图预览 done（只读浏览/下潜）；下一步 M2.4 `.mworld`；出口仍为同一街区两个年代可对照漫游 |
 | M3 共享与发布 | 家族空间、协作编辑、公开发布能力 | 第二个真实用户能独立完成一次创作 |
 
 > 落地约定（owner 规则）：实现开始后，开发过程与迭代记录写入 `docs/iteration/`（按里程碑一文件），参考素材整理到 `materials/zh`、`materials/en`（git 不追踪）。M0.3 起素材目录已启用。
@@ -147,6 +148,7 @@
 - 2026-12-02：M1.4 短片导出完成。`web/src/film/` 把已确认故事线渲染为 60 秒 MP4：本机 `say` TTS 逐镜头生成 48kHz 旁白，WebCodecs + `mp4-muxer` 输出 H.264/AAC（不支持时 VP9/Opus 回退），1920×1080/30fps；导出期间隐藏代理/标签/gizmo，最后 2 秒覆盖来源清单并标注 AI 重构；导出 `film.mp4` / `film.json` / `provenance.json` / 封面。`verify:m1-4 pass=true`：60.07 秒、视频+音频流、`readyState=4`、四个下载入口；`ADR-0011` 落盘。M1.4 不接真实 LLM、不加版权音乐、不做 4K。
 - 2026-12-02：M2.0/M2.1 完成。M2 方案定在 `.mscene` 之上加 `WorldManifest`，用 `place.anchor` 做地图锚点、`projectKey` 分离编辑身份与 3DGS 资产身份，支持同一地点 1998/2026 两个场景变体；M2 先用本地示意地图，不接真实底图。M2.1 已落 `web/src/world/` 解析器与 10 个测试，样例 `web/public/worlds/shiketang.json` 含 2 地点 / 1 地点 2 年代。随后 M2.2 接地图面板与按 `projectKey` 的场景切换。
 - 2026-12-02：M2.2 完成。`web/src/world/panel.ts` 落 SVG 地图、地点/年代 chips、当前地点高亮与每个 `projectKey` 的物件/记忆计数；IndexedDB v2 用 `projectRecords` 按 `projectKey` 存储并迁移 M1 的 `sceneId` 记录；`editor.attach()` 与 `loadScene()` 支持 `projectKey`/`expectedSceneId`，切换前 flush，加载后校验资产 ID；`localStorage` 记住上次地点/年代。`verify:m2-2 pass=true`：2 地点 / 3 年代，1998 与 2026 各 20/10 不串，未 flush 直接切换不丢，刷新回 1998。下一步 M2.3 年代对照与相机连续。
+- 2026-12-02：M2.6 记忆脑图预览完成。新增 `web/src/brain/`：从世界清单全部 `projectKey` 聚合 `ProjectState`，生成 place/era/object/memory/story 五类节点与六类语义边；确定性聚类布局 + Three.js 粒子脑壳 + Bloom；单击出记忆卡，双击/按钮复用 `WorldPanel.select()` 下潜并选中物件，重开保留上次选中。`verify:m2-6 pass=true`：34 节点 / 38 边，2 地点 / 3 年代 / 16 物件 / 12 记忆 / 1 故事线，单击出卡、下潜到 `shipai-heleli:heleli-1:1998` 并选中对应物件。只读，不做图内编辑、人物节点或搜索筛选。下一步 M2.4。
 - 2026-12-02：M2.3 完成。`web/src/world/camera-compat.ts` 增加同地点相机兼容判断：`coordinateSystem`、`transform` 严格一致，`bounds` 体积重叠率 ≥ 0.5，且沙盘 target/第一人称 position 在目标场景内才恢复；`SceneRuntime.captureCamera()` / `restoreCamera()` 复用 M1.5 `CameraSnapshot`，`loadScene()` 在销毁旧场景前捕获、新场景加载后按结果恢复或回退，`WorldPanel` 显示“已保留切换前机位”或具体回退原因。`verify:m2-3 pass=true`：1998→2026 相机 position Δ 4.26e-14、target/up/fov Δ 0；把 1998 `transform.scale` 改为 2 后回退默认视角，position Δ 7.11e-15，提示“两个年代场景变换不一致，已回到该年代默认视角”。下一步 M2.4 `.mworld`。
 - 2026-12-02：M1.5 验收完成。`verify:m1-5 pass=true`：双模式 60.00 FPS / P95 18.3～18.5 ms，场景 36.62 MB；20/10 刷新保持；访谈 `sourceQuote` 精确校验；6 镜头 / 60 秒 MP4、5 条来源含 1 条 AI 重构；双模式切换与导出后相机姿态误差均为 0。新增 `CameraSnapshot` 精确恢复导出前视角，并修复导出完成后的进度条残留；M1 完成，下一步 M2。验收报告 `docs/design/M1-验收报告.md`，脚本 `web/scripts/verify-m1-5.mjs`。
 - 2026-12-02：M1.3 故事规划完成。`web/src/story/` 从 3–8 条已确认记忆生成 5–7 镜头、55–65 秒故事线，至少一个沙盘 + 一个第一人称；旁白逐句可改，改写回 `draft`，确认后 `ready`；`ProjectState.story?` 随 IndexedDB 与 `.mproject` 持久化，删除引用记忆/物件会清空故事线。`verify:m1-3 pass=true`：6 镜头 / 60 秒 / 改写旁白 / 刷新保持；`ADR-0010` 落盘。M1.3 不含 TTS、视频渲染与 MP4 导出。
