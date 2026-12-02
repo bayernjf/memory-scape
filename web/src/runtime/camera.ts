@@ -11,6 +11,21 @@ export interface DioramaState {
   fov: number;
 }
 
+/** Full camera pose, used to restore the exact view after a film render. */
+export interface CameraSnapshot {
+  mode: ViewMode;
+  spawnId: string;
+  diorama: DioramaState;
+  firstPerson: {
+    position: Vec3;
+    yaw: number;
+    pitch: number;
+    roll: number;
+    fov: number;
+  };
+  autoOrbit: boolean;
+}
+
 const WORLD_UP = new THREE.Vector3(0, 1, 0);
 
 function toVec3(vector: THREE.Vector3): Vec3 {
@@ -116,6 +131,63 @@ export class CameraRig {
       up: toVec3(this.camera.up),
       fov: this.camera.fov,
     };
+  }
+
+  captureState(): CameraSnapshot {
+    if (this.mode === "diorama") this.lastDiorama = this.readDioramaState();
+    return {
+      mode: this.mode,
+      spawnId: this.spawn.id,
+      diorama: {
+        position: [...this.lastDiorama.position],
+        target: [...this.lastDiorama.target],
+        up: [...this.lastDiorama.up],
+        fov: this.lastDiorama.fov,
+      },
+      firstPerson: {
+        position: toVec3(this.camera.position),
+        yaw: this.yaw,
+        pitch: this.pitch,
+        roll: this.roll,
+        fov: this.camera.fov,
+      },
+      autoOrbit: this.autoOrbit,
+    };
+  }
+
+  restoreState(snapshot: CameraSnapshot): void {
+    this.lastDiorama = {
+      position: [...snapshot.diorama.position],
+      target: [...snapshot.diorama.target],
+      up: [...snapshot.diorama.up],
+      fov: snapshot.diorama.fov,
+    };
+    const spawn = this.manifest.firstPerson.spawns.find((entry) => entry.id === snapshot.spawnId);
+    if (spawn) this.spawn = spawn;
+    this.autoOrbit = snapshot.autoOrbit;
+    this.keys.clear();
+    this.dragging = false;
+    if (snapshot.mode === "diorama") {
+      this.mode = "diorama";
+      this.controls.enabled = true;
+      this.controls.autoRotate = this.autoOrbit;
+      this.dom.style.cursor = "default";
+      this.restoreDiorama(this.lastDiorama);
+      return;
+    }
+    this.mode = "first_person";
+    this.controls.enabled = false;
+    this.controls.autoRotate = false;
+    this.dom.style.cursor = "grab";
+    this.camera.up.copy(WORLD_UP);
+    this.camera.position.copy(fromVec3(snapshot.firstPerson.position));
+    this.camera.fov = snapshot.firstPerson.fov;
+    this.camera.updateProjectionMatrix();
+    this.yaw = snapshot.firstPerson.yaw;
+    this.pitch = snapshot.firstPerson.pitch;
+    this.roll = snapshot.firstPerson.roll;
+    this.camera.rotation.order = "YXZ";
+    this.camera.rotation.set(this.pitch, this.yaw, this.roll, "YXZ");
   }
 
   setAutoOrbit(enabled: boolean): void {

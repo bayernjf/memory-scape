@@ -207,6 +207,7 @@ export class FilmPanel {
     this.exported = artifacts;
     this.errorMessage = "";
     this.error.hidden = true;
+    this.progress.hidden = true;
     this.result.hidden = false;
 
     const videoUrl = URL.createObjectURL(artifacts.video);
