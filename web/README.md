@@ -1,6 +1,6 @@
 # memory-scape web prototype
 
-M0.2～M1.1 原型。基于 Spark 2.4.0 + Three.js，验证一个 `.mscene` 房间在沙盘与第一人称之间稳定切换、60 秒性能基准、沙盘内物件编辑、本地持久化与 `.mproject` 导入导出，以及撤销/重做、记忆确认与第一人称轻量录入。
+M0.2～M1.2 原型。基于 Spark 2.4.0 + Three.js，验证一个 `.mscene` 房间在沙盘与第一人称之间稳定切换、60 秒性能基准、沙盘内物件编辑、本地持久化与 `.mproject` 导入导出、撤销/重做与记忆确认，以及“提问 → 回答 → 结构化条目”的访谈闭环。
 
 ## 快速开始
 
@@ -116,7 +116,24 @@ npm run verify:m1-1
 
 判据：20 物件 / 10 条记忆全部确认 → 撤销变 9、重做回 10 → 第一人称新增第 11 条并确认 → 物件编辑被拦截 → 两次撤销/重做 → 刷新后 11 条且全部 confirmed、历史清空。报告 `web/artifacts/report-m11-editor.json`，截图 `m11-history.png`、`m11-first-person.png`、`m11-diorama.png`。
 
-当前边界：M1.2 AI 访谈、故事线与短片尚未开工；第一人称下仍可撤销此前沙盘物件变更（撤销是恢复历史，不是新增编辑）。
+## AI 访谈（M1.2）
+
+- **发起**：沙盘或第一人称选中一个物件，点「记忆访谈 · M1.2」的「开始访谈」；第一人称仍只读布景，访谈只写记忆。
+- **Provider**：`InterviewProvider` 接口 + `fixedScriptProvider`（`fixed-script`）固定脚本实现；M1.2 验收不调用外部模型，真实 LLM Provider 只需实现同一接口。上下文 `buildInterviewContext()` 只收集 `status === "confirmed"` 的记忆，草稿不会进入提问上下文。
+- **提问**：开场先问物件；后续围绕已确认记忆的细节、人物、时间、变化与一句话总结；确认新条目后，下一问优先引用该物件最新一条已确认记忆。
+- **抽取与来源**：草稿含 `title/body/year/timeLabel/sourceQuote/confidence`；`sourceQuote` 必须是用户本轮回答的精确子串，否则整批拒绝，自定义 Provider 失败时回退固定脚本。访谈条目的 `provenance` 固定 `user_oral`。
+- **确认入库**：抽取结果先作为可编辑草稿预览，用户确认后才写入项目并置为 `confirmed`；`confidence < 0.6` 标记「需核对」，不阻止用户确认。
+- **持久化与展示**：`MemoryEntry.sourceQuote` 为可选字段，随 IndexedDB 与 `.mproject` 保存；旧项目兼容。热点面板选中带原话的条目时显示「来源原话」，列表标记「有原话」。
+
+端到端验证（自起 5195 端口 Vite + 本机 Chrome）：
+
+```bash
+npm run verify:m1-2
+```
+
+判据：播种 20 物件 / 10 条已确认记忆 → 固定脚本提问 → 回答后草稿 `sourceQuote` 与回答完全一致、年份 1998、确认前不写入 → 确认后第 11 条为 `confirmed` / `user_oral` / 原话保留 → 下一问引用最新确认条目 → 面板「来源原话」一致 → 刷新后 11 条仍确认 → 第一人称再发起并确认第 12 条。报告 `web/artifacts/report-m12-interview.json`，截图 `m12-interview.png`、`m12-confirmed.png`、`m12-source-quote.png`、`m12-first-person.png`。
+
+当前边界：M1.3 故事线与短片尚未开工；M1.2 的固定脚本是验收路径，真实模型接入、多轮追问策略与跨物件访谈留到后续；第一人称下仍可撤销此前沙盘物件变更（撤销是恢复历史，不是新增编辑）。
 
 ## 性能预算对照
 
@@ -153,6 +170,7 @@ npm run measure:m0-2
 web/
   index.html
   src/main.ts              # UI 绑定、场景导入、模式/画质/基准入口
+  src/interview/           # 访谈 Provider、固定脚本、来源校验与弹窗
   src/runtime/scene.ts     # manifest 校验、文件夹/zip 加载
   src/runtime/camera.ts    # 沙盘 OrbitControls + 第一人称 rig
   src/runtime/runtime.ts   # SparkRenderer/SplatMesh、剖屋、benchmark
