@@ -3,7 +3,7 @@
 ## 待办登记（标准）
 
 > 本段是本产品唯一活跃待办入口；完成一项改 `done`，并在「最近变更」留证据。
-> 最近同步：2026-12-02（M2.2）
+> 最近同步：2026-12-02（M2.3）
 
 <!-- tier:todos v1 -->
 | id | title | status | priority | owner | next | evidence | updated |
@@ -31,14 +31,14 @@
 | MS-21 | M2.0 多场景与地图方案 | done | p1 | self | `WorldManifest` 置于 `.mscene` 之上；`place.anchor` + `projectKey`/`sceneId` 分离；M2 先本地示意地图，不接真实底图；M2.1～M2.5 里程碑与验收已定 | `docs/design/M2-多场景与地图.md` | 2026-12-02 |
 | MS-22 | M2.1 世界模型与样例 manifest | done | p1 | self | `web/src/world/` 类型、解析、校验、查询、`loadWorldFromUrl()`；10 个单元测试；样例 `shiketang.json` 2 地点 / 1 地点 2 年代 | `web/src/world/`、`web/public/worlds/shiketang.json` | 2026-12-02 |
 | MS-23 | M2.2 地图面板与场景切换 | done | p1 | self | SVG 示意地图、地点/年代切换、按 `projectKey` 恢复各自项目、切换前 flush、刷新恢复；1998/2026 各 20/10 不串，`verify:m2-2 pass=true` | `web/src/world/panel.ts`、`web/scripts/verify-m2-2.mjs`、`web/artifacts/report-m22-map.json` | 2026-12-02 |
-| MS-24 | M2.3 年代对照与相机连续 | open | p1 | self | 同地点 A/B 切换保留沙盘机位；坐标不兼容时回退默认视角并提示 | `docs/design/M2-多场景与地图.md` §4.3 | 2026-12-02 |
+| MS-24 | M2.3 年代对照与相机连续 | done | p1 | self | 同地点 A/B 切换保留沙盘 position/target/up/fov；坐标/transform/bounds 不兼容时回退默认视角并提示；`verify:m2-3 pass=true`，相机 position Δ 4.26e-14 | `web/src/world/camera-compat.ts`、`web/scripts/verify-m2-3.mjs`、`web/artifacts/report-m23-era.json` | 2026-12-02 |
 | MS-25 | M2.4/M2.5 世界归档与验收 | open | p1 | self | `.mworld` 导出/导入、媒体去重、连续切换性能/内存、M2 E2E 报告 | `docs/design/M2-多场景与地图.md` §5/§6 | 2026-12-02 |
 <!-- /tier:todos -->
 
 ## 当前状态（2026-12-02）
 
 - 产品名：对外暂用 **「忆间」**，仓库/工程代号 **`memory-scape`**。
-- 阶段：**M0.1～M0.4 已完成（M0 验收通过），M1.1～M1.5 全部完成（M1 验收通过），M2.0 方案、M2.1 世界模型、M2.2 地图与场景切换已完成**；下一步 M2.3 年代对照与相机连续。
+- 阶段：**M0.1～M0.4 已完成（M0 验收通过），M1.1～M1.5 全部完成（M1 验收通过），M2.0 方案、M2.1 世界模型、M2.2 地图与场景切换、M2.3 年代对照与相机连续已完成**；下一步 M2.4 `.mworld` 世界归档。
 - 分类：Tier 3；工程与文档惯例沿用 Tier 0 产品仓。
 - 产品定位：微缩沙盘 + 第一人称记忆空间；3DGS 场景 + 沙盘布景 + 物件热点 + AI 记忆访谈 + 可编辑故事线。
 - M1 边界：单场景（一个房间或院子）→ 沙盘布景 → 物件热点 → 进入第一人称做 AI 访谈 → 导出 60 秒混合镜头短片；不做多场景、多人协作、通用编辑器。
@@ -52,21 +52,23 @@
 - M1.2 AI 访谈：`web/src/interview/` 的 `InterviewProvider` + 固定脚本 Provider；提问上下文只含 `confirmed` 记忆，抽取条目校验 `sourceQuote` 为用户回答的精确子串，确认后以 `user_oral` 入库并保留原话；沙盘与第一人称均可发起。验证 20 物件/10 条已确认→第 11 条确认并保留原话→下一问引用最新确认条目→刷新 11 条→第一人称第 12 条（见 `web/artifacts/report-m12-interview.json`；`ADR-0009`）。
 - M1.3 故事规划：`web/src/story/` 从 3–8 条已确认记忆生成 5–7 个镜头、55–65 秒故事线，含沙盘开场/关系桥/收束与第一人称物件镜头；旁白逐句可改，改写回 `draft`，确认后 `ready`。`ProjectState.story?` 随 IndexedDB 与 `.mproject` 持久化；删除被引用记忆/物件会清空故事线。验证 20 物件/10 条已确认→默认选 5 条→6 镜头/60 秒→改第 2 镜头旁白→确认→刷新后状态与文本保持（见 `web/artifacts/report-m13-story.json`；`ADR-0010`）。
 - M1.4 短片导出：`web/src/film/` 把已确认故事线渲染为 60 秒 MP4；本机 `say` TTS 逐镜头生成 48kHz 旁白，WebCodecs 编码 H.264/AAC（不支持时 VP9/Opus 回退），`mp4-muxer` 封装 1920×1080/30fps；导出期间隐藏代理/标签/gizmo，最后 2 秒覆盖来源清单并标注 AI 重构。验证 20 物件/10 条已确认→6 镜头/60 秒→UI 导出→真实下载四件套→ffprobe 校验 60.07s、视频+音频流、1920×1080/30fps→视频元素 `readyState=4`（见 `web/artifacts/report-m14-film.json`；`ADR-0011`）。
-- M2.0 方案：`WorldManifest` 独立于 `.mscene`，`place.anchor` 做地图锚点，`projectKey` 与 `sceneId` 分离；同一地点可挂 1998/2026 场景变体。M2 先做本地 SVG 示意地图与 A/B 年代切换，不接真实底图；真实两年代 3DGS 资产在 M2.3 替换，不改数据结构。方案 `docs/design/M2-多场景与地图.md`。
+- M2.0 方案：`WorldManifest` 独立于 `.mscene`，`place.anchor` 做地图锚点，`projectKey` 与 `sceneId` 分离；同一地点可挂 1998/2026 场景变体。M2 先做本地 SVG 示意地图与 A/B 年代切换，不接真实底图；M2.3 已完成相机连续与不兼容回退；真实两年代 3DGS 资产仍待接入，不改数据结构。方案 `docs/design/M2-多场景与地图.md`。
 - M2.1 世界模型：`web/src/world/` 提供 `parseWorldManifest()`、范围/重复键/重复年代校验、默认地点、按 projectKey 查找、`worldSceneUrl()` 与 `loadWorldFromUrl()`；样例 `web/public/worlds/shiketang.json` 2 地点 / 1 地点 2 年代。10 个单元测试通过；当前两个年代复用 `playroom-1p2m` 样例资产，仅验证键与切换底座。
 - M2.2 地图与切换：`web/src/world/panel.ts` SVG 地图 + 地点/年代 chips + 当前高亮 + 每个 projectKey 的 20/10 计数；`storage/idb.ts` v2 按 `projectKey` 存 `projectRecords` 并迁移 M1 sceneId 记录；`main.ts` 启动读 `/worlds/shiketang.json`，切换前 `editor.flush()`，加载后校验 `sceneId`，`localStorage` 记住地点/年代。`verify:m2-2 pass=true`，截图 `m22-map.png` / `m22-restored.png` / `m22-map-current.png`。
+- M2.3 年代对照与相机连续：`web/src/world/camera-compat.ts` 纯函数检查同地点、`coordinateSystem`、`transform`、`bounds` 体积重叠率（≥0.5）与目标点范围；`SceneRuntime.captureCamera()` / `restoreCamera()` 复用 M1.5 `CameraSnapshot`；`loadScene()` 销毁旧场景前捕获、新场景加载后恢复或回退，`WorldPanel` 显示“已保留切换前机位”或具体原因。`verify:m2-3 pass=true`：1998→2026 相机 position Δ 4.26e-14、target/up/fov Δ 0；`transform.scale=2` 时回退默认视角并提示，position Δ 7.11e-15。
 - M1.5 验收：`verify:m1-5` 覆盖 PRD §5 六条，双模式 60.00 FPS / P95 18.3～18.5 ms、场景 36.62 MB、20/10 刷新保持、访谈 `sourceQuote` 精确校验、6 镜头/60 秒 MP4、5 条来源含 1 条 AI 重构；双模式切换 pos/target Δ 0.0000 m，导出后相机 position/target/fov Δ 均为 0。新增 `CameraRig.captureState/restoreState`，修复导出后视角回退与进度条残留；M1 验收报告 `docs/design/M1-验收报告.md`，报告 `web/artifacts/report-m15-acceptance.json`。
 - 设计基线：双模式共用 SceneGraph；`.mscene`（不可变场景包）+ `.mproject`（可编辑记忆/故事）；M0 不内置 3DGS 重建；本地优先、AI 只发文本；M1 光照只做外观预设。
 - 边界：与 BayJF BJ-07 的 3DGS 视觉入口是两个独立产品，不合并、不共用渲染/资产管线。
 
 ## 下一步
 
-1. M2.3 年代对照与相机连续：同地点 A/B 切换保留机位，坐标不兼容时回退默认视角。
-2. M2.4/M2.5 世界归档与验收：`.mworld` 导出/导入、媒体去重、连续切换性能与 E2E。
+1. M2.4 `.mworld` 世界归档：导出/导入、媒体去重、校验。
+2. M2.5 验收：同一街区两个年代对照漫游、连续切换性能/内存与 E2E 报告。
 3. 短片增强（可选）与真实 LLM 接入仍排后，不阻塞 M2。
 
 ## 最近变更
 
+- 2026-12-02：M2.3 完成（MS-24）。新增 `web/src/world/camera-compat.ts` 同地点相机兼容判断与 7 个单元测试；`SceneRuntime.captureCamera()` / `restoreCamera()` 复用 M1.5 `CameraSnapshot`，`loadScene()` 在销毁旧场景前捕获并在新场景加载后恢复或回退；`WorldPanel` 传 `preserveCamera` 并显示机位保留/回退提示。`verify:m2-3 pass=true`：1998→2026 相机 position Δ 4.26e-14、target/up/fov Δ 0；把 1998 `transform.scale` 改为 2 后回退默认视角，position Δ 7.11e-15，toast 含“两个年代场景变换不一致，已回到该年代默认视角”；`report-m23-era.json` 与三张截图落盘。下一步 M2.4。
 - 2026-12-02：M2.2 完成（MS-23）。新增 `web/src/world/panel.ts` SVG 街区图、地点卡/年代 chips、当前高亮与每个 `projectKey` 计数；IndexedDB v2 `projectRecords` 按 `projectKey` 存储并迁移 M1 `sceneId` 记录；`editor.attach()` / `loadScene()` 支持 `projectKey`/`expectedSceneId`，切换前 flush，加载后校验资产 ID；`localStorage` 恢复上次地点/年代。`verify:m2-2 pass=true`：2 地点/3 年代，1998 与 2026 各 20/10 不串，未 flush 直接切换不丢，刷新回 1998；`report-m22-map.json` 与三张截图落盘。下一步 M2.3。
 - 2026-12-02：M2.0/M2.1 完成（MS-21/MS-22）。M2 方案定 `WorldManifest` + `place.anchor` + `projectKey`/`sceneId` 分离；M2.1 落 `web/src/world/` 解析器与 10 个测试，样例 `shiketang.json` 含 2 地点 / 1 地点 2 年代。当前两个年代复用 `playroom-1p2m` 样例资产；M2.2 接地图面板与按 projectKey 的场景切换。
 - 2026-12-02：M1.5 完成（MS-20）。`verify:m1-5` 覆盖 PRD §5 六条并通过：双模式 60.00 FPS / P95 18.3～18.5 ms、场景 36.62 MB、20/10 刷新保持、访谈 `sourceQuote` 精确校验、6 镜头/60 秒 MP4、5 条来源含 1 条 AI 重构；双模式切换 pos/target Δ 0.0000 m，导出后相机 position/target/fov Δ 均为 0。新增 `CameraRig.captureState/restoreState` 精确恢复导出前视角，修复导出完成后的进度条残留与页面 M1.3 标题；M1 验收报告落盘，M1 完成。

@@ -173,15 +173,17 @@ npm run verify:m1-3
 
 验收报告 `docs/design/M1-验收报告.md`，机器报告 `web/artifacts/report-m15-acceptance.json`。
 
-## M2 多场景底座（M2.2）
+## M2 多场景底座（M2.2/M2.3）
 
 - `web/src/world/`：`WorldManifest` 解析/校验/查询；`place.anchor` 地图锚点，`projectKey` 与 `sceneId` 分离。
 - 样例 `public/worlds/shiketang.json`：2 地点、`heleli-1` 1998/2026 两个年代；当前复用 `playroom-1p2m` 资产，只验证世界模型与切换。
 - `web/src/world/panel.ts`：SVG 街区图、地点/年代 chips、当前高亮、每个 `projectKey` 的物件/记忆计数。
 - `web/src/storage/idb.ts`：IndexedDB v2 `projectRecords` 按 `projectKey` 存储；升级时迁移 M1 `sceneId` 记录。
-- 单元测试：`npx vitest run web/src/world/world.test.ts web/src/world/panel.test.ts`（14 个）。
-- 端到端：`npm run verify:m2-2`（Vite 5194，20/10 两年代隔离、切换 flush、刷新恢复）。
-- 下一步 M2.3：同地点 A/B 切换保留机位与坐标兼容回退。
+- `web/src/world/camera-compat.ts`：同地点相机兼容判断；`coordinateSystem`/`transform` 严格一致、`bounds` 体积重叠率 ≥0.5、沙盘 target/第一人称 position 在目标场景内才恢复。
+- `web/src/runtime/runtime.ts`：`captureCamera()` / `restoreCamera()` 复用 M1.5 `CameraSnapshot`；`main.ts` 在销毁旧场景前捕获，新场景加载后恢复或回退。
+- 单元测试：`npx vitest run web/src/world/world.test.ts web/src/world/panel.test.ts web/src/world/camera-compat.test.ts`（21 个）。
+- 端到端：`npm run verify:m2-2`（Vite 5194，20/10 两年代隔离、切换 flush、刷新恢复）；`npm run verify:m2-3`（Vite 5195，同地点机位连续与 transform 不兼容回退）。
+- 下一步 M2.4：`.mworld` 世界归档导出/导入与媒体去重。
 
 ## 性能预算对照
 

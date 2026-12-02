@@ -18,7 +18,7 @@
 ## 状态
 
 - 已建仓：本地骨架 + AGENTS/README/handoff + TypeScript/CI + 文档目录。
-- **M0.1～M0.4 已完成（M0 验收通过）**；**M1.1～M1.5 已完成（M1 验收通过）**；**M2.0 方案、M2.1 世界模型、M2.2 地图与场景切换已完成**，下一步 M2.3 年代对照与相机连续。当前完成产品立项、工程骨架、M0/M1 技术设计、渲染库选型、双模式运行时原型、沙盘编辑与本地持久化、`.mproject` 导出/导入、撤销/重做与记忆确认闭环、“提问 → 回答 → 结构化条目确认入库”的访谈链路、“已确认记忆 → 5–7 镜头故事线 → 逐句改旁白 → 草稿/确认”的故事工作台、“故事线 → 60 秒 MP4（旁白 + 来源片尾）”的短片导出，以及本地 SVG 街区图 + `projectKey` 多场景切换。
+- **M0.1～M0.4 已完成（M0 验收通过）**；**M1.1～M1.5 已完成（M1 验收通过）**；**M2.0 方案、M2.1 世界模型、M2.2 地图与场景切换、M2.3 年代对照与相机连续已完成**，下一步 M2.4 `.mworld` 世界归档。当前完成产品立项、工程骨架、M0/M1 技术设计、渲染库选型、双模式运行时原型、沙盘编辑与本地持久化、`.mproject` 导出/导入、撤销/重做与记忆确认闭环、“提问 → 回答 → 结构化条目确认入库”的访谈链路、“已确认记忆 → 5–7 镜头故事线 → 逐句改旁白 → 草稿/确认”的故事工作台、“故事线 → 60 秒 MP4（旁白 + 来源片尾）”的短片导出，以及本地 SVG 街区图 + `projectKey` 多场景切换 + 同地点年代 A/B 机位连续。
 - 技术设计：`docs/design/M0-M1-技术设计.md`（v0.8 基线；11 条 ADR，`ADR-0003` 已选 Spark 2.4.0，`ADR-0006` 固定 M0.3 编辑与本地存储，`ADR-0007` 固定 `.mproject` 格式，`ADR-0008` 固定 M1.1 历史/确认基线，`ADR-0009` 固定 M1.2 固定脚本 Provider 与来源原话校验，`ADR-0010` 固定 M1.3 确定性分镜与草稿/确认，`ADR-0011` 固定 M1.4 本机 TTS + WebCodecs MP4 与来源片尾）。
 - M0.1 对比：`docs/design/M0.1-渲染库对比报告.md`；工程与证据在 `spikes/m0-1/`。
 - M0.2 运行：`docs/design/M0.2-双模式运行时报告.md`；原型在 `web/`，第一人称 1.0x 风险已由 1.2M splats 对照关闭。
@@ -29,7 +29,7 @@
 - M1.3 故事规划：`web/src/story/` 从 3–8 条已确认记忆生成 5–7 个镜头、55–65 秒的故事线，至少一个沙盘 + 一个第一人称；旁白逐句可改，改写回 `draft`，确认后 `ready`。故事只存 `memoryRefs`，不复制记忆正文；删除被引用记忆/物件会清空故事线。出口验证 `npm run verify:m1-3`（6 镜头 / 60 秒 / 改写旁白 / 刷新保持）。
 - M1.4 短片导出：`web/src/film/` 把已确认故事线渲染为 60 秒 MP4；本机 `say` TTS 逐镜头生成 48kHz 旁白，WebCodecs + `mp4-muxer` 输出 H.264/AAC（不支持时 VP9/Opus 回退），1920×1080/30fps；导出期间隐藏编辑器代理/标签/gizmo，最后 2 秒覆盖来源清单并标注 AI 重构。导出 `film.mp4`、`film.json`、`provenance.json`、封面。出口验证 `npm run verify:m1-4`（60.07 秒 / 视频+音频流 / 1920×1080/30fps / 四个下载入口 / `readyState=4`）。
 - M1.5 验收：`npm run verify:m1-5` 覆盖 PRD §5 六条；双模式 60.00 FPS / P95 18.3～18.5 ms，20/10 刷新保持，访谈原话精确校验，6 镜头 / 60 秒 MP4，5 条来源含 1 条 AI 重构，双模式切换与导出后相机姿态误差均为 0。验收结论见 `docs/design/M1-验收报告.md`。
-- M2 多场景与地图：`docs/design/M2-多场景与地图.md` 定下 `WorldManifest` + `place.anchor` + `projectKey`/`sceneId` 分离；M2.1 已落 `web/src/world/` 解析器、10 个测试和 `web/public/worlds/shiketang.json` 样例（2 地点 / 1 地点 2 年代）；M2.2 已落 SVG 地图面板、地点/年代切换、按 `projectKey` 独立存储与刷新恢复，`verify:m2-2 pass=true`。
+- M2 多场景与地图：`docs/design/M2-多场景与地图.md` 定下 `WorldManifest` + `place.anchor` + `projectKey`/`sceneId` 分离；M2.1 已落 `web/src/world/` 解析器、10 个测试和 `web/public/worlds/shiketang.json` 样例（2 地点 / 1 地点 2 年代）；M2.2 已落 SVG 地图面板、地点/年代切换、按 `projectKey` 独立存储与刷新恢复；M2.3 已落同地点相机兼容判断、机位恢复与失败回退，`verify:m2-2` / `verify:m2-3 pass=true`。
 - 产品文档唯一事实源：`docs/prd/PRD.md`；活跃待办：`handoff.md`。
 - BayJF 仓库只保留 Tier/产品目录登记，不再承载本产品文档。
 
