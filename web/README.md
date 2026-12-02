@@ -1,6 +1,6 @@
 # memory-scape web prototype
 
-M0.2～M1.4 原型。基于 Spark 2.4.0 + Three.js，验证一个 `.mscene` 房间在沙盘与第一人称之间稳定切换、60 秒性能基准、沙盘内物件编辑、本地持久化与 `.mproject` 导入导出、撤销/重做与记忆确认，“提问 → 回答 → 结构化条目”的访谈闭环，“已确认记忆 → 5–7 镜头故事线 → 逐句改旁白 → 草稿/确认”的故事工作台，以及“故事线 → 60 秒 MP4（本机旁白 + 来源片尾）”的短片导出。
+M0.2～M1.5 原型。基于 Spark 2.4.0 + Three.js，验证一个 `.mscene` 房间在沙盘与第一人称之间稳定切换、60 秒性能基准、沙盘内物件编辑、本地持久化与 `.mproject` 导入导出、撤销/重做与记忆确认，“提问 → 回答 → 结构化条目”的访谈闭环，“已确认记忆 → 5–7 镜头故事线 → 逐句改旁白 → 草稿/确认”的故事工作台，以及“故事线 → 60 秒 MP4（本机旁白 + 来源片尾）”的短片导出。
 
 ## 快速开始
 
@@ -133,7 +133,7 @@ npm run verify:m1-2
 
 判据：播种 20 物件 / 10 条已确认记忆 → 固定脚本提问 → 回答后草稿 `sourceQuote` 与回答完全一致、年份 1998、确认前不写入 → 确认后第 11 条为 `confirmed` / `user_oral` / 原话保留 → 下一问引用最新确认条目 → 面板「来源原话」一致 → 刷新后 11 条仍确认 → 第一人称再发起并确认第 12 条。报告 `web/artifacts/report-m12-interview.json`，截图 `m12-interview.png`、`m12-confirmed.png`、`m12-source-quote.png`、`m12-first-person.png`。
 
-当前边界：M1.4 的短片导出依赖本机 macOS `say` 与 `ffmpeg`，只在本机 Chrome（headed）验收 H.264/AAC；无 H.264 时回退 VP9/Opus，尚未做 MediaRecorder/WebM 与 FFmpeg 服务端兜底。M1.2 的固定脚本是验收路径，真实模型接入、多轮追问策略与跨物件访谈留到后续；第一人称下仍可撤销此前沙盘物件变更（撤销是恢复历史，不是新增编辑）。
+当前边界：M1.5 已完成，M1 验收通过；短片导出依赖本机 macOS `say` 与 `ffmpeg`，只在本机 Chrome（headed）验收 H.264/AAC；无 H.264 时回退 VP9/Opus，尚未做 MediaRecorder/WebM 与 FFmpeg 服务端兜底。M1.2 的固定脚本是验收路径，真实模型接入、多轮追问策略与跨物件访谈留到后续；第一人称下仍可撤销此前沙盘物件变更（撤销是恢复历史，不是新增编辑）。
 
 ## 故事规划（M1.3）
 
@@ -160,6 +160,18 @@ npm run verify:m1-3
 - **编码**：WebCodecs `VideoEncoder`/`AudioEncoder` + `mp4-muxer`；优先 H.264/AAC，失败回退 VP9/Opus；30fps，M1 不做 4K。
 - **导出物**：`film.mp4`、`film.json`、`provenance.json`、封面 PNG；片尾最后 2 秒覆盖来源清单，`AI 重构` 可见。
 - **验证**：`npm run verify:m1-4` 自起 Vite 5198 + TTS 5197，播种 20 物件 / 10 条已确认记忆，生成 6 镜头 / 60 秒故事线，点击 UI 导出并真实下载四个文件；ffprobe 校验时长 55–65 秒、视频流、音频流、1920×1080/30fps，视频元素 `readyState=4`。报告 `web/artifacts/report-m14-film.json`。
+
+## M1 验收（M1.5）
+
+`npm run verify:m1-5` 自起 Vite 5193 + TTS 5197，按 PRD §5 六条跑一轮完整闭环：
+
+- 双模式 30 秒基准：沙盘 60.00 FPS / P95 18.5 ms，第一人称 60.00 FPS / P95 18.3 ms；场景 36.62 MB。
+- 20 物件 / 10 条已确认记忆刷新后仍为 20/10/10。
+- 访谈一轮 `sourceQuote` 精确校验、确认入库；故事 6 镜头 / 60 秒 / `ready`。
+- 短片 60 秒、6 镜头、5 条来源（含 1 条 AI 重构）、`readyState=4`；四个下载文件名固定。
+- 双模式切换 pos/target Δ 0.0000 m；导出前后相机 position/target/fov Δ 均为 0。
+
+验收报告 `docs/design/M1-验收报告.md`，机器报告 `web/artifacts/report-m15-acceptance.json`。
 
 ## 性能预算对照
 

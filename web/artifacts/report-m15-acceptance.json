@@ -1,0 +1,145 @@
+{
+  "pass": true,
+  "generatedAt": "2026-12-02T05:30:07.568Z",
+  "scene": {
+    "id": "playroom-1p2m",
+    "path": "/scenes/playroom-1p2m/",
+    "bytes": 38401924
+  },
+  "checks": {
+    "sceneBytes": 38401924,
+    "sceneBytesMb": 36.62,
+    "sceneBytesUnder100Mb": true,
+    "seededObjects": 20,
+    "seededMemories": 10,
+    "seededConfirmed": 10,
+    "reloadObjects": 20,
+    "reloadMemories": 10,
+    "reloadConfirmed": 10,
+    "persistencePass": true,
+    "spaceCheck": {
+      "pass": true,
+      "detail": "pos Δ 0.0000 m · target Δ 0.0000 m · fp first_person"
+    },
+    "interviewQuestion": "关于「盒子 1」，你最先想起的是什么？它平时放在哪里、用来做什么？",
+    "interviewQuote": "冬天就用那个铝锅烧水，旁边放把蒲扇，1998 年冬天特别冷。",
+    "interviewQuotePanel": "冬天就用那个铝锅烧水，旁边放把蒲扇，1998 年冬天特别冷。",
+    "interviewConfirmed": {
+      "status": "confirmed",
+      "provenance": "user_oral",
+      "sourceQuote": "冬天就用那个铝锅烧水，旁边放把蒲扇，1998 年冬天特别冷。"
+    },
+    "interviewPass": true,
+    "story": {
+      "status": "ready",
+      "shots": 6,
+      "durationSec": 60,
+      "modes": [
+        "diorama",
+        "first_person",
+        "first_person",
+        "first_person",
+        "diorama",
+        "diorama"
+      ],
+      "hasDiorama": true,
+      "hasFirstPerson": true
+    },
+    "storyPass": true,
+    "dioramaBenchmark": {
+      "avgFps": 60.00233212840033,
+      "p95FrameMs": 18.5,
+      "resolution": {
+        "width": 1920,
+        "height": 1080
+      },
+      "mode": "diorama"
+    },
+    "firstPersonBenchmark": {
+      "avgFps": 60.00233212840033,
+      "p95FrameMs": 18.299999952316284,
+      "resolution": {
+        "width": 1920,
+        "height": 1080
+      },
+      "mode": "first_person"
+    },
+    "performancePass": true,
+    "directDioramaDelta": 0,
+    "directFirstPersonDelta": 0,
+    "exportCameraDelta": 0,
+    "cameraPass": true,
+    "film": {
+      "videoBytes": 23281048,
+      "coverBytes": 1210488,
+      "manifest": {
+        "durationSec": 60,
+        "endCardSec": 2,
+        "shots": 6,
+        "sources": 5,
+        "aiSources": 1,
+        "provenanceValues": [
+          "user_oral",
+          "ai_reconstructed"
+        ],
+        "modes": [
+          "diorama",
+          "first_person"
+        ]
+      },
+      "provenance": {
+        "user_oral": 4,
+        "ai_reconstructed": 1,
+        "system_generated": 0,
+        "real_material": 0
+      },
+      "previewReadyState": 4,
+      "previewDuration": 60.074667,
+      "sourcesText": "5 条来源 · 含 AI 重构 1 条",
+      "meta": "60s · 1920×1080 · AVC/AAC · 6 镜头 · 5 来源"
+    },
+    "filmPass": true,
+    "sourceMarkerPass": true,
+    "downloadNames": {
+      "video": "film.mp4",
+      "manifest": "film.json",
+      "provenance": "provenance.json",
+      "cover": "cover.png"
+    },
+    "downloadsPass": true,
+    "regression": {
+      "m03": {
+        "name": "report-m03-persistence.json",
+        "pass": true,
+        "createdAt": "2026-12-02T01:08:33.438Z"
+      },
+      "m04": {
+        "name": "report-m04-import-export.json",
+        "pass": true,
+        "createdAt": "2026-12-02T01:22:04.304Z"
+      },
+      "m11": {
+        "name": "report-m11-editor.json",
+        "pass": true,
+        "createdAt": "2026-12-02T01:46:11.908Z"
+      },
+      "m12": {
+        "name": "report-m12-interview.json",
+        "pass": true,
+        "createdAt": "2026-12-02T02:09:48.546Z"
+      },
+      "m13": {
+        "name": "report-m13-story.json",
+        "pass": true,
+        "createdAt": "2026-12-02T04:04:23.912Z"
+      },
+      "m14": {
+        "name": "report-m14-film.json",
+        "pass": true,
+        "createdAt": "2026-12-02T04:44:13.187Z"
+      }
+    },
+    "regressionPass": true
+  },
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+}

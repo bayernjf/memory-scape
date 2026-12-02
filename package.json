@@ -28,7 +28,8 @@
     "verify:m1-3": "node web/scripts/verify-m1-3.mjs",
     "web:dev:web": "vite --config web/vite.config.ts",
     "tts:server": "node web/scripts/tts-server.mjs",
-    "verify:m1-4": "node web/scripts/verify-m1-4.mjs"
+    "verify:m1-4": "node web/scripts/verify-m1-4.mjs",
+    "verify:m1-5": "node web/scripts/verify-m1-5.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",

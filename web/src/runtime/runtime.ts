@@ -8,7 +8,7 @@ import {
   SplatMesh,
   SparkRenderer,
 } from "@sparkjsdev/spark";
-import { CameraRig, type DioramaState, type ViewMode } from "./camera";
+import { CameraRig, type CameraSnapshot, type DioramaState, type ViewMode } from "./camera";
 import { FrameStats, getHeapMb, type FrameSnapshot, type LongFrameSnapshot } from "./metrics";
 import { QualityController, type QualityState } from "./quality";
 import type { CutawayBox, LoadedScene, SceneManifest } from "./scene";
@@ -69,8 +69,7 @@ export interface FilmCameraKeyframe {
 }
 
 interface FilmRenderState {
-  mode: ViewMode;
-  spawnId: string;
+  camera: CameraSnapshot;
   cutaway: boolean;
   adaptive: boolean;
   scale: number;
@@ -269,8 +268,7 @@ export class SceneRuntime {
     if (!this.rig) throw new Error("scene not loaded");
     if (this.filmState) throw new Error("film render already active");
     this.filmState = {
-      mode: this.viewMode,
-      spawnId: this.rig.activeSpawnId,
+      camera: this.rig.captureState(),
       cutaway: this.cutaway,
       adaptive: this.quality.getState().adaptive,
       scale: this.quality.getState().scale,
@@ -337,12 +335,9 @@ export class SceneRuntime {
     this.quality.setAdaptive(previous.adaptive);
     this.quality.setScale(previous.scale);
     this.applyViewportSize();
-    if (previous.mode === "first_person") {
-      this.rig?.setMode("first_person", previous.spawnId);
-    } else {
-      this.rig?.setMode("diorama");
-      this.applyCutaway(previous.cutaway);
-    }
+    this.rig?.restoreState(previous.camera);
+    if (previous.camera.mode === "diorama") this.applyCutaway(previous.cutaway);
+    else this.applyCutaway(false);
     this.lastFrameAt = performance.now();
     this.renderer.setAnimationLoop(() => this.frame());
     this.emitMetrics(true);
