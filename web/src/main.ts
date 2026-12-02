@@ -2,6 +2,7 @@ import "./styles.css";
 import { SceneEditor } from "./editor/editor";
 import { mountEditorPanel } from "./editor/panel";
 import { mountInterviewPanel, type InterviewPanel } from "./interview/panel";
+import { mountStoryPanel, type StoryPanel } from "./story/panel";
 import type {
   MediaRef,
   MemoryEntry,
@@ -92,6 +93,10 @@ mountEditorPanel(editor, {
   onError: (error) => showError(error),
 });
 const interviewPanel = mountInterviewPanel(editor, {
+  onToast: (message) => showToast(message),
+  onError: (error) => showError(error),
+});
+const storyPanel = mountStoryPanel(editor, {
   onToast: (message) => showToast(message),
   onError: (error) => showError(error),
 });
@@ -469,8 +474,14 @@ declare global {
       canUndo: () => boolean;
       canRedo: () => boolean;
       history: () => ReturnType<SceneEditor["historyInfo"]>;
+      story: () => ReturnType<SceneEditor["story"]>;
+      generateStory: (memoryIds: string[], targetDurationSec?: number) => ReturnType<SceneEditor["generateStory"]>;
+      updateStoryNarration: (shotId: string, text: string) => void;
+      confirmStory: () => void;
+      clearStory: () => void;
     };
     __m12?: InterviewPanel;
+    __m13?: StoryPanel;
     __m04?: {
       editor: SceneEditor;
       exportArchive: () => Promise<string>;
@@ -509,6 +520,7 @@ window.__m04 = {
 };
 
 window.__m12 = interviewPanel;
+window.__m13 = storyPanel;
 
 window.__m03 = {
   editor,
@@ -529,6 +541,11 @@ window.__m03 = {
   canUndo: () => editor.canUndo,
   canRedo: () => editor.canRedo,
   history: () => editor.historyInfo(),
+  story: () => editor.story(),
+  generateStory: (memoryIds, targetDurationSec) => editor.generateStory(memoryIds, targetDurationSec),
+  updateStoryNarration: (shotId, text) => editor.updateStoryNarration(shotId, text),
+  confirmStory: () => editor.confirmStory(),
+  clearStory: () => editor.clearStory(),
 };
 
 bindEvents();
