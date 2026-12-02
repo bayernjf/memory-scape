@@ -173,6 +173,13 @@ npm run verify:m1-3
 
 验收报告 `docs/design/M1-验收报告.md`，机器报告 `web/artifacts/report-m15-acceptance.json`。
 
+## M2 多场景底座（M2.1）
+
+- `web/src/world/`：`WorldManifest` 解析/校验/查询；`place.anchor` 地图锚点，`projectKey` 与 `sceneId` 分离。
+- 样例 `public/worlds/shiketang.json`：2 地点、`heleli-1` 1998/2026 两个年代；当前复用 `playroom-1p2m` 资产，只验证世界模型。
+- 单元测试：`npx vitest run web/src/world/world.test.ts`（10 个）。
+- 下一步 M2.2：地图面板、场景切换、按 `projectKey` 恢复项目。
+
 ## 性能预算对照
 
 `playroom-1p2m` 用 1.2M splats 验证第一人称预算，60 s 固定相机（1080p、1.0x、自适应关）：
@@ -211,6 +218,7 @@ web/
   src/interview/           # 访谈 Provider、固定脚本、来源校验与弹窗
   src/story/               # 故事类型、确定性规划器、校验、上下文与工作台
   src/film/                # TTS 音轨、编码器协商、逐帧 MP4、来源片尾与短片工作台
+  src/world/               # WorldManifest、地点/年代/地图锚点与场景引用
   src/runtime/scene.ts     # manifest 校验、文件夹/zip 加载
   src/runtime/camera.ts    # 沙盘 OrbitControls + 第一人称 rig
   src/runtime/runtime.ts   # SparkRenderer/SplatMesh、剖屋、benchmark
