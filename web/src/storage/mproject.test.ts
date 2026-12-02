@@ -1,7 +1,8 @@
 import { unzipSync, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
-import { addMemory, addObject, createProject, updateMemory } from "../editor/project";
+import { addMemory, addObject, createProject, setStory, updateMemory } from "../editor/project";
 import type { MediaRef } from "../editor/types";
+import type { StoryPlan } from "../story/types";
 import { buildMproject, parseMproject, MprojectParseError } from "./mproject";
 import { sha256Hex } from "./opfs";
 
@@ -29,11 +30,42 @@ async function fixture(): Promise<{
     bytes: IMAGE_BYTES.byteLength,
     name: "sofa.png",
   };
-  const state = updateMemory(created.state, "memory-1", { media: [reference] }, NOW);
+  const state = updateMemory(created.state, "memory-1", { media: [reference], status: "confirmed" }, NOW);
   return {
     state,
     media: [{ sha256, mime: "image/png", name: "sofa.png", bytes: IMAGE_BYTES }],
     reference,
+  };
+}
+
+function storyForMemory(): StoryPlan {
+  const shot = (index: number): StoryPlan["shots"][number] => ({
+    id: `shot-${index}`,
+    index,
+    durationSec: 12,
+    mode: index < 2 ? "diorama" : "first_person",
+    transition: "cut",
+    camera: [{ t: 0, position: [0, 1, 2], target: [0, 0, 0], fov: 45, easing: "linear" }],
+    objectRefs: ["object-1"],
+    memoryRefs: ["memory-1"],
+    narration: {
+      text: "旁白",
+      provenance: "user_oral",
+      sourceRefs: [{ memoryId: "memory-1", objectId: "object-1", quote: "靠窗的那张" }],
+    },
+  });
+  return {
+    schemaVersion: "0.1.0",
+    id: "story-1",
+    sceneId: "playroom-1p2m",
+    title: "测试故事",
+    targetDurationSec: 60,
+    fps: 30,
+    resolution: { width: 1920, height: 1080 },
+    status: "ready",
+    shots: Array.from({ length: 5 }, (_, index) => shot(index)),
+    createdAt: NOW,
+    updatedAt: NOW,
   };
 }
 
@@ -59,6 +91,13 @@ describe("mproject archive", () => {
     expect(parsed.media).toHaveLength(1);
     expect(parsed.media[0]?.name).toBe("sofa.png");
     expect(Array.from(parsed.media[0]?.bytes ?? [])).toEqual(Array.from(IMAGE_BYTES));
+  });
+
+  it("round-trips the M1.3 story plan", async () => {
+    const { state, media } = await fixture();
+    const withStory = setStory(state, storyForMemory(), NOW);
+    const parsed = await parseMproject(buildMproject(withStory, media, NOW));
+    expect(parsed.project.story).toEqual(withStory.story);
   });
 
   it("rejects media whose bytes do not match the declared sha256", async () => {

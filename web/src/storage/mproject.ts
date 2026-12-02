@@ -96,6 +96,7 @@ export function buildMproject(
       },
       createdAt: state.createdAt,
       updatedAt: state.updatedAt,
+      ...(state.story === undefined ? {} : { story: state.story }),
       exportedAt,
     }),
     [OBJECTS_FILE]: encodeJson({
@@ -172,6 +173,7 @@ export async function parseMproject(data: Uint8Array): Promise<MprojectArchive> 
     updatedAt: asString(projectFile.updatedAt, "project.updatedAt"),
     objects: objectsFile.objects,
     memories: memoriesFile.memories,
+    ...(projectFile.story === undefined ? {} : { story: projectFile.story }),
   });
 
   const media: MprojectMedia[] = [];
