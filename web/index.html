@@ -4,14 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
-    <title>忆间 · M1.2 记忆访谈</title>
+    <title>忆间 · M1.3 故事规划</title>
   </head>
   <body>
     <div id="app">
       <header class="topbar">
         <div class="brand">
           <span class="brand-mark">忆间</span>
-          <span class="brand-sub">memory-scape · M1.2</span>
+          <span class="brand-sub">memory-scape · M1.3</span>
         </div>
         <div class="scene-title" id="scene-title">未加载场景</div>
         <div class="top-status" id="status">初始化…</div>
@@ -151,6 +151,15 @@
           </button>
           <div class="hint" id="interview-hint">先选中物件，再发起一轮访谈</div>
           <div class="hint">固定脚本 · 本地 · 只引用已确认记忆</div>
+        </section>
+
+        <section>
+          <h2>故事线 · M1.3</h2>
+          <button id="story-open" class="ghost" type="button" disabled>
+            打开故事工作台
+          </button>
+          <div class="hint" id="story-hint">再确认 3 条记忆即可生成故事线</div>
+          <div class="hint">确定性脚手架 · 5–7 镜头 · 55–65 秒</div>
         </section>
 
         <section>
@@ -312,6 +321,55 @@
             <span id="interview-progress">第 1 轮</span>
             <button id="interview-end" class="ghost" type="button">结束访谈</button>
           </footer>
+        </div>
+      </dialog>
+
+      <dialog id="story-dialog" class="story-dialog" aria-labelledby="story-dialog-title">
+        <div class="story-shell">
+          <header class="story-head">
+            <div>
+              <span class="story-kicker">故事规划 · M1.3</span>
+              <h3 id="story-dialog-title">把记忆排成 60 秒</h3>
+              <div class="story-sub" id="story-sub">已确认 0 条记忆</div>
+            </div>
+            <button id="story-close" class="ghost" type="button">关闭</button>
+          </header>
+
+          <div class="story-body">
+            <section class="story-picker">
+              <div class="story-picker-head">
+                <h4>已确认记忆</h4>
+                <span id="story-selected-count">0 / 0</span>
+              </div>
+              <div class="story-memory-list" id="story-memory-list"></div>
+              <div class="row">
+                <button id="story-select-all" class="ghost" type="button">全选最多 8 条</button>
+                <button id="story-select-none" class="ghost" type="button">清空选择</button>
+              </div>
+              <label class="field">
+                <span>目标时长（秒）</span>
+                <input id="story-duration" type="number" value="60" min="55" max="65" step="1" />
+              </label>
+              <button id="story-generate" type="button" disabled>生成故事线</button>
+              <div class="hint">只使用已确认记忆；旁白可以逐句改写，不改原记忆。</div>
+            </section>
+
+            <section class="story-board">
+              <div class="story-meta">
+                <strong id="story-title">尚未生成</strong>
+                <span id="story-status" class="story-status draft">草稿</span>
+                <span id="story-total">0s</span>
+              </div>
+              <div class="story-validation" id="story-validation">
+                选择已确认记忆，生成 5–7 个镜头；目标时长 55–65 秒。
+              </div>
+              <div class="story-shots" id="story-shots"></div>
+              <div class="row story-actions">
+                <button id="story-confirm" type="button" disabled>确认故事线</button>
+                <button id="story-clear" class="ghost danger" type="button" disabled>清空故事线</button>
+              </div>
+            </section>
+          </div>
         </div>
       </dialog>
 

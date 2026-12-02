@@ -11,12 +11,14 @@ import { buildMproject, parseMproject, type MprojectMedia } from "../storage/mpr
 import {
   addMemory as addMemoryCommand,
   addObject as addObjectCommand,
+  clearStory as clearStoryCommand,
   createProject,
   memoriesFor,
   memoryCount,
   nowIso,
   removeMemory as removeMemoryCommand,
   removeObject as removeObjectCommand,
+  setStory as setStoryCommand,
   updateMemory as updateMemoryCommand,
   updateObject as updateObjectCommand,
   type AddMemoryInput,
@@ -41,6 +43,16 @@ import type {
   Transform3D,
   Vec3,
 } from "./types";
+import { buildStoryContext } from "../story/context";
+import {
+  confirmStory as confirmStoryCommand,
+  storyReferencesMemory,
+  storyReferencesObject,
+  updateStoryNarration as updateStoryNarrationCommand,
+  validateStoryPlan,
+} from "../story/model";
+import { planStory } from "../story/planner";
+import type { StoryPlan, StorySceneContext } from "../story/types";
 
 export type TransformMode = "translate" | "rotate" | "scale";
 
@@ -249,8 +261,10 @@ export class SceneEditor {
     this.assertDiorama("删除物件");
     if (this.state === null || this.selectedId === null) return;
     const removedId = this.selectedId;
-    const next = removeObjectCommand(this.state, removedId, nowIso());
-    if (!this.commit(next, "删除物件")) return;
+    const clearStory = this.state.story !== undefined && storyReferencesObject(this.state.story, removedId);
+    let next = removeObjectCommand(this.state, removedId, nowIso());
+    if (clearStory) next = clearStoryCommand(next, nowIso());
+    if (!this.commit(next, clearStory ? "删除物件并清空故事线" : "删除物件")) return;
     const visual = this.visuals.get(removedId);
     if (visual) {
       disposeProxyVisual(visual);
@@ -321,20 +335,74 @@ export class SceneEditor {
 
   setMemoryStatus(id: string, status: MemoryStatus): void {
     if (this.state === null) return;
-    const next = updateMemoryCommand(this.state, id, { status }, nowIso());
-    if (!this.commit(next, status === "confirmed" ? "确认记忆" : "退回草稿")) return;
+    const clearStory =
+      status === "draft" &&
+      this.state.story !== undefined &&
+      storyReferencesMemory(this.state.story, id);
+    let next = updateMemoryCommand(this.state, id, { status }, nowIso());
+    if (clearStory) next = clearStoryCommand(next, nowIso());
+    if (!this.commit(next, clearStory ? "退回草稿并清空故事线" : status === "confirmed" ? "确认记忆" : "退回草稿")) {
+      return;
+    }
     this.notify();
   }
 
   removeMemory(id: string): void {
     if (this.state === null) return;
-    const next = removeMemoryCommand(this.state, id, nowIso());
-    if (!this.commit(next, "删除记忆")) return;
+    const clearStory = this.state.story !== undefined && storyReferencesMemory(this.state.story, id);
+    let next = removeMemoryCommand(this.state, id, nowIso());
+    if (clearStory) next = clearStoryCommand(next, nowIso());
+    if (!this.commit(next, clearStory ? "删除记忆并清空故事线" : "删除记忆")) return;
     this.notify();
   }
 
   confirmedCount(): number {
     return this.state?.memories.filter((memory) => memory.status === "confirmed").length ?? 0;
+  }
+
+  story(): StoryPlan | null {
+    return this.state?.story ?? null;
+  }
+
+  storyContext(): StorySceneContext | null {
+    if (this.state === null || this.scene === null) return null;
+    return buildStoryContext(this.state, this.scene.manifest);
+  }
+
+  generateStory(selectedMemoryIds: string[], targetDurationSec = 60): StoryPlan {
+    if (this.state === null) throw new Error("项目尚未加载");
+    const context = this.storyContext();
+    if (context === null) throw new Error("场景尚未加载，无法规划故事");
+    const story = planStory(context, { selectedMemoryIds, targetDurationSec }, nowIso());
+    const next = setStoryCommand(this.state, story, nowIso());
+    if (!this.commit(next, "生成故事线")) throw new Error("生成故事线失败");
+    this.notify();
+    return story;
+  }
+
+  updateStoryNarration(shotId: string, text: string): void {
+    if (this.state === null || this.state.story === undefined) return;
+    const story = updateStoryNarrationCommand(this.state.story, shotId, text, nowIso());
+    this.commit(setStoryCommand(this.state, story, nowIso()), "改写旁白");
+    this.notify();
+  }
+
+  confirmStory(): void {
+    if (this.state === null || this.state.story === undefined) return;
+    const context = this.storyContext();
+    const issues = context === null
+      ? ["场景尚未加载，无法校验故事"]
+      : validateStoryPlan(this.state.story, context);
+    if (issues.length > 0) throw new Error(`故事线未通过校验：${issues.slice(0, 3).join("；")}`);
+    const story = confirmStoryCommand(this.state.story, nowIso());
+    this.commit(setStoryCommand(this.state, story, nowIso()), "确认故事线");
+    this.notify();
+  }
+
+  clearStory(): void {
+    if (this.state === null || this.state.story === undefined) return;
+    this.commit(clearStoryCommand(this.state, nowIso()), "清空故事线");
+    this.notify();
   }
 
   undo(): boolean {

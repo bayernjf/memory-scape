@@ -1,4 +1,6 @@
 import type { Vec3 } from "../runtime/scene";
+import { parseStory } from "../story/model";
+import type { StoryPlan } from "../story/types";
 
 export type { Vec3 };
 
@@ -79,6 +81,8 @@ export interface ProjectState {
   updatedAt: string;
   objects: SceneObject[];
   memories: MemoryEntry[];
+  /** M1.3 story plan; optional so projects created before M1.3 stay valid. */
+  story?: StoryPlan;
 }
 
 export const PROXY_COLORS: readonly string[] = [
@@ -242,6 +246,32 @@ export function parseProject(input: unknown): ProjectState {
     }
   }
 
+  let story: StoryPlan | undefined;
+  if (root.story !== undefined) {
+    try {
+      story = parseStory(root.story);
+    } catch (error) {
+      throw new ProjectParseError(`story is invalid: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    const memoryMap = new Map(memories.map((memory) => [memory.id, memory]));
+    for (const shot of story.shots) {
+      for (const memoryId of shot.memoryRefs) {
+        const memory = memoryMap.get(memoryId);
+        if (!memory) {
+          throw new ProjectParseError(`story shot ${shot.id} references missing memory ${memoryId}`);
+        }
+        if (memory.status !== "confirmed") {
+          throw new ProjectParseError(`story shot ${shot.id} references unconfirmed memory ${memoryId}`);
+        }
+      }
+      for (const objectId of shot.objectRefs) {
+        if (!objectIds.has(objectId)) {
+          throw new ProjectParseError(`story shot ${shot.id} references missing object ${objectId}`);
+        }
+      }
+    }
+  }
+
   return {
     schemaVersion,
     projectId: asString(root.projectId, "projectId"),
@@ -252,5 +282,6 @@ export function parseProject(input: unknown): ProjectState {
     updatedAt: asString(root.updatedAt, "updatedAt"),
     objects,
     memories,
+    ...(story === undefined ? {} : { story }),
   };
 }

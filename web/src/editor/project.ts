@@ -14,6 +14,7 @@ import {
   type Vec3,
   parseProject,
 } from "./types";
+import type { StoryPlan } from "../story/types";
 
 export interface ProjectMeta {
   sceneId: string;
@@ -187,6 +188,17 @@ export function removeMemory(state: ProjectState, id: string, now = nowIso()): P
   const memories = state.memories.filter((memory) => memory.id !== id);
   if (memories.length === state.memories.length) return state;
   return touch(state, now, { memories });
+}
+
+export function setStory(state: ProjectState, story: StoryPlan, now = nowIso()): ProjectState {
+  return touch(state, now, { story });
+}
+
+export function clearStory(state: ProjectState, now = nowIso()): ProjectState {
+  if (state.story === undefined) return state;
+  const next = { ...state, updatedAt: now };
+  delete next.story;
+  return next;
 }
 
 export function memoriesFor(state: ProjectState, objectId: string): MemoryEntry[] {
