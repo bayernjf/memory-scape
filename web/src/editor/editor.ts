@@ -1,0 +1,496 @@
+import * as THREE from "three";
+import { TransformControls } from "three/addons/controls/TransformControls.js";
+import type { ViewMode } from "../runtime/camera";
+import type { SceneRuntime } from "../runtime/runtime";
+import type { LoadedScene } from "../runtime/scene";
+import { Autosave, type AutosaveStatus } from "../storage/autosave";
+import type { ProjectStore } from "../storage/idb";
+import type { MediaStore } from "../storage/opfs";
+import {
+  addMemory as addMemoryCommand,
+  addObject as addObjectCommand,
+  createProject,
+  memoriesFor,
+  memoryCount,
+  nowIso,
+  removeMemory as removeMemoryCommand,
+  removeObject as removeObjectCommand,
+  updateMemory as updateMemoryCommand,
+  updateObject as updateObjectCommand,
+  type AddMemoryInput,
+  type MemoryPatch,
+} from "./project";
+import {
+  applyProxyTransform,
+  createProxyVisual,
+  disposeProxyVisual,
+  proxySize,
+  setProxyLabel,
+  setProxySelected,
+  type ProxyVisual,
+} from "./proxies";
+import type {
+  MediaRef,
+  MemoryEntry,
+  ProjectState,
+  ProxyKind,
+  SceneObject,
+  Transform3D,
+  Vec3,
+} from "./types";
+
+export type TransformMode = "translate" | "rotate" | "scale";
+
+export interface SceneEditorOptions {
+  store: ProjectStore;
+  mediaStore?: MediaStore | null;
+  onStatus?: (message: string) => void;
+}
+
+export interface AttachResult {
+  restored: boolean;
+  objects: number;
+  memories: number;
+}
+
+export interface SaveInfo {
+  status: AutosaveStatus;
+  savedAt: Date | null;
+}
+
+const DEG = Math.PI / 180;
+const CLICK_THRESHOLD_PX = 6;
+
+function asError(error: unknown): Error {
+  return error instanceof Error ? error : new Error(String(error));
+}
+
+function round(value: number): number {
+  return Math.round(value * 10000) / 10000;
+}
+
+/**
+ * M0.3 scene editor: proxy objects, transform gizmo, memory drafts and local
+ * persistence. Editor writes are debounced through Autosave.
+ */
+export class SceneEditor {
+  private readonly runtime: SceneRuntime;
+  private readonly options: SceneEditorOptions;
+  private readonly autosave: Autosave;
+  private readonly root = new THREE.Group();
+  private readonly visuals = new Map<string, ProxyVisual>();
+  private readonly listeners = new Set<() => void>();
+  private readonly raycaster = new THREE.Raycaster();
+
+  private scene: LoadedScene | null = null;
+  private state: ProjectState | null = null;
+  private selectedId: string | null = null;
+  private transformMode: TransformMode = "translate";
+  private viewMode: ViewMode = "diorama";
+  private gizmo: TransformControls | null = null;
+  private pointerStart: { x: number; y: number } | null = null;
+  private disposing = false;
+  private upSign = 1;
+
+  private readonly onPointerDown = (event: PointerEvent): void => {
+    if (event.button !== 0) return;
+    this.pointerStart = { x: event.clientX, y: event.clientY };
+  };
+
+  private readonly onPointerUp = (event: PointerEvent): void => {
+    const start = this.pointerStart;
+    this.pointerStart = null;
+    if (start === null || event.button !== 0) return;
+    if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > CLICK_THRESHOLD_PX) return;
+    if (this.gizmo?.dragging) return;
+    this.select(this.pick(event));
+  };
+
+  constructor(runtime: SceneRuntime, options: SceneEditorOptions) {
+    this.runtime = runtime;
+    this.options = options;
+    this.root.name = "m0.3-editor-root";
+    this.autosave = new Autosave({
+      save: (state) => options.store.save(state),
+      onStatus: () => this.notify(),
+    });
+    runtime.renderer.domElement.addEventListener("pointerdown", this.onPointerDown);
+    runtime.renderer.domElement.addEventListener("pointerup", this.onPointerUp);
+  }
+
+  get project(): ProjectState | null {
+    return this.state;
+  }
+
+  get selectedObject(): SceneObject | null {
+    if (this.state === null || this.selectedId === null) return null;
+    return this.state.objects.find((object) => object.id === this.selectedId) ?? null;
+  }
+
+  get mode(): TransformMode {
+    return this.transformMode;
+  }
+
+  get hasMediaStore(): boolean {
+    return Boolean(this.options.mediaStore);
+  }
+
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  async attach(scene: LoadedScene): Promise<AttachResult> {
+    this.detachScene();
+    this.scene = scene;
+    const manifest = scene.manifest;
+    this.upSign = manifest.coordinateSystem.up === "-Y" ? -1 : 1;
+
+    let restored = false;
+    try {
+      const stored = await this.options.store.load(manifest.sceneId);
+      if (stored !== null) {
+        this.state = stored;
+        restored = true;
+      }
+    } catch (error) {
+      this.options.onStatus?.(`本地项目无法读取，已新建：${asError(error).message}`);
+    }
+    if (this.state === null) {
+      this.state = createProject({ sceneId: manifest.sceneId, sceneTitle: manifest.title });
+    }
+
+    this.runtime.scene.add(this.root);
+    this.rebuild();
+    if (!restored) this.autosave.schedule(this.state);
+    this.notify();
+    return {
+      restored,
+      objects: this.state.objects.length,
+      memories: this.state.memories.length,
+    };
+  }
+
+  setViewMode(mode: ViewMode): void {
+    this.viewMode = mode;
+    if (mode === "first_person") {
+      this.gizmo?.detach();
+    } else {
+      this.attachGizmo();
+    }
+    this.notify();
+  }
+
+  setTransformMode(mode: TransformMode): void {
+    this.transformMode = mode;
+    this.gizmo?.setMode(mode);
+    this.notify();
+  }
+
+  setLabelsVisible(visible: boolean): void {
+    for (const visual of this.visuals.values()) visual.label.visible = visible;
+  }
+
+  select(id: string | null): void {
+    const next = id !== null && this.visuals.has(id) ? id : null;
+    if (next === this.selectedId) return;
+    this.selectedId = next;
+    for (const [objectId, visual] of this.visuals) {
+      setProxySelected(visual, objectId === next);
+    }
+    this.attachGizmo();
+    this.notify();
+  }
+
+  addObject(kind: ProxyKind, transform?: Transform3D): SceneObject | null {
+    if (this.state === null) return null;
+    const placed = transform ?? this.nextPlacement(kind);
+    const { state, object } = addObjectCommand(this.state, { kind, transform: placed });
+    this.state = state;
+    const visual = createProxyVisual(object, this.upSign);
+    this.visuals.set(object.id, visual);
+    this.root.add(visual.group);
+    this.autosave.schedule(state);
+    this.select(object.id);
+    this.notify();
+    return object;
+  }
+
+  removeSelected(): void {
+    if (this.state === null || this.selectedId === null) return;
+    const removedId = this.selectedId;
+    const visual = this.visuals.get(removedId);
+    if (visual) {
+      disposeProxyVisual(visual);
+      this.visuals.delete(removedId);
+    }
+    this.gizmo?.detach();
+    this.selectedId = null;
+    this.state = removeObjectCommand(this.state, removedId, nowIso());
+    this.autosave.schedule(this.state);
+    this.notify();
+  }
+
+  updateObject(id: string, patch: { name?: string; transform?: Transform3D }): void {
+    if (this.state === null) return;
+    const next = updateObjectCommand(this.state, id, patch, nowIso());
+    if (next === this.state) return;
+    this.state = next;
+    const object = next.objects.find((entry) => entry.id === id);
+    const visual = this.visuals.get(id);
+    if (object && visual) {
+      if (patch.transform) applyProxyTransform(visual.group, object.transform);
+      if (patch.name !== undefined) {
+        setProxyLabel(visual, object.name);
+        visual.group.userData.objectId = object.id;
+      }
+    }
+    this.autosave.schedule(next);
+    this.notify();
+  }
+
+  setTransform(id: string, transform: Transform3D): void {
+    this.updateObject(id, { transform });
+  }
+
+  entriesForSelected(): MemoryEntry[] {
+    if (this.state === null || this.selectedId === null) return [];
+    return memoriesFor(this.state, this.selectedId);
+  }
+
+  memoryCountFor(objectId: string): number {
+    return this.state === null ? 0 : memoryCount(this.state, objectId);
+  }
+
+  addMemory(input: Omit<AddMemoryInput, "objectId"> & { objectId?: string }): MemoryEntry | null {
+    if (this.state === null) return null;
+    const objectId = input.objectId ?? this.selectedId;
+    if (objectId === null) return null;
+    const { state, entry } = addMemoryCommand(
+      this.state,
+      {
+        objectId,
+        title: input.title,
+        ...(input.body === undefined ? {} : { body: input.body }),
+        ...(input.year === undefined ? {} : { year: input.year }),
+        ...(input.provenance === undefined ? {} : { provenance: input.provenance }),
+      },
+      nowIso(),
+    );
+    this.state = state;
+    this.autosave.schedule(state);
+    this.notify();
+    return entry;
+  }
+
+  updateMemory(id: string, patch: MemoryPatch): void {
+    if (this.state === null) return;
+    const next = updateMemoryCommand(this.state, id, patch, nowIso());
+    if (next === this.state) return;
+    this.state = next;
+    this.autosave.schedule(next);
+    this.notify();
+  }
+
+  removeMemory(id: string): void {
+    if (this.state === null) return;
+    const next = removeMemoryCommand(this.state, id, nowIso());
+    if (next === this.state) return;
+    this.state = next;
+    this.autosave.schedule(next);
+    this.notify();
+  }
+
+  async attachMedia(memoryId: string, file: File): Promise<MediaRef | null> {
+    const mediaStore = this.options.mediaStore;
+    if (!mediaStore) throw new Error("OPFS 不可用，无法保存媒体");
+    if (this.state === null) return null;
+    const memory = this.state.memories.find((entry) => entry.id === memoryId);
+    if (!memory) throw new Error(`记忆 ${memoryId} 不存在`);
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const asset = await mediaStore.put(bytes, file.type || "application/octet-stream", file.name);
+    this.updateMemory(memoryId, { media: [...memory.media, asset] });
+    return asset;
+  }
+
+  async clearProject(): Promise<void> {
+    if (this.scene === null) return;
+    await this.autosave.flush().catch(() => undefined);
+    await this.options.store.remove(this.scene.manifest.sceneId);
+    this.state = createProject({
+      sceneId: this.scene.manifest.sceneId,
+      sceneTitle: this.scene.manifest.title,
+    });
+    this.selectedId = null;
+    this.rebuild();
+    this.autosave.schedule(this.state);
+    this.notify();
+  }
+
+  async flush(): Promise<void> {
+    await this.autosave.flush();
+  }
+
+  getSaveInfo(): SaveInfo {
+    return { status: this.autosave.currentStatus, savedAt: this.autosave.lastSavedAt };
+  }
+
+  snapshot(): ProjectState | null {
+    return this.state === null ? null : (structuredClone(this.state) as ProjectState);
+  }
+
+  counts(): { objects: number; memories: number } {
+    return {
+      objects: this.state?.objects.length ?? 0,
+      memories: this.state?.memories.length ?? 0,
+    };
+  }
+
+  dispose(): void {
+    if (this.disposing) return;
+    this.disposing = true;
+    this.autosave.dispose();
+    this.runtime.renderer.domElement.removeEventListener("pointerdown", this.onPointerDown);
+    this.runtime.renderer.domElement.removeEventListener("pointerup", this.onPointerUp);
+    this.detachScene();
+  }
+
+  private detachScene(): void {
+    this.gizmo?.detach();
+    const helper = this.gizmo?.getHelper();
+    helper?.removeFromParent();
+    this.gizmo?.dispose();
+    this.gizmo = null;
+    for (const visual of this.visuals.values()) disposeProxyVisual(visual);
+    this.visuals.clear();
+    this.root.clear();
+    this.root.removeFromParent();
+    this.pointerStart = null;
+    this.selectedId = null;
+    this.scene = null;
+    this.state = null;
+    this.upSign = 1;
+  }
+
+  private rebuild(): void {
+    for (const visual of this.visuals.values()) disposeProxyVisual(visual);
+    this.visuals.clear();
+    this.root.clear();
+    if (this.state === null) return;
+    for (const object of this.state.objects) {
+      const visual = createProxyVisual(object, this.upSign);
+      this.visuals.set(object.id, visual);
+      this.root.add(visual.group);
+    }
+    if (this.selectedId !== null && this.visuals.has(this.selectedId)) {
+      setProxySelected(this.visuals.get(this.selectedId) as ProxyVisual, true);
+    } else {
+      this.selectedId = null;
+    }
+    this.attachGizmo();
+  }
+
+  private attachGizmo(): void {
+    if (this.viewMode !== "diorama" || this.selectedId === null) {
+      this.gizmo?.detach();
+      return;
+    }
+    const visual = this.visuals.get(this.selectedId);
+    if (!visual) {
+      this.gizmo?.detach();
+      return;
+    }
+    const gizmo = this.ensureGizmo();
+    gizmo.setMode(this.transformMode);
+    gizmo.attach(visual.group);
+  }
+
+  private ensureGizmo(): TransformControls {
+    if (this.gizmo !== null) return this.gizmo;
+    const gizmo = new TransformControls(this.runtime.camera, this.runtime.renderer.domElement);
+    gizmo.setSize(0.9);
+    gizmo.addEventListener("dragging-changed", (event) => {
+      const dragging = Boolean(event.value);
+      this.runtime.setOrbitEnabled(!dragging);
+      if (!dragging) this.commitGizmoTransform();
+    });
+    gizmo.addEventListener("objectChange", () => this.applyGizmoTransform());
+    this.runtime.scene.add(gizmo.getHelper());
+    this.gizmo = gizmo;
+    return gizmo;
+  }
+
+  private applyGizmoTransform(): void {
+    if (this.state === null || this.selectedId === null) return;
+    const visual = this.visuals.get(this.selectedId);
+    if (!visual) return;
+    const transform = this.readTransform(visual.group);
+    this.state = updateObjectCommand(this.state, this.selectedId, { transform }, nowIso());
+    this.autosave.schedule(this.state);
+  }
+
+  private commitGizmoTransform(): void {
+    if (this.state === null || this.selectedId === null) return;
+    const visual = this.visuals.get(this.selectedId);
+    if (!visual) return;
+    const object = this.state.objects.find((entry) => entry.id === this.selectedId);
+    if (object) applyProxyTransform(visual.group, object.transform);
+    this.notify();
+  }
+
+  private readTransform(group: THREE.Group): Transform3D {
+    return {
+      position: [round(group.position.x), round(group.position.y), round(group.position.z)],
+      rotation: [
+        round(group.rotation.x / DEG),
+        round(group.rotation.y / DEG),
+        round(group.rotation.z / DEG),
+      ],
+      scale: [round(group.scale.x), round(group.scale.y), round(group.scale.z)],
+    };
+  }
+
+  private nextPlacement(kind: ProxyKind): Transform3D {
+    const manifest = this.scene?.manifest;
+    const bounds = manifest?.bounds;
+    const target = manifest?.diorama.camera.target;
+    const centerX = target?.[0] ?? (bounds ? ((bounds.min[0] ?? 0) + (bounds.max[0] ?? 0)) / 2 : 0);
+    const centerZ = target?.[2] ?? (bounds ? ((bounds.min[2] ?? 0) + (bounds.max[2] ?? 0)) / 2 : 0);
+    const spawn = manifest?.firstPerson.spawns[0];
+    const eyeHeight = 1.6;
+    const floorY =
+      spawn !== undefined ? spawn.position[1] - this.upSign * eyeHeight : (bounds?.min[1] ?? 0);
+    const index = this.state?.objects.length ?? 0;
+    const columns = 5;
+    const column = index % columns;
+    const row = Math.floor(index / columns) % 4;
+    const spacing = 0.62;
+    const position: Vec3 = [
+      round(centerX + (column - (columns - 1) / 2) * spacing),
+      round(floorY + this.upSign * (proxySize(kind).height / 2 + 0.02)),
+      round(centerZ + (row - 1.5) * spacing),
+    ];
+    return { position, rotation: [0, 0, 0], scale: [1, 1, 1] };
+  }
+
+  private pick(event: PointerEvent): string | null {
+    const dom = this.runtime.renderer.domElement;
+    const rect = dom.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return null;
+    const pointer = new THREE.Vector2(
+      ((event.clientX - rect.left) / rect.width) * 2 - 1,
+      -((event.clientY - rect.top) / rect.height) * 2 + 1,
+    );
+    this.raycaster.setFromCamera(pointer, this.runtime.camera);
+    const targets = Array.from(this.visuals.values(), (visual) => visual.body);
+    const hit = this.raycaster.intersectObjects(targets, false)[0];
+    const objectId = hit?.object.userData.objectId;
+    return typeof objectId === "string" ? objectId : null;
+  }
+
+  private notify(): void {
+    for (const listener of this.listeners) listener();
+  }
+}

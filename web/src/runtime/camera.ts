@@ -124,6 +124,11 @@ export class CameraRig {
     this.controls.autoRotateSpeed = 0.8;
   }
 
+  /** The editor disables orbit while a transform gizmo drag is in progress. */
+  setOrbitEnabled(enabled: boolean): void {
+    this.controls.enabled = enabled;
+  }
+
   setMode(mode: ViewMode, spawnId?: string): void {
     if (mode === "first_person") {
       if (this.mode === "diorama") this.lastDiorama = this.readDioramaState();

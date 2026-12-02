@@ -4,14 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
-    <title>忆间 · M0.2 双模式运行时</title>
+    <title>忆间 · M0.3 编辑与存储</title>
   </head>
   <body>
     <div id="app">
       <header class="topbar">
         <div class="brand">
           <span class="brand-mark">忆间</span>
-          <span class="brand-sub">memory-scape · M0.2</span>
+          <span class="brand-sub">memory-scape · M0.3</span>
         </div>
         <div class="scene-title" id="scene-title">未加载场景</div>
         <div class="top-status" id="status">初始化…</div>
@@ -48,6 +48,102 @@
             <span>剖屋 / 开顶</span>
           </label>
           <button id="reset-camera" class="ghost" type="button">重置沙盘视角</button>
+        </section>
+
+        <section>
+          <h2>编辑 · M0.3</h2>
+          <div class="editor-toolbar">
+            <button data-add-object="box" type="button">+ 盒子</button>
+            <button data-add-object="cylinder" type="button">+ 圆柱</button>
+            <button data-add-object="plane" type="button">+ 平面</button>
+            <button data-add-object="sphere" type="button">+ 球体</button>
+          </div>
+          <div class="segmented segmented-3" id="transform-modes">
+            <button data-transform-mode="translate" class="active" type="button">移动</button>
+            <button data-transform-mode="rotate" type="button">旋转</button>
+            <button data-transform-mode="scale" type="button">缩放</button>
+          </div>
+          <div class="hint" id="selection-hint">未选中物件 · 点击场景中的代理体</div>
+          <label class="field">
+            <span>名称</span>
+            <input id="object-name" type="text" maxlength="40" disabled />
+          </label>
+          <div class="grid3">
+            <label class="field compact">
+              <span>X</span>
+              <input id="object-x" type="number" step="0.05" disabled />
+            </label>
+            <label class="field compact">
+              <span>Y</span>
+              <input id="object-y" type="number" step="0.05" disabled />
+            </label>
+            <label class="field compact">
+              <span>Z</span>
+              <input id="object-z" type="number" step="0.05" disabled />
+            </label>
+          </div>
+          <label class="field">
+            <span>旋转 Y（度）</span>
+            <input id="object-ry" type="number" step="5" disabled />
+          </label>
+          <label class="field">
+            <span>统一缩放</span>
+            <input id="object-scale" type="number" step="0.1" min="0.2" max="4" disabled />
+          </label>
+          <button id="object-delete" class="ghost danger" type="button" disabled>
+            删除选中物件
+          </button>
+        </section>
+
+        <section>
+          <h2>热点草稿</h2>
+          <div class="hint" id="memory-hint">选中物件后可添加记忆草稿</div>
+          <ul class="memory-list" id="memory-list"></ul>
+          <label class="field">
+            <span>标题</span>
+            <input id="memory-title" type="text" maxlength="60" />
+          </label>
+          <label class="field">
+            <span>正文</span>
+            <textarea id="memory-body" rows="3" maxlength="2000"></textarea>
+          </label>
+          <label class="field">
+            <span>年份</span>
+            <input id="memory-year" type="number" step="1" min="1800" max="2100" />
+          </label>
+          <label class="field">
+            <span>来源</span>
+            <select id="memory-provenance">
+              <option value="user_oral">用户口述</option>
+              <option value="real_material">真实素材</option>
+              <option value="ai_reconstructed">AI 重构</option>
+              <option value="system_generated">系统生成</option>
+            </select>
+          </label>
+          <button id="memory-add" type="button" disabled>添加草稿</button>
+          <div class="row">
+            <button id="memory-save" class="ghost" type="button" disabled>保存修改</button>
+            <button id="memory-cancel" class="ghost" type="button" disabled>取消</button>
+          </div>
+          <label class="file-input compact-file">
+            <span>附加媒体（OPFS）</span>
+            <input id="memory-media" type="file" accept="image/*,audio/*" disabled />
+          </label>
+          <div class="hint" id="memory-media-hint">媒体按 sha256 内容寻址存入 OPFS</div>
+        </section>
+
+        <section>
+          <h2>本地存储</h2>
+          <div class="storage-line">
+            <span id="storage-status">未保存</span>
+            <span id="storage-count">0 物件 · 0 条目</span>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="labels-toggle" checked />
+            <span>显示物件标签</span>
+          </label>
+          <button id="project-clear" class="ghost danger" type="button">清空本项目</button>
+          <div class="hint">IndexedDB 自动保存（500ms 防抖）；媒体走 OPFS，刷新不丢。</div>
         </section>
 
         <section>

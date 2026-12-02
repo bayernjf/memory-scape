@@ -292,6 +292,10 @@ export class SceneRuntime {
     this.emitMetrics(true);
   }
 
+  setOrbitEnabled(enabled: boolean): void {
+    this.rig?.setOrbitEnabled(enabled);
+  }
+
   setLodEnabled(_enabled: boolean): boolean {
     // M0.2 样本只有单个 LOD；Spark 内置 LOD 在 M0.1 实测无改善。
     return false;
