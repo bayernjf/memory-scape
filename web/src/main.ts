@@ -23,6 +23,14 @@ import {
   isIndexedDbAvailable,
 } from "./storage/idb";
 import { createOpfsMediaStore, isOpfsAvailable } from "./storage/opfs";
+import { loadWorldFromUrl } from "./world/model";
+import {
+  mountWorldPanel,
+  readWorldSelection,
+  type WorldPanel,
+  type WorldSceneLoadOptions,
+} from "./world/panel";
+import type { LoadedWorld } from "./world/types";
 
 function element<T extends HTMLElement>(id: string): T {
   const found = document.getElementById(id);
@@ -69,9 +77,20 @@ const diag = {
 };
 
 let loadedScene: LoadedScene | null = null;
+let loadedWorld: LoadedWorld | null = null;
+let worldPanel: WorldPanel | null = null;
 let lastReport: BenchmarkReport | null = null;
 let toastTimer = 0;
 let benchmarkRunning = false;
+
+interface SceneLoadOptions extends Partial<WorldSceneLoadOptions> {}
+
+interface SceneLoadResult {
+  projectKey: string;
+  restored: boolean;
+  objects: number;
+  memories: number;
+}
 
 const runtime = new SceneRuntime(viewport, {
   onMetrics: (metrics) => updateHud(metrics),
@@ -162,9 +181,10 @@ function updateHud(metrics: RuntimeMetrics): void {
   }
 }
 
-function updateSceneUi(scene: LoadedScene): void {
-  sceneTitle.textContent = `${scene.manifest.title} · ${scene.manifest.sceneId}`;
-  sceneTitle.title = scene.manifest.title;
+function updateSceneUi(scene: LoadedScene, displayTitle?: string): void {
+  const title = displayTitle ?? scene.manifest.title;
+  sceneTitle.textContent = `${title} · ${scene.manifest.sceneId}`;
+  sceneTitle.title = title;
   spawnSelect.replaceChildren();
   for (const spawn of scene.manifest.firstPerson.spawns) {
     const option = document.createElement("option");
@@ -177,7 +197,7 @@ function updateSceneUi(scene: LoadedScene): void {
   }
 }
 
-async function loadScene(url: string): Promise<void> {
+async function loadScene(url: string, options: SceneLoadOptions = {}): Promise<SceneLoadResult> {
   loader.classList.remove("hidden");
   loaderTitle.textContent = "加载场景包";
   loaderBar.style.width = "0%";
@@ -185,30 +205,48 @@ async function loadScene(url: string): Promise<void> {
   setStatus(`读取 ${url}`);
   let scene: LoadedScene | null = null;
   try {
+    // Save the outgoing project while its scene and projectKey are still live.
+    await editor.flush();
     scene = await loadSceneFromUrl(url);
+    if (
+      options.expectedSceneId !== undefined &&
+      scene.manifest.sceneId !== options.expectedSceneId
+    ) {
+      throw new Error(
+        `场景资产不匹配：世界清单要求 ${options.expectedSceneId}，实际加载 ${scene.manifest.sceneId}`,
+      );
+    }
     loaderTitle.textContent = scene.manifest.title;
     await runtime.load(scene);
     loadedScene = scene;
-    updateSceneUi(scene);
+    updateSceneUi(scene, options.displayTitle);
     editor.setViewMode(runtime.viewMode);
-    const attached = await editor.attach(scene);
+    const projectKey = options.projectKey ?? scene.manifest.sceneId;
+    const attached = await editor.attach(scene, {
+      projectKey,
+      ...(options.displayTitle === undefined ? {} : { projectLabel: options.displayTitle }),
+    });
     if (attached.restored && (attached.objects > 0 || attached.memories > 0)) {
-      showToast(`已恢复本地项目：${attached.objects} 物件 · ${attached.memories} 条目`);
+      showToast(`已恢复 ${projectKey}：${attached.objects} 物件 · ${attached.memories} 条目`);
     }
     if (runtime.supportsCutaway) {
       runtime.setCutaway(true);
     }
+    if (options.projectKey === undefined) worldPanel?.reset();
     lastReport = null;
     downloadButton.disabled = true;
     downloadButton.textContent = "下载最近报告 JSON";
     loader.classList.add("hidden");
     setStatus(`已加载 · ${scene.sourceLabel}`);
-    showToast("场景已加载，可在沙盘与第一人称之间切换");
+    showToast(options.displayTitle ? `已进入 ${options.displayTitle}` : "场景已加载，可在沙盘与第一人称之间切换");
     updateHud(runtime.getMetrics());
+    return attached;
   } catch (error) {
     scene?.dispose();
     loader.classList.add("hidden");
-    showError(error instanceof Error ? error : new Error(String(error)));
+    const failure = error instanceof Error ? error : new Error(String(error));
+    showError(failure);
+    throw failure;
   }
 }
 
@@ -219,6 +257,7 @@ async function loadSceneFile(file: File): Promise<void> {
   loaderMeta.textContent = "读取 .mscene…";
   let scene: LoadedScene | null = null;
   try {
+    await editor.flush();
     scene = await loadSceneFromFile(file);
     await runtime.load(scene);
     loadedScene = scene;
@@ -229,6 +268,7 @@ async function loadSceneFile(file: File): Promise<void> {
       showToast(`已恢复本地项目：${attached.objects} 物件 · ${attached.memories} 条目`);
     }
     if (runtime.supportsCutaway) runtime.setCutaway(true);
+    worldPanel?.reset();
     lastReport = null;
     downloadButton.disabled = true;
     loader.classList.add("hidden");
@@ -327,6 +367,54 @@ async function checkSpaceConsistency(): Promise<{ pass: boolean; detail: string 
   const detail = `pos Δ ${positionDelta.toFixed(4)} m · target Δ ${targetDelta.toFixed(4)} m · fp ${firstPerson?.mode ?? "—"}`;
   showToast(`空间一致性：${pass ? "通过" : "失败"}（${detail}）`);
   return { pass, detail };
+}
+
+async function initWorldPanel(): Promise<{
+  panel: WorldPanel | null;
+  world: LoadedWorld | null;
+}> {
+  const worldUrl =
+    new URLSearchParams(window.location.search).get("world") ?? "/worlds/shiketang.json";
+  const openButton = element<HTMLButtonElement>("world-open");
+  const hint = element<HTMLElement>("world-hint");
+  try {
+    loadedWorld = await loadWorldFromUrl(worldUrl);
+    worldPanel = mountWorldPanel({
+      world: loadedWorld,
+      loadScene: (url, options) => loadScene(url, options),
+      countProject: async (projectKey) => {
+        const project = await projectStore.load(projectKey);
+        return {
+          objects: project?.objects.length ?? 0,
+          memories: project?.memories.length ?? 0,
+        };
+      },
+      onToast: (message) => showToast(message),
+    });
+    openButton.disabled = false;
+    const scenes = loadedWorld.manifest.places.reduce(
+      (sum, place) => sum + place.scenes.length,
+      0,
+    );
+    hint.textContent = `${loadedWorld.manifest.title} · ${loadedWorld.manifest.places.length} 个地点 / ${scenes} 个年代`;
+  } catch (error) {
+    hint.textContent = `世界地图未加载：${asError(error).message}`;
+    setStatus("世界地图不可用，仍可单场景编辑");
+    console.warn("world manifest unavailable", error);
+  }
+
+  window.__m2 = {
+    world: worldPanel?.world ?? null,
+    panel: worldPanel,
+    loadPlace: async (placeId, era) => {
+      if (!worldPanel) throw new Error("世界地图尚未加载");
+      return worldPanel.select(placeId, era);
+    },
+    current: () => worldPanel?.current() ?? null,
+    places: () => worldPanel?.places() ?? [],
+    open: () => worldPanel?.open(),
+  };
+  return { panel: worldPanel, world: loadedWorld };
 }
 
 function bindEvents(): void {
@@ -444,7 +532,7 @@ declare global {
   interface Window {
     __m02?: {
       runtime: SceneRuntime;
-      loadScene: (url: string) => Promise<void>;
+      loadScene: (url: string, options?: SceneLoadOptions) => Promise<SceneLoadResult>;
       setView: (mode: "diorama" | "first_person") => void;
       runBenchmark: (kind: "diorama-fixed" | "diorama-orbit" | "first-fixed") => Promise<BenchmarkReport>;
       spaceCheck: () => Promise<{ pass: boolean; detail: string }>;
@@ -488,6 +576,14 @@ declare global {
     __m12?: InterviewPanel;
     __m13?: StoryPanel;
     __m14?: FilmPanel;
+    __m2?: {
+      world: WorldPanel["world"] | null;
+      panel: WorldPanel | null;
+      loadPlace: (placeId: string, era?: string) => Promise<SceneLoadResult>;
+      current: () => ReturnType<WorldPanel["current"]>;
+      places: () => ReturnType<WorldPanel["places"]>;
+      open: () => void;
+    };
     __m04?: {
       editor: SceneEditor;
       exportArchive: () => Promise<string>;
@@ -559,4 +655,22 @@ bindEvents();
 updateHud(runtime.getMetrics());
 
 const requestedScene = new URLSearchParams(window.location.search).get("scene");
-void loadScene(requestedScene || "/scenes/playroom/scene.json");
+const { panel: activePanel, world: activeWorld } = await initWorldPanel();
+
+const defaultScene = "/scenes/playroom/scene.json";
+if (requestedScene !== null) {
+  await loadScene(requestedScene).catch(() => undefined);
+} else {
+  const savedSelection =
+    activeWorld === null ? null : readWorldSelection(window.localStorage, activeWorld.manifest);
+  if (savedSelection !== null && activePanel !== null) {
+    try {
+      await activePanel.select(savedSelection.placeId, savedSelection.era);
+    } catch {
+      errorPanel.hidden = true;
+      await loadScene(defaultScene).catch(() => undefined);
+    }
+  } else {
+    await loadScene(defaultScene).catch(() => undefined);
+  }
+}

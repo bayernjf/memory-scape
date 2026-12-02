@@ -4,14 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
-    <title>忆间 · M1.4 短片导出</title>
+    <title>忆间 · M2.2 世界地图</title>
   </head>
   <body>
     <div id="app">
       <header class="topbar">
         <div class="brand">
           <span class="brand-mark">忆间</span>
-          <span class="brand-sub">memory-scape · M1.4</span>
+          <span class="brand-sub">memory-scape · M2.2</span>
         </div>
         <div class="scene-title" id="scene-title">未加载场景</div>
         <div class="top-status" id="status">初始化…</div>
@@ -39,6 +39,12 @@
             <span>进入落点</span>
             <select id="spawn-select"></select>
           </label>
+        </section>
+
+        <section>
+          <h2>世界 · M2.2</h2>
+          <button id="world-open" type="button" disabled>打开世界地图</button>
+          <div class="hint" id="world-hint">正在读取世界清单…</div>
         </section>
 
         <section>
@@ -427,6 +433,48 @@
                 </div>
               </div>
             </section>
+          </div>
+        </div>
+      </dialog>
+
+      <dialog id="world-dialog" class="world-dialog" aria-labelledby="world-dialog-title">
+        <div class="world-shell">
+          <header class="world-head">
+            <div>
+              <span class="story-kicker">世界地图 · M2.2</span>
+              <h3 id="world-dialog-title">在同一张街区图上切换年代</h3>
+              <div class="world-summary" id="world-summary">读取世界清单…</div>
+            </div>
+            <button id="world-close" class="ghost" type="button">关闭</button>
+          </header>
+
+          <div class="world-body">
+            <section class="world-map-panel">
+              <div class="world-map-frame">
+                <svg id="world-map" class="world-map" role="img" aria-label="世界示意地图"></svg>
+                <div class="world-map-loading" id="world-loading" hidden>
+                  <span class="world-spinner" aria-hidden="true"></span>
+                  <strong id="world-loading-title">正在加载年代场景</strong>
+                  <span id="world-loading-detail">36 MB 样例包，请稍候</span>
+                </div>
+              </div>
+              <div class="world-map-foot">
+                <span id="world-map-meta">—</span>
+                <span>锚点为归一化坐标 · 本地 SVG 示意 · 断网可用</span>
+              </div>
+            </section>
+
+            <aside class="world-side">
+              <div class="world-section-head">
+                <h4>地点</h4>
+                <span id="world-count">0 个地点</span>
+              </div>
+              <div class="world-place-list" id="world-place-list"></div>
+              <div class="world-selected" id="world-selected">
+                <div class="world-selected-empty">从地图或列表选择一个地点</div>
+              </div>
+              <div class="world-error" id="world-error" hidden></div>
+            </aside>
           </div>
         </div>
       </dialog>
