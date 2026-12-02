@@ -3,7 +3,7 @@
 ## 待办登记（标准）
 
 > 本段是本产品唯一活跃待办入口；完成一项改 `done`，并在「最近变更」留证据。
-> 最近同步：2026-12-02（M2.7a 收口）
+> 最近同步：2026-12-02（M2.7b 收口）
 
 <!-- tier:todos v1 -->
 | id | title | status | priority | owner | next | evidence | updated |
@@ -35,12 +35,13 @@
 | MS-26 | M2.6 记忆脑图预览 | done | p1 | self | 世界内全部 `projectKey` 聚合为 place/era/object/memory/story 节点与语义边；粒子脑壳 + Bloom；单击记忆卡、双击下潜并选中物件、重开保留选中；`verify:m2-6 pass=true`（34 节点 / 38 边） | `web/src/brain/`、`web/scripts/verify-m2-6.mjs`、`web/artifacts/report-m26-brain.json`、`docs/design/M2.6-记忆脑图.md` | 2026-12-02 |
 | MS-25 | M2.4/M2.5 世界归档与验收 | done | p1 | self | `.mworld` 导出/导入、媒体去重、连续切换资源/性能、M2 E2E 报告；M2 八条验收全通过 | `docs/design/M2-验收报告.md`、`web/artifacts/report-m24-world.json`、`web/artifacts/report-m25-acceptance.json` | 2026-12-02 |
 | MS-27 | M2.7a 记忆脑图搜索与年代筛选 | done | p1 | self | 新增 `filter.ts` 纯函数与 13 个单测；多词连续短语优先、四位年份精确、年代胶囊、结果计数、空结果、Esc/清除/回到全图、选中隐藏与恢复；内置浏览器 65 节点实测搜索 4/11、2026 32/65、叠加 2/6，下潜回归通过；未额外启动 Chrome | `web/src/brain/filter.ts`、`web/src/brain/panel.ts`、`docs/design/M2.7-脑图搜索与筛选.md`、`docs/design/M2.7-内置浏览器验证.md` | 2026-12-02 |
+| MS-28 | M2.7b 标签 LOD 与 2D 降级 | done | p1 | self | `lod.ts` 8 单测、`flat.ts` 4 单测；`panel.ts` 记忆/物件标签 LOD（4.35/3.55，12/20 配额，屏幕碰撞）、SVG 2D（65/63 节点边，保留筛选/选中/卡片/键盘/双击）、`setMode`/`setCameraDistance`、WebGL 失败与 contextlost 回退；内置浏览器 `bib` 1016×811 全量/筛选/空结果/模式保持/合成降级通过；`npm test` 19 文件 / 119 测试、`typecheck`、`web:build` 通过 | `web/src/brain/lod.ts`、`flat.ts`、`panel.ts`、`docs/design/M2.7b-标签LOD与2D降级.md`、`docs/design/M2.7b-内置浏览器验证.md` | 2026-12-02 |
 <!-- /tier:todos -->
 
 ## 当前状态（2026-12-02）
 
 - 产品名：对外暂用 **「忆间」**，仓库/工程代号 **`memory-scape`**。
-- 阶段：**M0.1～M0.4 已完成（M0 验收通过），M1.1～M1.5 全部完成（M1 验收通过），M2 全部完成（M2.0～M2.5 通过 M2 验收），M2.6 记忆脑图预览与 M2.7a 脑图搜索/年代筛选已完成**。
+- 阶段：**M0.1～M0.4 已完成（M0 验收通过），M1.1～M1.5 全部完成（M1 验收通过），M2 全部完成（M2.0～M2.5 通过 M2 验收），M2.6 记忆脑图预览、M2.7a 脑图搜索/年代筛选与 M2.7b 标签 LOD/2D 降级已完成**。
 - 分类：Tier 3；工程与文档惯例沿用 Tier 0 产品仓。
 - 产品定位：微缩沙盘 + 第一人称记忆空间；3DGS 场景 + 沙盘布景 + 物件热点 + AI 记忆访谈 + 可编辑故事线。
 - M1 边界：单场景（一个房间或院子）→ 沙盘布景 → 物件热点 → 进入第一人称做 AI 访谈 → 导出 60 秒混合镜头短片；不做多场景、多人协作、通用编辑器。
@@ -66,12 +67,13 @@
 
 ## 下一步
 
-1. 记忆脑图增强（可选）：标签 LOD、2D 降级、人物/标签节点（需先扩数据模型）；搜索/年代筛选已由 M2.7a 完成。
+1. M3 共享发布：受 **MS-07 公开策略** 与 **MS-08 正式名** 两个 owner 决策阻塞，决策前不进入实现。
 2. 真实两年代 3DGS 场景包接入：替换 `manifestUrl`/`sceneId`，不改世界数据结构。
-3. 短片增强（可选）与真实 LLM 接入仍排后。
+3. 记忆脑图人物/标签节点（需先扩数据模型）；短片增强（可选）与真实 LLM 接入仍排后。
 
 ## 最近变更
 
+- 2026-12-02：M2.7b 标签 LOD 与 2D 降级完成（MS-28）。新增 `web/src/brain/lod.ts`（`labelTierForDistance`、`selectLabelNodes`、12/20 标签配额，物件层保留 8 个槽位）与 8 个单测、`flat.ts`（3D x/y 确定性投影）与 4 个单测；`panel.ts` 接入独立标签层（约 100 ms 节流、屏幕边界/矩形碰撞、选中优先）、2D SVG（边/节点、悬停 tooltip、单击出卡、键盘 Enter、双击下潜、邻接边高亮）、`setMode`/`setCameraDistance`、`state()` 的 `mode/labels/labelTier`、WebGL 创建失败与 `webglcontextlost` 自动切 2D；`main.ts` 暴露 `__brain.setMode/setCameraDistance`。按 owner 要求只用豆包工作内置浏览器（`browserId=bib`，本次 1016×811），未启动额外 Chrome：默认 3D 65/65、覆盖标签 0；4.1 记忆层 7–8 个；3.3 物件层 13 个且含物件标签；拉远归零；2D 65 节点/63 边，2026 32/65、叠加「记忆 1」6/65、空结果 0/65，单击/Enter/真实双击与模式/筛选/选中保持均通过；合成 `webglcontextlost` 自动降级。门禁：`npm test` 19 文件 / 119 测试、`npm run typecheck`、`npm run web:build` 通过。截图 `web/artifacts/m27b-bib-*.png`；设计与验证见 `docs/design/M2.7b-标签LOD与2D降级.md`、`docs/design/M2.7b-内置浏览器验证.md`。下一步 M3（受 MS-07/MS-08 阻塞）。
 - 2026-12-02：M2.7a 脑图搜索与年代筛选完成（MS-27）。新增 `web/src/brain/filter.ts` 与 13 个单测：多词连续短语优先、四位数字 token 精确匹配 year/era、纯数字 token 只搜节点自身文本并剔除四位年份、不继承地点名数字；`panel.ts` 新增搜索框、年代胶囊、结果计数、空结果、`Esc`/清除/回到全图与选中隐藏/恢复；`state()` 增加 `visibleNodes`/`visibleEdges`/`matches`/`query`/`era`。按 owner 要求只用豆包工作内置浏览器（`browserId=bib`，792×811）验证，未启动额外 Chrome：65 节点默认全图，搜索「记忆 1」命中 4 / 显示 11，2026 显示 32 / 65，叠加命中 2 / 显示 6，空结果 0，重置恢复 65 / 65，下潜选中「盒子 1」并提示「已进入 1998 记忆 1」。截图 `web/artifacts/m27-bib-full.png` / `m27-bib-search.png` / `m27-bib-era.png` / `m27-bib-combined.png`；设计与验证见 `docs/design/M2.7-脑图搜索与筛选.md`、`docs/design/M2.7-内置浏览器验证.md`。门禁：`npm test` 17 文件 / 107 测试通过，`npm run typecheck`、`npm run web:build` 通过。下一步 M2.7b（标签 LOD/2D 降级）或 M3 共享发布。
 - 2026-12-02：M2.4/M2.5 完成（MS-25），M2 验收通过。`.mworld` v1 落地 `meta.json` / `world.json` / `projects/<projectKey>/project.json` / `media/<sha256>`，不内嵌 `.mscene`；导出遍历当前世界全部 projectKey，媒体按 sha256 去重；导入只接受同 worldId、同名覆盖、其他保留；世界面板新增导出/导入按钮。`verify:m2-4 pass=true`：归档 6 文件 / 2 项目 / 1 媒体，清空后导入 2 项目 / 40 物件 / 20 记忆 / 1 媒体，1998 与 2026 均恢复 20/10，媒体 sha256 一致。`verify:m2-5 pass=true`：2 地点 / 3 年代、pin 误差 0、两年代 20/10 不串、刷新恢复 1998、相机 position Δ 7.816e-14、连续 10 次切换 heap -1.5 MB / textures 30→30、`.mworld` 回归、断网地图、M2.2/M2.3 回归全部通过；同会话性能基线 26.72 FPS，切换后 26.00 FPS / P95 52.0 ms（10% FPS / 15% P95 容差，相对差异约 2.7%）。修复 Spark `rgbaDisplaceEdits.sdfTexture` 未释放导致的纹理泄漏，以及导入覆盖当前项目后旧 autosave 回写；M2 验收报告 `docs/design/M2-验收报告.md`。
 - 2026-12-02：M2.6 记忆脑图预览完成（MS-26）。新增 `web/src/brain/types.ts`、`graph.ts`、`graph.test.ts`、`panel.ts`；从世界清单全部 `projectKey` 聚合 `ProjectState` 生成五类节点与六类语义边，确定性聚类布局 + Three.js 粒子脑壳 + Bloom；单击出记忆卡，双击/按钮复用 `WorldPanel.select()` 下潜并选中物件，重开保留上次选中。`verify:m2-6 pass=true`：2 地点 / 3 年代 / 16 物件 / 12 记忆 / 1 故事线，34 节点 / 38 边，canvas 1029×744，下潜 `projectKey=shipai-heleli:heleli-1:1998` 且选中物件一致；`report-m26-brain.json` 与四张截图落盘。只读，不做图内编辑、人物节点或搜索筛选。下一步 M2.4。
