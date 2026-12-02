@@ -620,6 +620,12 @@ export class SceneRuntime {
     }
     if (this.mesh) {
       this.scene.remove(this.mesh);
+      // Spark's `SplatMesh.dispose()` does not release the accumulator's
+      // SDF edit texture. Without this, every scene switch leaks one texture.
+      const editable = this.mesh as SplatMesh & {
+        rgbaDisplaceEdits?: { sdfTexture?: THREE.Texture };
+      };
+      editable.rgbaDisplaceEdits?.sdfTexture?.dispose();
       this.mesh.dispose();
       this.mesh = null;
     }
