@@ -1,0 +1,148 @@
+{
+  "pass": true,
+  "checks": {
+    "buttonEnabled": true,
+    "opened": true,
+    "hasStats": true,
+    "hasNodes": true,
+    "hasEdges": true,
+    "canvasSized": true,
+    "cardVisible": true,
+    "cardHasBody": true,
+    "cardAction": true,
+    "enteredScene": true,
+    "enteredObject": true,
+    "brainClosedAfterEnter": true,
+    "reopenPreservedSelection": true
+  },
+  "checksDetail": {
+    "buttonEnabled": true,
+    "opened": {
+      "opened": true,
+      "loading": false,
+      "nodes": 34,
+      "edges": 38,
+      "stats": {
+        "places": 2,
+        "eras": 3,
+        "objects": 16,
+        "memories": 12,
+        "stories": 1,
+        "edges": 38
+      },
+      "selectedId": null,
+      "selectedLabel": null
+    },
+    "canvas": {
+      "width": 1029,
+      "height": 744,
+      "clientWidth": 1029,
+      "clientHeight": 744
+    },
+    "selected": {
+      "state": {
+        "opened": true,
+        "loading": false,
+        "nodes": 34,
+        "edges": 38,
+        "stats": {
+          "places": 2,
+          "eras": 3,
+          "objects": 16,
+          "memories": 12,
+          "stories": 1,
+          "edges": 38
+        },
+        "selectedId": "memory:shipai-heleli:heleli-1:1998:93a94206-e38e-4109-a78f-0b5713e34048",
+        "selectedLabel": "1998 的记忆 1"
+      },
+      "title": "1998 的记忆 1",
+      "body": "1998 年，这张盒子 1旁边发生过一件小事。",
+      "action": "进入现场"
+    },
+    "afterEnter": {
+      "state": {
+        "opened": false,
+        "loading": false,
+        "nodes": 34,
+        "edges": 38,
+        "stats": {
+          "places": 2,
+          "eras": 3,
+          "objects": 16,
+          "memories": 12,
+          "stories": 1,
+          "edges": 38
+        },
+        "selectedId": "memory:shipai-heleli:heleli-1:1998:93a94206-e38e-4109-a78f-0b5713e34048",
+        "selectedLabel": "1998 的记忆 1"
+      },
+      "current": {
+        "worldId": "shipai-heleli",
+        "placeId": "heleli-1",
+        "era": "1998",
+        "projectKey": "shipai-heleli:heleli-1:1998"
+      },
+      "selectedObjectId": "c64a1e91-9963-4777-8fa8-a546708c3fe6",
+      "counts": {
+        "objects": 8,
+        "memories": 6
+      }
+    },
+    "reopened": {
+      "opened": true,
+      "loading": false,
+      "nodes": 34,
+      "edges": 38,
+      "stats": {
+        "places": 2,
+        "eras": 3,
+        "objects": 16,
+        "memories": 12,
+        "stories": 1,
+        "edges": 38
+      },
+      "selectedId": "memory:shipai-heleli:heleli-1:1998:93a94206-e38e-4109-a78f-0b5713e34048",
+      "selectedLabel": "1998 的记忆 1"
+    },
+    "memory": {
+      "id": "memory:shipai-heleli:heleli-1:1998:93a94206-e38e-4109-a78f-0b5713e34048",
+      "kind": "memory",
+      "label": "1998 的记忆 1",
+      "placeId": "heleli-1",
+      "era": "1998",
+      "objectId": "c64a1e91-9963-4777-8fa8-a546708c3fe6"
+    },
+    "seed1998": {
+      "projectKey": "shipai-heleli:heleli-1:1998",
+      "counts": {
+        "objects": 8,
+        "memories": 6
+      },
+      "storyStatus": "ready"
+    },
+    "seed2026": {
+      "projectKey": "shipai-heleli:heleli-1:2026",
+      "counts": {
+        "objects": 4,
+        "memories": 3
+      },
+      "storyStatus": null
+    },
+    "seedArcade": {
+      "projectKey": "shipai-heleli:arcade:1998",
+      "counts": {
+        "objects": 4,
+        "memories": 3
+      },
+      "storyStatus": null
+    }
+  },
+  "screenshots": [
+    "m26-brain.png",
+    "m26-selected.png",
+    "m26-entered.png",
+    "m26-reopen.png"
+  ],
+  "generatedAt": "2026-12-02T10:44:53.177Z"
+}

@@ -4,14 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
-    <title>忆间 · M2.3 年代对照</title>
+    <title>忆间 · M2.6 记忆脑图</title>
   </head>
   <body>
     <div id="app">
       <header class="topbar">
         <div class="brand">
           <span class="brand-mark">忆间</span>
-          <span class="brand-sub">memory-scape · M2.3</span>
+          <span class="brand-sub">memory-scape · M2.6</span>
         </div>
         <div class="scene-title" id="scene-title">未加载场景</div>
         <div class="top-status" id="status">初始化…</div>
@@ -42,9 +42,13 @@
         </section>
 
         <section>
-          <h2>世界 · M2.3</h2>
+          <h2>世界 · M2.6</h2>
           <button id="world-open" type="button" disabled>打开世界地图</button>
           <div class="hint" id="world-hint">正在读取世界清单…</div>
+          <button id="brain-open" class="ghost brain-open-button" type="button" disabled>
+            打开记忆脑图
+          </button>
+          <div class="hint" id="brain-hint">把地点、物件、记忆连成一张可下潜的图</div>
         </section>
 
         <section>
@@ -474,6 +478,65 @@
                 <div class="world-selected-empty">从地图或列表选择一个地点</div>
               </div>
               <div class="world-error" id="world-error" hidden></div>
+            </aside>
+          </div>
+        </div>
+      </dialog>
+
+      <dialog id="brain-dialog" class="brain-dialog" aria-labelledby="brain-dialog-title">
+        <div class="brain-shell">
+          <header class="brain-head">
+            <div>
+              <span class="story-kicker">记忆脑图 · M2.6</span>
+              <h3 id="brain-dialog-title">记忆不是列表，是一张会发光的网</h3>
+              <div class="brain-summary" id="brain-summary">读取世界记忆…</div>
+            </div>
+            <div class="brain-head-actions">
+              <button id="brain-reset" class="ghost" type="button">回到全图</button>
+              <button id="brain-refresh" class="ghost" type="button">重新感知</button>
+              <button id="brain-close" class="ghost" type="button">关闭</button>
+            </div>
+          </header>
+
+          <div class="brain-body">
+            <section class="brain-stage-wrap">
+              <div id="brain-stage" class="brain-stage" aria-label="3D 记忆脑图">
+                <div class="brain-hud">
+                  <div class="brain-stats" id="brain-stats">—</div>
+                  <div class="brain-legend">
+                    <span><i style="--dot: #6ea8fe"></i>地点</span>
+                    <span><i style="--dot: #7dd3fc"></i>年代</span>
+                    <span><i style="--dot: #a7f3d0"></i>物件</span>
+                    <span><i style="--dot: #fbbf24"></i>记忆</span>
+                    <span><i style="--dot: #c084fc"></i>故事线</span>
+                  </div>
+                </div>
+                <div id="brain-tooltip" class="brain-tooltip" hidden></div>
+                <div id="brain-loading" class="brain-loading" hidden>
+                  <span class="brain-spinner" aria-hidden="true"></span>
+                  <strong id="brain-loading-title">正在感知记忆</strong>
+                  <span id="brain-loading-detail">聚合世界清单里的地点、物件、记忆与故事线…</span>
+                </div>
+                <div id="brain-empty" class="brain-empty" hidden>
+                  这个世界还没有可聚合的记忆。
+                </div>
+              </div>
+              <div class="brain-foot">
+                <span>拖拽旋转 · 滚轮缩放 · 悬停看关系 · 单击看法 · 双击进入现场</span>
+                <span id="brain-node-count">—</span>
+              </div>
+            </section>
+
+            <aside class="brain-side">
+              <div class="brain-side-head">
+                <h4>记忆节点</h4>
+                <span>语义关联 · 非脑区功能</span>
+              </div>
+              <div class="brain-card-empty" id="brain-card-empty">
+                单击任意节点查看记忆，双击直接进入现场
+              </div>
+              <div class="brain-card" id="brain-card" hidden></div>
+              <div class="brain-error" id="brain-error" hidden></div>
             </aside>
           </div>
         </div>

@@ -3,7 +3,7 @@
 ## 待办登记（标准）
 
 > 本段是本产品唯一活跃待办入口；完成一项改 `done`，并在「最近变更」留证据。
-> 最近同步：2026-12-02（M2.3）
+> 最近同步：2026-12-02（M2.6）
 
 <!-- tier:todos v1 -->
 | id | title | status | priority | owner | next | evidence | updated |
@@ -32,13 +32,14 @@
 | MS-22 | M2.1 世界模型与样例 manifest | done | p1 | self | `web/src/world/` 类型、解析、校验、查询、`loadWorldFromUrl()`；10 个单元测试；样例 `shiketang.json` 2 地点 / 1 地点 2 年代 | `web/src/world/`、`web/public/worlds/shiketang.json` | 2026-12-02 |
 | MS-23 | M2.2 地图面板与场景切换 | done | p1 | self | SVG 示意地图、地点/年代切换、按 `projectKey` 恢复各自项目、切换前 flush、刷新恢复；1998/2026 各 20/10 不串，`verify:m2-2 pass=true` | `web/src/world/panel.ts`、`web/scripts/verify-m2-2.mjs`、`web/artifacts/report-m22-map.json` | 2026-12-02 |
 | MS-24 | M2.3 年代对照与相机连续 | done | p1 | self | 同地点 A/B 切换保留沙盘 position/target/up/fov；坐标/transform/bounds 不兼容时回退默认视角并提示；`verify:m2-3 pass=true`，相机 position Δ 4.26e-14 | `web/src/world/camera-compat.ts`、`web/scripts/verify-m2-3.mjs`、`web/artifacts/report-m23-era.json` | 2026-12-02 |
+| MS-26 | M2.6 记忆脑图预览 | done | p1 | self | 世界内全部 `projectKey` 聚合为 place/era/object/memory/story 节点与语义边；粒子脑壳 + Bloom；单击记忆卡、双击下潜并选中物件、重开保留选中；`verify:m2-6 pass=true`（34 节点 / 38 边） | `web/src/brain/`、`web/scripts/verify-m2-6.mjs`、`web/artifacts/report-m26-brain.json`、`docs/design/M2.6-记忆脑图.md` | 2026-12-02 |
 | MS-25 | M2.4/M2.5 世界归档与验收 | open | p1 | self | `.mworld` 导出/导入、媒体去重、连续切换性能/内存、M2 E2E 报告 | `docs/design/M2-多场景与地图.md` §5/§6 | 2026-12-02 |
 <!-- /tier:todos -->
 
 ## 当前状态（2026-12-02）
 
 - 产品名：对外暂用 **「忆间」**，仓库/工程代号 **`memory-scape`**。
-- 阶段：**M0.1～M0.4 已完成（M0 验收通过），M1.1～M1.5 全部完成（M1 验收通过），M2.0 方案、M2.1 世界模型、M2.2 地图与场景切换、M2.3 年代对照与相机连续已完成**；下一步 M2.4 `.mworld` 世界归档。
+- 阶段：**M0.1～M0.4 已完成（M0 验收通过），M1.1～M1.5 全部完成（M1 验收通过），M2.0 方案、M2.1 世界模型、M2.2 地图与场景切换、M2.3 年代对照与相机连续、M2.6 记忆脑图预览已完成**；下一步 M2.4 `.mworld` 世界归档与 M2.5 M2 验收。
 - 分类：Tier 3；工程与文档惯例沿用 Tier 0 产品仓。
 - 产品定位：微缩沙盘 + 第一人称记忆空间；3DGS 场景 + 沙盘布景 + 物件热点 + AI 记忆访谈 + 可编辑故事线。
 - M1 边界：单场景（一个房间或院子）→ 沙盘布景 → 物件热点 → 进入第一人称做 AI 访谈 → 导出 60 秒混合镜头短片；不做多场景、多人协作、通用编辑器。
@@ -56,6 +57,7 @@
 - M2.1 世界模型：`web/src/world/` 提供 `parseWorldManifest()`、范围/重复键/重复年代校验、默认地点、按 projectKey 查找、`worldSceneUrl()` 与 `loadWorldFromUrl()`；样例 `web/public/worlds/shiketang.json` 2 地点 / 1 地点 2 年代。10 个单元测试通过；当前两个年代复用 `playroom-1p2m` 样例资产，仅验证键与切换底座。
 - M2.2 地图与切换：`web/src/world/panel.ts` SVG 地图 + 地点/年代 chips + 当前高亮 + 每个 projectKey 的 20/10 计数；`storage/idb.ts` v2 按 `projectKey` 存 `projectRecords` 并迁移 M1 sceneId 记录；`main.ts` 启动读 `/worlds/shiketang.json`，切换前 `editor.flush()`，加载后校验 `sceneId`，`localStorage` 记住地点/年代。`verify:m2-2 pass=true`，截图 `m22-map.png` / `m22-restored.png` / `m22-map-current.png`。
 - M2.3 年代对照与相机连续：`web/src/world/camera-compat.ts` 纯函数检查同地点、`coordinateSystem`、`transform`、`bounds` 体积重叠率（≥0.5）与目标点范围；`SceneRuntime.captureCamera()` / `restoreCamera()` 复用 M1.5 `CameraSnapshot`；`loadScene()` 销毁旧场景前捕获、新场景加载后恢复或回退，`WorldPanel` 显示“已保留切换前机位”或具体原因。`verify:m2-3 pass=true`：1998→2026 相机 position Δ 4.26e-14、target/up/fov Δ 0；`transform.scale=2` 时回退默认视角并提示，position Δ 7.11e-15。
+- M2.6 记忆脑图预览：`web/src/brain/` 从世界清单全部 `projectKey` 聚合 `ProjectState`，生成 place/era/object/memory/story 五类节点与 place-era / era-object / memory-object / era-memory / era-story / story-memory 六类边；`graph.ts` 用确定性聚类布局，`panel.ts` 用 Three.js 粒子脑壳 + Bloom 呈现，支持悬停邻接、单击记忆卡、双击/按钮下潜并选中物件，重开保留上次选中。`verify:m2-6 pass=true`：2 地点 / 3 年代 / 16 物件 / 12 记忆 / 1 故事线，34 节点 / 38 边，下潜到 `shipai-heleli:heleli-1:1998`。只读，不做图内编辑、人物节点或搜索筛选；设计见 `docs/design/M2.6-记忆脑图.md`。
 - M1.5 验收：`verify:m1-5` 覆盖 PRD §5 六条，双模式 60.00 FPS / P95 18.3～18.5 ms、场景 36.62 MB、20/10 刷新保持、访谈 `sourceQuote` 精确校验、6 镜头/60 秒 MP4、5 条来源含 1 条 AI 重构；双模式切换 pos/target Δ 0.0000 m，导出后相机 position/target/fov Δ 均为 0。新增 `CameraRig.captureState/restoreState`，修复导出后视角回退与进度条残留；M1 验收报告 `docs/design/M1-验收报告.md`，报告 `web/artifacts/report-m15-acceptance.json`。
 - 设计基线：双模式共用 SceneGraph；`.mscene`（不可变场景包）+ `.mproject`（可编辑记忆/故事）；M0 不内置 3DGS 重建；本地优先、AI 只发文本；M1 光照只做外观预设。
 - 边界：与 BayJF BJ-07 的 3DGS 视觉入口是两个独立产品，不合并、不共用渲染/资产管线。
@@ -64,10 +66,12 @@
 
 1. M2.4 `.mworld` 世界归档：导出/导入、媒体去重、校验。
 2. M2.5 验收：同一街区两个年代对照漫游、连续切换性能/内存与 E2E 报告。
-3. 短片增强（可选）与真实 LLM 接入仍排后，不阻塞 M2。
+3. 记忆脑图增强（可选，不阻塞 M2.4/M2.5）：搜索/年代筛选、标签 LOD、2D 降级、人物/标签节点（需先扩数据模型）。
+4. 短片增强（可选）与真实 LLM 接入仍排后，不阻塞 M2。
 
 ## 最近变更
 
+- 2026-12-02：M2.6 记忆脑图预览完成（MS-26）。新增 `web/src/brain/types.ts`、`graph.ts`、`graph.test.ts`、`panel.ts`；从世界清单全部 `projectKey` 聚合 `ProjectState` 生成五类节点与六类语义边，确定性聚类布局 + Three.js 粒子脑壳 + Bloom；单击出记忆卡，双击/按钮复用 `WorldPanel.select()` 下潜并选中物件，重开保留上次选中。`verify:m2-6 pass=true`：2 地点 / 3 年代 / 16 物件 / 12 记忆 / 1 故事线，34 节点 / 38 边，canvas 1029×744，下潜 `projectKey=shipai-heleli:heleli-1:1998` 且选中物件一致；`report-m26-brain.json` 与四张截图落盘。只读，不做图内编辑、人物节点或搜索筛选。下一步 M2.4。
 - 2026-12-02：M2.3 完成（MS-24）。新增 `web/src/world/camera-compat.ts` 同地点相机兼容判断与 7 个单元测试；`SceneRuntime.captureCamera()` / `restoreCamera()` 复用 M1.5 `CameraSnapshot`，`loadScene()` 在销毁旧场景前捕获并在新场景加载后恢复或回退；`WorldPanel` 传 `preserveCamera` 并显示机位保留/回退提示。`verify:m2-3 pass=true`：1998→2026 相机 position Δ 4.26e-14、target/up/fov Δ 0；把 1998 `transform.scale` 改为 2 后回退默认视角，position Δ 7.11e-15，toast 含“两个年代场景变换不一致，已回到该年代默认视角”；`report-m23-era.json` 与三张截图落盘。下一步 M2.4。
 - 2026-12-02：M2.2 完成（MS-23）。新增 `web/src/world/panel.ts` SVG 街区图、地点卡/年代 chips、当前高亮与每个 `projectKey` 计数；IndexedDB v2 `projectRecords` 按 `projectKey` 存储并迁移 M1 `sceneId` 记录；`editor.attach()` / `loadScene()` 支持 `projectKey`/`expectedSceneId`，切换前 flush，加载后校验资产 ID；`localStorage` 恢复上次地点/年代。`verify:m2-2 pass=true`：2 地点/3 年代，1998 与 2026 各 20/10 不串，未 flush 直接切换不丢，刷新回 1998；`report-m22-map.json` 与三张截图落盘。下一步 M2.3。
 - 2026-12-02：M2.0/M2.1 完成（MS-21/MS-22）。M2 方案定 `WorldManifest` + `place.anchor` + `projectKey`/`sceneId` 分离；M2.1 落 `web/src/world/` 解析器与 10 个测试，样例 `shiketang.json` 含 2 地点 / 1 地点 2 年代。当前两个年代复用 `playroom-1p2m` 样例资产；M2.2 接地图面板与按 projectKey 的场景切换。

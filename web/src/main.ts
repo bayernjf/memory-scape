@@ -34,6 +34,7 @@ import {
   type WorldPanel,
   type WorldSceneLoadOptions,
 } from "./world/panel";
+import { mountBrainPanel, type BrainPanel } from "./brain/panel";
 import type { LoadedWorld } from "./world/types";
 
 function element<T extends HTMLElement>(id: string): T {
@@ -426,6 +427,8 @@ async function initWorldPanel(): Promise<{
     hint.textContent = `${loadedWorld.manifest.title} · ${loadedWorld.manifest.places.length} 个地点 / ${scenes} 个年代`;
   } catch (error) {
     hint.textContent = `世界地图未加载：${asError(error).message}`;
+    const brainHint = document.getElementById("brain-hint");
+    if (brainHint !== null) brainHint.textContent = "世界清单未加载，脑图不可用";
     setStatus("世界地图不可用，仍可单场景编辑");
     console.warn("world manifest unavailable", error);
   }
@@ -611,6 +614,15 @@ declare global {
       places: () => ReturnType<WorldPanel["places"]>;
       open: () => void;
     };
+    __brain?: {
+      panel: BrainPanel | null;
+      state: () => ReturnType<BrainPanel["state"]>;
+      nodes: () => ReturnType<BrainPanel["nodes"]>;
+      open: () => void;
+      select: (id: string) => boolean;
+      enter: (id: string) => Promise<boolean>;
+      refresh: () => Promise<void>;
+    };
     __m04?: {
       editor: SceneEditor;
       exportArchive: () => Promise<string>;
@@ -683,6 +695,71 @@ updateHud(runtime.getMetrics());
 
 const requestedScene = new URLSearchParams(window.location.search).get("scene");
 const { panel: activePanel, world: activeWorld } = await initWorldPanel();
+
+const brainPanel = activeWorld === null
+  ? null
+  : mountBrainPanel({
+      loadSource: async () => {
+        if (activeWorld === null) throw new Error("世界清单尚未加载");
+        await editor.flush();
+        const projects = await Promise.all(
+          activeWorld.manifest.places.flatMap((place) =>
+            place.scenes.map(async (sceneRef) => {
+              const state = await projectStore.load(sceneRef.projectKey);
+              return {
+                placeId: place.id,
+                placeLabel: place.label,
+                sceneRef,
+                state,
+              };
+            }),
+          ),
+        );
+        return { world: activeWorld.manifest, projects };
+      },
+      onEnter: async (node) => {
+        if (activePanel === null) throw new Error("世界地图尚未加载");
+        if (node.placeId === undefined) throw new Error("这个节点没有地点归属");
+        await editor.flush();
+        await activePanel.select(node.placeId, node.era ?? undefined);
+        setView("diorama");
+        if (node.objectId !== undefined) {
+          editor.select(node.objectId);
+        }
+        showToast(`已进入 ${node.label}`);
+      },
+    });
+
+if (brainPanel !== null && activeWorld !== null) {
+  const brainButton = element<HTMLButtonElement>("brain-open");
+  brainButton.disabled = false;
+  const brainHint = element<HTMLElement>("brain-hint");
+  const counts = activeWorld.manifest.places.reduce(
+    (sum, place) => sum + place.scenes.length,
+    0,
+  );
+  brainHint.textContent = `${activeWorld.manifest.places.length} 个地点 / ${counts} 个年代 · 跨场景语义关联`;
+}
+
+window.__brain = {
+  panel: brainPanel,
+  state: () => brainPanel?.state() ?? {
+    opened: false,
+    loading: false,
+    nodes: 0,
+    edges: 0,
+    stats: null,
+    selectedId: null,
+    selectedLabel: null,
+  },
+  nodes: () => brainPanel?.nodes() ?? [],
+  open: () => brainPanel?.open(),
+  select: (id) => brainPanel?.selectNode(id) ?? false,
+  enter: async (id) => brainPanel?.enterNode(id) ?? false,
+  refresh: async () => {
+    await brainPanel?.refresh();
+  },
+};
 
 const defaultScene = "/scenes/playroom/scene.json";
 if (requestedScene !== null) {
