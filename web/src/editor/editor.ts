@@ -101,6 +101,7 @@ export class SceneEditor {
   private scene: LoadedScene | null = null;
   private state: ProjectState | null = null;
   private selectedId: string | null = null;
+  private labelsVisible = true;
   private transformMode: TransformMode = "translate";
   private viewModeValue: ViewMode = "diorama";
   private gizmo: TransformControls | null = null;
@@ -228,7 +229,31 @@ export class SceneEditor {
   }
 
   setLabelsVisible(visible: boolean): void {
+    this.labelsVisible = visible;
     for (const visual of this.visuals.values()) visual.label.visible = visible;
+  }
+
+  /** Hide editor-only labels, selection outlines and the transform gizmo for a clean film render. */
+  setFilmMode(active: boolean): void {
+    if (active) {
+      this.gizmo?.detach();
+      const helper = this.gizmo?.getHelper();
+      if (helper) helper.visible = false;
+      for (const visual of this.visuals.values()) {
+        visual.group.visible = false;
+        visual.label.visible = false;
+        visual.selection.visible = false;
+      }
+      return;
+    }
+    for (const [objectId, visual] of this.visuals) {
+      visual.group.visible = true;
+      visual.label.visible = this.labelsVisible;
+      setProxySelected(visual, objectId === this.selectedId);
+    }
+    const helper = this.gizmo?.getHelper();
+    if (helper) helper.visible = this.selectedId !== null && this.viewModeValue === "diorama";
+    this.attachGizmo();
   }
 
   select(id: string | null): void {

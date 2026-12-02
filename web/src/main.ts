@@ -3,6 +3,7 @@ import { SceneEditor } from "./editor/editor";
 import { mountEditorPanel } from "./editor/panel";
 import { mountInterviewPanel, type InterviewPanel } from "./interview/panel";
 import { mountStoryPanel, type StoryPanel } from "./story/panel";
+import { mountFilmPanel, type FilmPanel } from "./film/panel";
 import type {
   MediaRef,
   MemoryEntry,
@@ -97,6 +98,10 @@ const interviewPanel = mountInterviewPanel(editor, {
   onError: (error) => showError(error),
 });
 const storyPanel = mountStoryPanel(editor, {
+  onToast: (message) => showToast(message),
+  onError: (error) => showError(error),
+});
+const filmPanel = mountFilmPanel(editor, runtime, {
   onToast: (message) => showToast(message),
   onError: (error) => showError(error),
 });
@@ -482,6 +487,7 @@ declare global {
     };
     __m12?: InterviewPanel;
     __m13?: StoryPanel;
+    __m14?: FilmPanel;
     __m04?: {
       editor: SceneEditor;
       exportArchive: () => Promise<string>;
@@ -521,6 +527,7 @@ window.__m04 = {
 
 window.__m12 = interviewPanel;
 window.__m13 = storyPanel;
+window.__m14 = filmPanel;
 
 window.__m03 = {
   editor,

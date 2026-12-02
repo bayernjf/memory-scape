@@ -163,6 +163,15 @@
         </section>
 
         <section>
+          <h2>短片导出 · M1.4</h2>
+          <button id="film-open" class="ghost" type="button" disabled>
+            打开短片工作台
+          </button>
+          <div class="hint" id="film-hint">先生成并确认故事线</div>
+          <div class="hint">MP4 · 1920×1080 · 30fps · 本机旁白</div>
+        </section>
+
+        <section>
           <h2>本地存储</h2>
           <div class="storage-line">
             <span id="storage-status">未保存</span>
@@ -367,6 +376,55 @@
               <div class="row story-actions">
                 <button id="story-confirm" type="button" disabled>确认故事线</button>
                 <button id="story-clear" class="ghost danger" type="button" disabled>清空故事线</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </dialog>
+
+      <dialog id="film-dialog" class="film-dialog" aria-labelledby="film-dialog-title">
+        <div class="film-shell">
+          <header class="film-head">
+            <div>
+              <span class="story-kicker">短片导出 · M1.4</span>
+              <h3 id="film-dialog-title">把故事线变成一支短片</h3>
+              <div class="film-summary" id="film-summary">先生成并确认故事线</div>
+            </div>
+            <button id="film-close" class="ghost" type="button">关闭</button>
+          </header>
+
+          <div class="film-body">
+            <section class="film-panel">
+              <div class="film-panel-head">
+                <h4>导出检查</h4>
+                <span id="film-sources">0 条来源</span>
+              </div>
+              <div class="film-checks" id="film-checks"></div>
+              <div class="film-note">
+                画幅 1920×1080 · 30fps · 旁白 Tingting · 片尾来源清单覆盖最后 2 秒
+              </div>
+              <button id="film-export" type="button" disabled>导出 MP4</button>
+              <div class="film-progress" id="film-progress" hidden>
+                <div class="film-progress-track"><div class="film-progress-bar" id="film-progress-bar"></div></div>
+                <div class="film-progress-text" id="film-progress-text">准备中</div>
+              </div>
+              <div class="film-error" id="film-error" hidden></div>
+            </section>
+
+            <section class="film-result" id="film-result" hidden>
+              <div class="film-result-head">
+                <h4>短片已生成</h4>
+                <span id="film-meta"></span>
+              </div>
+              <video id="film-preview" class="film-preview" controls playsinline preload="metadata"></video>
+              <div class="film-result-foot">
+                <img id="film-cover" class="film-cover" alt="短片封面" hidden />
+                <div class="film-downloads">
+                  <a id="film-download-video" class="button-link" href="#" download>下载 film.mp4</a>
+                  <a id="film-download-manifest" class="button-link ghost-link" href="#" download>film.json</a>
+                  <a id="film-download-provenance" class="button-link ghost-link" href="#" download>provenance.json</a>
+                  <a id="film-download-cover" class="button-link ghost-link" href="#" download>封面 PNG</a>
+                </div>
               </div>
             </section>
           </div>

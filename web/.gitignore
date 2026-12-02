@@ -5,3 +5,4 @@ public/scenes/**/*.spz
 public/scenes/**/*.ply
 public/scenes/**/*.ksplat
 public/scenes/**/*.mscene
+artifacts/*.mp4

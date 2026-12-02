@@ -28,5 +28,6 @@
 | [ADR-0008](ADR-0008-editor-history-and-confirmation.md) | M1.1 编辑历史与记忆确认基线（100 步快照 + draft/confirmed） | accepted | 2026-12-02 |
 | [ADR-0009](ADR-0009-interview-fixed-script-and-source-quote.md) | M1.2 访谈闭环：固定脚本 Provider 与来源原话校验 | accepted | 2026-12-02 |
 | [ADR-0010](ADR-0010-story-deterministic-scaffold.md) | M1.3 故事规划：确定性分镜脚手架与草稿/确认 | accepted | 2026-12-02 |
+| [ADR-0011](ADR-0011-film-export.md) | M1.4 短片导出：本机 TTS + WebCodecs MP4 与来源片尾 | accepted | 2026-12-02 |
 
-> `ADR-0001`～`0010` 均已确认；`ADR-0003` 在 M0.1 对比后选定 Spark 2.4.0，GaussianSplats3D 0.4.7 保留为对照实现，不作为 M1 基线；M0.2 沙盘 gate 已通过，第一人称 1.0x 未达标（MS-13 以 1.2M 预算解决）。`ADR-0006` 固定 M0.3 的项目记录、自动保存与内容寻址媒体；`ADR-0007` 固定 M0.4 的 zip 归档与媒体完整性校验；`ADR-0008` 固定 M1.1 的 100 步快照历史、记忆 `draft/confirmed` 状态与第一人称编辑拦截；`ADR-0009` 固定 M1.2 的固定脚本 Provider、仅已确认记忆上下文与 `sourceQuote` 硬校验；`ADR-0010` 固定 M1.3 的确定性分镜槽位、55–65 秒时长门与故事草稿/确认。
+> `ADR-0001`～`0011` 均已确认；`ADR-0003` 在 M0.1 对比后选定 Spark 2.4.0，GaussianSplats3D 0.4.7 保留为对照实现，不作为 M1 基线；M0.2 沙盘 gate 已通过，第一人称 1.0x 未达标（MS-13 以 1.2M 预算解决）。`ADR-0006` 固定 M0.3 的项目记录、自动保存与内容寻址媒体；`ADR-0007` 固定 M0.4 的 zip 归档与媒体完整性校验；`ADR-0008` 固定 M1.1 的 100 步快照历史、记忆 `draft/confirmed` 状态与第一人称编辑拦截；`ADR-0009` 固定 M1.2 的固定脚本 Provider、仅已确认记忆上下文与 `sourceQuote` 硬校验；`ADR-0010` 固定 M1.3 的确定性分镜槽位、55–65 秒时长门与故事草稿/确认；`ADR-0011` 固定 M1.4 的本机 `say` TTS、WebCodecs 编码器协商、逐帧渲染与片尾来源清单。

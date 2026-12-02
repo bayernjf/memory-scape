@@ -1,13 +1,13 @@
 # memory-scape web prototype
 
-M0.2～M1.3 原型。基于 Spark 2.4.0 + Three.js，验证一个 `.mscene` 房间在沙盘与第一人称之间稳定切换、60 秒性能基准、沙盘内物件编辑、本地持久化与 `.mproject` 导入导出、撤销/重做与记忆确认，“提问 → 回答 → 结构化条目”的访谈闭环，以及“已确认记忆 → 5–7 镜头故事线 → 逐句改旁白 → 草稿/确认”的故事工作台。
+M0.2～M1.4 原型。基于 Spark 2.4.0 + Three.js，验证一个 `.mscene` 房间在沙盘与第一人称之间稳定切换、60 秒性能基准、沙盘内物件编辑、本地持久化与 `.mproject` 导入导出、撤销/重做与记忆确认，“提问 → 回答 → 结构化条目”的访谈闭环，“已确认记忆 → 5–7 镜头故事线 → 逐句改旁白 → 草稿/确认”的故事工作台，以及“故事线 → 60 秒 MP4（本机旁白 + 来源片尾）”的短片导出。
 
 ## 快速开始
 
 ```bash
 npm ci
 npm run scene:fetch   # 首次：复制本机样本到 public/scenes/playroom/splats/
-npm run web:dev       # 默认 http://127.0.0.1:5175/
+npm run web:dev       # 默认 http://127.0.0.1:5175/，同时启动 TTS 5197
 ```
 
 若 5175 被占用，Vite 会自动递增端口，以终端输出为准。
@@ -133,7 +133,7 @@ npm run verify:m1-2
 
 判据：播种 20 物件 / 10 条已确认记忆 → 固定脚本提问 → 回答后草稿 `sourceQuote` 与回答完全一致、年份 1998、确认前不写入 → 确认后第 11 条为 `confirmed` / `user_oral` / 原话保留 → 下一问引用最新确认条目 → 面板「来源原话」一致 → 刷新后 11 条仍确认 → 第一人称再发起并确认第 12 条。报告 `web/artifacts/report-m12-interview.json`，截图 `m12-interview.png`、`m12-confirmed.png`、`m12-source-quote.png`、`m12-first-person.png`。
 
-当前边界：M1.4 短片导出尚未开工；M1.3 的故事线是可预览分镜，不含 TTS、视频渲染与 MP4 导出；M1.2 的固定脚本是验收路径，真实模型接入、多轮追问策略与跨物件访谈留到后续；第一人称下仍可撤销此前沙盘物件变更（撤销是恢复历史，不是新增编辑）。
+当前边界：M1.4 的短片导出依赖本机 macOS `say` 与 `ffmpeg`，只在本机 Chrome（headed）验收 H.264/AAC；无 H.264 时回退 VP9/Opus，尚未做 MediaRecorder/WebM 与 FFmpeg 服务端兜底。M1.2 的固定脚本是验收路径，真实模型接入、多轮追问策略与跨物件访谈留到后续；第一人称下仍可撤销此前沙盘物件变更（撤销是恢复历史，不是新增编辑）。
 
 ## 故事规划（M1.3）
 
@@ -151,6 +151,15 @@ npm run verify:m1-3
 ```
 
 判据：播种 20 物件 / 10 条已确认记忆 → 默认选中 5 条 → 生成 6 镜头 / 60 秒 / 含沙盘与第一人称 → 改写第 2 镜头旁白后回 `draft` 且原记忆正文不变 → 确认后 `ready` → 刷新后镜头数、总时长、状态与改写文本保持。报告 `web/artifacts/report-m13-story.json`，截图 `m13-story.png`、`m13-confirmed.png`、`m13-restored.png`。
+
+## 短片导出（M1.4）
+
+- **入口**：确认故事线后，左侧「短片导出 · M1.4」→「打开短片工作台」。检查故事线 `ready`、55–65 秒、至少一个沙盘 + 一个第一人称、来源可追溯。
+- **旁白**：`web/scripts/tts-server.mjs` 用 macOS `say -v Tingting` 逐镜头合成，`ffmpeg` 转 48kHz 单声道 WAV，按镜头时长做 `atempo/apad/atrim`；缓存键含文本、音色、语速、目标时长。
+- **渲染**：`SceneRuntime` 停实时循环并固定 1920×1080；按故事相机关键帧逐帧渲染；`SceneEditor.setFilmMode` 隐藏代理、标签、选中轮廓与 gizmo。
+- **编码**：WebCodecs `VideoEncoder`/`AudioEncoder` + `mp4-muxer`；优先 H.264/AAC，失败回退 VP9/Opus；30fps，M1 不做 4K。
+- **导出物**：`film.mp4`、`film.json`、`provenance.json`、封面 PNG；片尾最后 2 秒覆盖来源清单，`AI 重构` 可见。
+- **验证**：`npm run verify:m1-4` 自起 Vite 5198 + TTS 5197，播种 20 物件 / 10 条已确认记忆，生成 6 镜头 / 60 秒故事线，点击 UI 导出并真实下载四个文件；ffprobe 校验时长 55–65 秒、视频流、音频流、1920×1080/30fps，视频元素 `readyState=4`。报告 `web/artifacts/report-m14-film.json`。
 
 ## 性能预算对照
 
@@ -189,6 +198,7 @@ web/
   src/main.ts              # UI 绑定、场景导入、模式/画质/基准入口
   src/interview/           # 访谈 Provider、固定脚本、来源校验与弹窗
   src/story/               # 故事类型、确定性规划器、校验、上下文与工作台
+  src/film/                # TTS 音轨、编码器协商、逐帧 MP4、来源片尾与短片工作台
   src/runtime/scene.ts     # manifest 校验、文件夹/zip 加载
   src/runtime/camera.ts    # 沙盘 OrbitControls + 第一人称 rig
   src/runtime/runtime.ts   # SparkRenderer/SplatMesh、剖屋、benchmark

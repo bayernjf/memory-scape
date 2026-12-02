@@ -1,0 +1,517 @@
+{
+  "schemaVersion": "0.1.0",
+  "generatedBy": "memory-scape/m1.4",
+  "filmId": "1e0ca80f-183b-4766-8369-ef1425e0ba54",
+  "storyId": "8da837e2-9a02-4b6e-a631-e3d78d90ad4f",
+  "sceneId": "playroom-1p2m",
+  "title": "记忆故事 · 盒子 1 与 平面 3",
+  "createdAt": "2026-12-02T04:44:10.454Z",
+  "durationSec": 60,
+  "storyDurationSec": 60,
+  "endCardSec": 2,
+  "fps": 30,
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "codecs": {
+    "video": "avc",
+    "videoEncoderCodec": "avc1.640028",
+    "audio": "aac",
+    "audioEncoderCodec": "mp4a.40.2"
+  },
+  "audio": {
+    "provider": "local-macos-say",
+    "sampleRate": 48000,
+    "channels": 1,
+    "segments": [
+      {
+        "shotId": "fbe571fe-a0fa-4fd8-89f5-f79c7a7f4cea",
+        "hash": "a56624617f18c68555f8a3346f6a6f1327e315e39be5637662fa7dba452ae18a",
+        "voice": "Tingting",
+        "bytes": 768078,
+        "durationSec": 8
+      },
+      {
+        "shotId": "10fa2c25-0088-40a6-b2e4-22f8c7ae63ab",
+        "hash": "5071fa4aae423fe4d46ddf57225aaa530d0c4ba5e5ac6b222360d9e572a3e8af",
+        "voice": "Tingting",
+        "bytes": 1152078,
+        "durationSec": 12
+      },
+      {
+        "shotId": "a708caba-12d2-46f8-a1a7-772a95b5a6d2",
+        "hash": "91c000e9de3ba53c2efd58092fa63f3edb9801c125ff4940a96ac21f33ea3dfe",
+        "voice": "Tingting",
+        "bytes": 1152078,
+        "durationSec": 12
+      },
+      {
+        "shotId": "d299f660-0914-4ad8-8cd1-5add9545569d",
+        "hash": "25c26d58f7b4a7e820c46ea58bd5651fa9bf7f7d7bec46075465d1a408d909a9",
+        "voice": "Tingting",
+        "bytes": 960078,
+        "durationSec": 10
+      },
+      {
+        "shotId": "ebafe31c-ea30-4379-bf3d-46d50fae3eb7",
+        "hash": "61827955de57b07bd9e3538a13d82103995140300ba0abaf68bfeac70500902c",
+        "voice": "Tingting",
+        "bytes": 768078,
+        "durationSec": 8
+      },
+      {
+        "shotId": "c7d4db1c-b32b-49ec-a756-741ab649240c",
+        "hash": "a74c331f2dbb100d49e8194304cac2bdd699b52cacf7e056c3e7119719f19b1f",
+        "voice": "Tingting",
+        "bytes": 960078,
+        "durationSec": 10
+      }
+    ]
+  },
+  "shots": [
+    {
+      "id": "fbe571fe-a0fa-4fd8-89f5-f79c7a7f4cea",
+      "index": 0,
+      "durationSec": 8,
+      "mode": "diorama",
+      "transition": "cut",
+      "camera": [
+        {
+          "t": 0,
+          "position": [
+            -0.6,
+            18,
+            0.15
+          ],
+          "target": [
+            -0.6,
+            -1.8,
+            0.15
+          ],
+          "fov": 60,
+          "easing": "easeInOut"
+        },
+        {
+          "t": 8,
+          "position": [
+            -0.6,
+            18,
+            0.15
+          ],
+          "target": [
+            -0.6,
+            -1.8,
+            0.15
+          ],
+          "fov": 60,
+          "easing": "easeInOut"
+        }
+      ],
+      "objectRefs": [
+        "5e22a43a-93d9-4245-a55c-b163a65e985c",
+        "db385921-a5ee-44c1-b49d-79a73b87cffb",
+        "90c603fa-2abb-494d-9703-07599bce79d9",
+        "84c2fb99-aeeb-45a2-bbdf-66455a793f01",
+        "75764984-4060-445d-95dc-904b2b33070c"
+      ],
+      "memoryRefs": [
+        "1cf87d2c-c054-4113-8d62-642501033c19",
+        "c9c929b1-4d21-4d6f-8d4a-665422b53488",
+        "de68e8d3-f31d-46b6-b748-e84e6307bf55",
+        "7393ebaf-78f5-40a9-a3ba-bd5c7807fa13",
+        "2d94fe50-990f-423f-9e92-afd8ab748129"
+      ],
+      "narration": {
+        "text": "回到这个房间。镜头从沙盘开始，先看「盒子 1」和它旁边的日常。",
+        "provenance": "system_generated",
+        "sourceRefs": [
+          {
+            "memoryId": "1cf87d2c-c054-4113-8d62-642501033c19",
+            "objectId": "5e22a43a-93d9-4245-a55c-b163a65e985c",
+            "quote": "第 1 条已确认记忆，冬天用来烧水。窗边总有一层白汽。"
+          },
+          {
+            "memoryId": "c9c929b1-4d21-4d6f-8d4a-665422b53488",
+            "objectId": "db385921-a5ee-44c1-b49d-79a73b87cffb",
+            "quote": "第 2 条已确认记忆，冬天用来烧水。窗边总有一层白汽。"
+          },
+          {
+            "memoryId": "de68e8d3-f31d-46b6-b748-e84e6307bf55",
+            "objectId": "90c603fa-2abb-494d-9703-07599bce79d9",
+            "quote": "第 3 条已确认记忆，冬天用来烧水。窗边总有一层白汽。"
+          },
+          {
+            "memoryId": "7393ebaf-78f5-40a9-a3ba-bd5c7807fa13",
+            "objectId": "84c2fb99-aeeb-45a2-bbdf-66455a793f01",
+            "quote": "第 4 条已确认记忆，冬天用来烧水。窗边总有一层白汽。"
+          },
+          {
+            "memoryId": "2d94fe50-990f-423f-9e92-afd8ab748129",
+            "objectId": "75764984-4060-445d-95dc-904b2b33070c",
+            "quote": "第 5 条已确认记忆，冬天用来烧水。窗边总有一层白汽。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "10fa2c25-0088-40a6-b2e4-22f8c7ae63ab",
+      "index": 1,
+      "durationSec": 12,
+      "mode": "first_person",
+      "transition": "dive",
+      "camera": [
+        {
+          "t": 0,
+          "position": [
+            -0.6,
+            -3.3,
+            -4
+          ],
+          "target": [
+            -1.84,
+            -1.93,
+            -0.78
+          ],
+          "fov": 55,
+          "easing": "easeInOut"
+        },
+        {
+          "t": 12,
+          "position": [
+            -0.8232,
+            -3.0534,
+            -3.4204
+          ],
+          "target": [
+            -1.84,
+            -1.93,
+            -0.78
+          ],
+          "fov": 55,
+          "easing": "easeInOut"
+        }
+      ],
+      "objectRefs": [
+        "5e22a43a-93d9-4245-a55c-b163a65e985c"
+      ],
+      "memoryRefs": [
+        "1cf87d2c-c054-4113-8d62-642501033c19"
+      ],
+      "narration": {
+        "text": "关于「盒子 1」，我记得：「旧记忆 1」：第 1 条已确认记忆，冬天用来烧水。窗边总有一层白汽。",
+        "provenance": "user_oral",
+        "sourceRefs": [
+          {
+            "memoryId": "1cf87d2c-c054-4113-8d62-642501033c19",
+            "objectId": "5e22a43a-93d9-4245-a55c-b163a65e985c",
+            "quote": "第 1 条已确认记忆，冬天用来烧水。窗边总有一层白汽。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "a708caba-12d2-46f8-a1a7-772a95b5a6d2",
+      "index": 2,
+      "durationSec": 12,
+      "mode": "first_person",
+      "transition": "cut",
+      "camera": [
+        {
+          "t": 0,
+          "position": [
+            -0.6,
+            -3.3,
+            -4
+          ],
+          "target": [
+            -1.22,
+            -1.98,
+            -0.78
+          ],
+          "fov": 55,
+          "easing": "easeInOut"
+        },
+        {
+          "t": 12,
+          "position": [
+            -0.7116,
+            -3.0624,
+            -3.4204
+          ],
+          "target": [
+            -1.22,
+            -1.98,
+            -0.78
+          ],
+          "fov": 55,
+          "easing": "easeInOut"
+        }
+      ],
+      "objectRefs": [
+        "db385921-a5ee-44c1-b49d-79a73b87cffb"
+      ],
+      "memoryRefs": [
+        "c9c929b1-4d21-4d6f-8d4a-665422b53488"
+      ],
+      "narration": {
+        "text": "关于「圆柱 2」，我记得：「旧记忆 2」：第 2 条已确认记忆，冬天用来烧水。窗边总有一层白汽。",
+        "provenance": "ai_reconstructed",
+        "sourceRefs": [
+          {
+            "memoryId": "c9c929b1-4d21-4d6f-8d4a-665422b53488",
+            "objectId": "db385921-a5ee-44c1-b49d-79a73b87cffb",
+            "quote": "第 2 条已确认记忆，冬天用来烧水。窗边总有一层白汽。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "d299f660-0914-4ad8-8cd1-5add9545569d",
+      "index": 3,
+      "durationSec": 10,
+      "mode": "first_person",
+      "transition": "cut",
+      "camera": [
+        {
+          "t": 0,
+          "position": [
+            -0.6,
+            -3.3,
+            -4
+          ],
+          "target": [
+            -0.6,
+            -2.02,
+            -0.78
+          ],
+          "fov": 55,
+          "easing": "easeInOut"
+        },
+        {
+          "t": 10,
+          "position": [
+            -0.6,
+            -3.0696,
+            -3.4204
+          ],
+          "target": [
+            -0.6,
+            -2.02,
+            -0.78
+          ],
+          "fov": 55,
+          "easing": "easeInOut"
+        }
+      ],
+      "objectRefs": [
+        "90c603fa-2abb-494d-9703-07599bce79d9",
+        "84c2fb99-aeeb-45a2-bbdf-66455a793f01",
+        "75764984-4060-445d-95dc-904b2b33070c"
+      ],
+      "memoryRefs": [
+        "de68e8d3-f31d-46b6-b748-e84e6307bf55",
+        "7393ebaf-78f5-40a9-a3ba-bd5c7807fa13",
+        "2d94fe50-990f-423f-9e92-afd8ab748129"
+      ],
+      "narration": {
+        "text": "关于「平面 3」，我记得：「旧记忆 3」：第 3 条已确认记忆，冬天用来烧水。窗边…",
+        "provenance": "user_oral",
+        "sourceRefs": [
+          {
+            "memoryId": "de68e8d3-f31d-46b6-b748-e84e6307bf55",
+            "objectId": "90c603fa-2abb-494d-9703-07599bce79d9",
+            "quote": "第 3 条已确认记忆，冬天用来烧水。窗边总有一层白汽。"
+          },
+          {
+            "memoryId": "7393ebaf-78f5-40a9-a3ba-bd5c7807fa13",
+            "objectId": "84c2fb99-aeeb-45a2-bbdf-66455a793f01",
+            "quote": "第 4 条已确认记忆，冬天用来烧水。窗边总有一层白汽。"
+          },
+          {
+            "memoryId": "2d94fe50-990f-423f-9e92-afd8ab748129",
+            "objectId": "75764984-4060-445d-95dc-904b2b33070c",
+            "quote": "第 5 条已确认记忆，冬天用来烧水。窗边总有一层白汽。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ebafe31c-ea30-4379-bf3d-46d50fae3eb7",
+      "index": 4,
+      "durationSec": 8,
+      "mode": "diorama",
+      "transition": "fade",
+      "camera": [
+        {
+          "t": 0,
+          "position": [
+            -0.6,
+            18,
+            0.15
+          ],
+          "target": [
+            -0.6,
+            -1.8,
+            0.15
+          ],
+          "fov": 60,
+          "easing": "easeInOut"
+        },
+        {
+          "t": 8,
+          "position": [
+            -0.6,
+            18,
+            0.15
+          ],
+          "target": [
+            -0.6,
+            -1.8,
+            0.15
+          ],
+          "fov": 60,
+          "easing": "easeInOut"
+        }
+      ],
+      "objectRefs": [
+        "5e22a43a-93d9-4245-a55c-b163a65e985c",
+        "db385921-a5ee-44c1-b49d-79a73b87cffb",
+        "90c603fa-2abb-494d-9703-07599bce79d9",
+        "84c2fb99-aeeb-45a2-bbdf-66455a793f01",
+        "75764984-4060-445d-95dc-904b2b33070c"
+      ],
+      "memoryRefs": [
+        "1cf87d2c-c054-4113-8d62-642501033c19",
+        "c9c929b1-4d21-4d6f-8d4a-665422b53488",
+        "de68e8d3-f31d-46b6-b748-e84e6307bf55",
+        "7393ebaf-78f5-40a9-a3ba-bd5c7807fa13",
+        "2d94fe50-990f-423f-9e92-afd8ab748129"
+      ],
+      "narration": {
+        "text": "把「盒子 1」和「平面 3」放回同一段时间里看，它们像同一段生活…",
+        "provenance": "system_generated",
+        "sourceRefs": [
+          {
+            "memoryId": "1cf87d2c-c054-4113-8d62-642501033c19",
+            "objectId": "5e22a43a-93d9-4245-a55c-b163a65e985c",
+            "quote": "第 1 条已确认记忆，冬天用来烧水。窗边总有一层白汽。"
+          },
+          {
+            "memoryId": "c9c929b1-4d21-4d6f-8d4a-665422b53488",
+            "objectId": "db385921-a5ee-44c1-b49d-79a73b87cffb",
+            "quote": "第 2 条已确认记忆，冬天用来烧水。窗边总有一层白汽。"
+          },
+          {
+            "memoryId": "de68e8d3-f31d-46b6-b748-e84e6307bf55",
+            "objectId": "90c603fa-2abb-494d-9703-07599bce79d9",
+            "quote": "第 3 条已确认记忆，冬天用来烧水。窗边总有一层白汽。"
+          },
+          {
+            "memoryId": "7393ebaf-78f5-40a9-a3ba-bd5c7807fa13",
+            "objectId": "84c2fb99-aeeb-45a2-bbdf-66455a793f01",
+            "quote": "第 4 条已确认记忆，冬天用来烧水。窗边总有一层白汽。"
+          },
+          {
+            "memoryId": "2d94fe50-990f-423f-9e92-afd8ab748129",
+            "objectId": "75764984-4060-445d-95dc-904b2b33070c",
+            "quote": "第 5 条已确认记忆，冬天用来烧水。窗边总有一层白汽。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c7d4db1c-b32b-49ec-a756-741ab649240c",
+      "index": 5,
+      "durationSec": 10,
+      "mode": "diorama",
+      "transition": "cut",
+      "camera": [
+        {
+          "t": 0,
+          "position": [
+            -0.6,
+            18,
+            0.15
+          ],
+          "target": [
+            -0.6,
+            -1.8,
+            0.15
+          ],
+          "fov": 60,
+          "easing": "easeInOut"
+        },
+        {
+          "t": 10,
+          "position": [
+            -0.6,
+            18,
+            0.15
+          ],
+          "target": [
+            -0.6,
+            -1.8,
+            0.15
+          ],
+          "fov": 60,
+          "easing": "easeInOut"
+        }
+      ],
+      "objectRefs": [
+        "75764984-4060-445d-95dc-904b2b33070c"
+      ],
+      "memoryRefs": [
+        "2d94fe50-990f-423f-9e92-afd8ab748129"
+      ],
+      "narration": {
+        "text": "故事先讲到这里。下次走进来，再从「平面 3」接着看。",
+        "provenance": "system_generated",
+        "sourceRefs": [
+          {
+            "memoryId": "2d94fe50-990f-423f-9e92-afd8ab748129",
+            "objectId": "75764984-4060-445d-95dc-904b2b33070c",
+            "quote": "第 5 条已确认记忆，冬天用来烧水。窗边总有一层白汽。"
+          }
+        ]
+      }
+    }
+  ],
+  "sources": [
+    {
+      "memoryId": "1cf87d2c-c054-4113-8d62-642501033c19",
+      "objectId": "5e22a43a-93d9-4245-a55c-b163a65e985c",
+      "title": "旧记忆 1",
+      "provenance": "user_oral",
+      "quote": "第 1 条已确认记忆，冬天用来烧水。窗边总有一层白汽。"
+    },
+    {
+      "memoryId": "c9c929b1-4d21-4d6f-8d4a-665422b53488",
+      "objectId": "db385921-a5ee-44c1-b49d-79a73b87cffb",
+      "title": "旧记忆 2",
+      "provenance": "ai_reconstructed",
+      "quote": "第 2 条已确认记忆，冬天用来烧水。窗边总有一层白汽。"
+    },
+    {
+      "memoryId": "de68e8d3-f31d-46b6-b748-e84e6307bf55",
+      "objectId": "90c603fa-2abb-494d-9703-07599bce79d9",
+      "title": "旧记忆 3",
+      "provenance": "user_oral",
+      "quote": "第 3 条已确认记忆，冬天用来烧水。窗边总有一层白汽。"
+    },
+    {
+      "memoryId": "7393ebaf-78f5-40a9-a3ba-bd5c7807fa13",
+      "objectId": "84c2fb99-aeeb-45a2-bbdf-66455a793f01",
+      "title": "旧记忆 4",
+      "provenance": "user_oral",
+      "quote": "第 4 条已确认记忆，冬天用来烧水。窗边总有一层白汽。"
+    },
+    {
+      "memoryId": "2d94fe50-990f-423f-9e92-afd8ab748129",
+      "objectId": "75764984-4060-445d-95dc-904b2b33070c",
+      "title": "旧记忆 5",
+      "provenance": "user_oral",
+      "quote": "第 5 条已确认记忆，冬天用来烧水。窗边总有一层白汽。"
+    }
+  ]
+}

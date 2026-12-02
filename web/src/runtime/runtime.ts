@@ -61,6 +61,21 @@ export interface BenchmarkReport {
   userAgent: string;
 }
 
+export interface FilmCameraKeyframe {
+  t: number;
+  position: readonly [number, number, number];
+  target: readonly [number, number, number];
+  fov: number;
+}
+
+interface FilmRenderState {
+  mode: ViewMode;
+  spawnId: string;
+  cutaway: boolean;
+  adaptive: boolean;
+  scale: number;
+}
+
 export interface RuntimeHooks {
   onMetrics?: (metrics: RuntimeMetrics) => void;
   onProgress?: (loaded: number, total: number) => void;
@@ -142,6 +157,7 @@ export class SceneRuntime {
   private lastBenchmark: BenchmarkReport | null = null;
   private renderWidth = 0;
   private renderHeight = 0;
+  private filmState: FilmRenderState | null = null;
 
   constructor(container: HTMLElement, hooks: RuntimeHooks = {}) {
     this.container = container;
@@ -244,6 +260,90 @@ export class SceneRuntime {
     this.lastFrameAt = performance.now();
     this.lastHudAt = 0;
     this.lastQualityAt = 0;
+    this.renderer.setAnimationLoop(() => this.frame());
+    this.emitMetrics(true);
+  }
+
+  /** Stop the live loop and switch the renderer to a deterministic 1920x1080 film surface. */
+  beginFilmRender(): HTMLCanvasElement {
+    if (!this.rig) throw new Error("scene not loaded");
+    if (this.filmState) throw new Error("film render already active");
+    this.filmState = {
+      mode: this.viewMode,
+      spawnId: this.rig.activeSpawnId,
+      cutaway: this.cutaway,
+      adaptive: this.quality.getState().adaptive,
+      scale: this.quality.getState().scale,
+    };
+    this.renderer.setAnimationLoop(null);
+    this.benchmarkRunning = true;
+    this.quality.setAdaptive(false);
+    this.quality.setScale(1);
+    this.applyFixedBenchmarkSize();
+    this.rig.setOrbitEnabled(false);
+    return this.renderer.domElement;
+  }
+
+  prepareFilmShot(mode: ViewMode): void {
+    if (!this.rig) return;
+    if (mode === "diorama") {
+      this.rig.setMode("diorama");
+      this.applyCutaway(true);
+    } else {
+      this.rig.setMode("first_person");
+      this.applyCutaway(false);
+    }
+  }
+
+  renderFilmFrame(cameraFrames: FilmCameraKeyframe[], timeSec: number): void {
+    if (!this.rig || cameraFrames.length === 0) return;
+    const first = cameraFrames[0];
+    const last = cameraFrames[cameraFrames.length - 1];
+    if (!first || !last) return;
+    let from = first;
+    let to = last;
+    for (let index = 1; index < cameraFrames.length; index += 1) {
+      const candidate = cameraFrames[index];
+      if (candidate && candidate.t >= timeSec) {
+        from = cameraFrames[index - 1] ?? first;
+        to = candidate;
+        break;
+      }
+    }
+    const span = Math.max(0.0001, to.t - from.t);
+    const linear = Math.min(1, Math.max(0, (timeSec - from.t) / span));
+    const eased = linear * linear * (3 - 2 * linear);
+    const x = from.position[0] + (to.position[0] - from.position[0]) * eased;
+    const y = from.position[1] + (to.position[1] - from.position[1]) * eased;
+    const z = from.position[2] + (to.position[2] - from.position[2]) * eased;
+    this.camera.position.set(x, y, z);
+    this.camera.fov = from.fov + (to.fov - from.fov) * eased;
+    this.camera.aspect = BENCHMARK_WIDTH / BENCHMARK_HEIGHT;
+    this.camera.up.set(0, 1, 0);
+    this.camera.lookAt(
+      from.target[0] + (to.target[0] - from.target[0]) * eased,
+      from.target[1] + (to.target[1] - from.target[1]) * eased,
+      from.target[2] + (to.target[2] - from.target[2]) * eased,
+    );
+    this.camera.updateProjectionMatrix();
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  endFilmRender(): void {
+    if (!this.filmState) return;
+    const previous = this.filmState;
+    this.filmState = null;
+    this.benchmarkRunning = false;
+    this.quality.setAdaptive(previous.adaptive);
+    this.quality.setScale(previous.scale);
+    this.applyViewportSize();
+    if (previous.mode === "first_person") {
+      this.rig?.setMode("first_person", previous.spawnId);
+    } else {
+      this.rig?.setMode("diorama");
+      this.applyCutaway(previous.cutaway);
+    }
+    this.lastFrameAt = performance.now();
     this.renderer.setAnimationLoop(() => this.frame());
     this.emitMetrics(true);
   }
