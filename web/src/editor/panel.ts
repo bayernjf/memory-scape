@@ -74,6 +74,10 @@ export function mountEditorPanel(editor: SceneEditor, hooks: EditorPanelHooks = 
   const projectImport = element<HTMLButtonElement>("project-import");
   const projectImportFile = element<HTMLInputElement>("project-import-file");
   const projectClear = element<HTMLButtonElement>("project-clear");
+  const undoButton = element<HTMLButtonElement>("history-undo");
+  const redoButton = element<HTMLButtonElement>("history-redo");
+  const historyInfo = element<HTMLElement>("history-info");
+  const memoryStatus = element<HTMLButtonElement>("memory-status");
 
   let editingMemoryId: string | null = null;
 
@@ -91,17 +95,39 @@ export function mountEditorPanel(editor: SceneEditor, hooks: EditorPanelHooks = 
     return editor.selectedObject;
   }
 
+  function renderHistory(): void {
+    const info = editor.historyInfo();
+    undoButton.disabled = !editor.canUndo;
+    redoButton.disabled = !editor.canRedo;
+    undoButton.title = info.undoLabel === null ? "没有可撤销操作" : `撤销：${info.undoLabel}`;
+    redoButton.title = info.redoLabel === null ? "没有可重做操作" : `重做：${info.redoLabel}`;
+    historyInfo.textContent = `${info.undoDepth} 撤销 · ${info.redoDepth} 重做`;
+  }
+
+  function renderMode(): void {
+    const diorama = editor.viewMode === "diorama";
+    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-add-object]")) {
+      button.disabled = !diorama;
+    }
+    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-transform-mode]")) {
+      button.disabled = !diorama;
+    }
+  }
+
   function renderSelection(): void {
     const object = currentObject();
-    const enabled = object !== null;
-    nameInput.disabled = !enabled;
-    for (const input of positionInputs) input.disabled = !enabled;
-    rotationInput.disabled = !enabled;
-    scaleInput.disabled = !enabled;
-    deleteButton.disabled = !enabled;
+    const editable = object !== null && editor.viewMode === "diorama";
+    nameInput.disabled = !editable;
+    for (const input of positionInputs) input.disabled = !editable;
+    rotationInput.disabled = !editable;
+    scaleInput.disabled = !editable;
+    deleteButton.disabled = !editable;
 
     if (!object) {
-      selectionHint.textContent = "未选中物件 · 点击场景中的代理体";
+      selectionHint.textContent =
+        editor.viewMode === "diorama"
+          ? "未选中物件 · 点击场景中的代理体"
+          : "第一人称 · 点击物件查看或录入记忆";
       setInputValue(nameInput, "");
       for (const input of positionInputs) setInputValue(input, "");
       setInputValue(rotationInput, "");
@@ -110,7 +136,10 @@ export function mountEditorPanel(editor: SceneEditor, hooks: EditorPanelHooks = 
     }
 
     const count = editor.memoryCountFor(object.id);
-    selectionHint.textContent = `已选中 ${object.name} · ${count} 条记忆草稿`;
+    selectionHint.textContent =
+      editor.viewMode === "diorama"
+        ? `已选中 ${object.name} · ${count} 条记忆`
+        : `第一人称 · ${object.name} · ${count} 条记忆（可轻量录入）`;
     setInputValue(nameInput, object.name);
     setInputValue(positionInputs[0], object.transform.position[0].toFixed(2));
     setInputValue(positionInputs[1], object.transform.position[1].toFixed(2));
@@ -133,6 +162,7 @@ export function mountEditorPanel(editor: SceneEditor, hooks: EditorPanelHooks = 
 
     const meta = document.createElement("span");
     meta.className = "memory-item-meta";
+    if (entry.status === "confirmed") meta.classList.add("confirmed");
     const year = entry.year === null ? "年份未填" : `${entry.year}`;
     meta.textContent = `${year} · ${PROVENANCE_LABELS[entry.provenance]} · ${
       entry.status === "draft" ? "草稿" : "已确认"
@@ -164,10 +194,11 @@ export function mountEditorPanel(editor: SceneEditor, hooks: EditorPanelHooks = 
     }
 
     const entries = editor.entriesForSelected();
+    const confirmed = entries.filter((entry) => entry.status === "confirmed").length;
     memoryHint.textContent =
       entries.length === 0
-        ? `${object.name} 还没有记忆草稿`
-        : `${object.name} · ${entries.length} 条草稿（draft）`;
+        ? `${object.name} 还没有记忆`
+        : `${object.name} · ${entries.length} 条记忆 · 已确认 ${confirmed}`;
     for (const entry of entries) memoryList.append(memoryItem(entry));
 
     if (editingMemoryId !== null && !entries.some((entry) => entry.id === editingMemoryId)) {
@@ -181,9 +212,14 @@ export function mountEditorPanel(editor: SceneEditor, hooks: EditorPanelHooks = 
     memoryMedia.disabled = editingMemoryId === null || !editor.hasMediaStore;
     memoryMediaHint.textContent = editor.hasMediaStore
       ? editingMemoryId === null
-        ? "先选中一条草稿，再附加照片/录音（存 OPFS）"
+        ? "先选中一条记忆，再附加照片/录音（存 OPFS）"
         : "媒体按 sha256 内容寻址存入 OPFS"
       : "当前浏览器不支持 OPFS，媒体不可用";
+
+    const editingEntry = entries.find((entry) => entry.id === editingMemoryId) ?? null;
+    memoryStatus.disabled = editingEntry === null;
+    memoryStatus.textContent =
+      editingEntry?.status === "confirmed" ? "退回草稿" : "确认这条记忆";
   }
 
   function resetForm(): void {
@@ -206,9 +242,31 @@ export function mountEditorPanel(editor: SceneEditor, hooks: EditorPanelHooks = 
   }
 
   function refresh(): void {
+    renderMode();
     renderSelection();
     renderMemories();
     renderStorage();
+    renderHistory();
+  }
+
+  function runUndo(): void {
+    const label = editor.historyInfo().undoLabel;
+    if (!editor.undo()) {
+      toast("没有可撤销的操作");
+      return;
+    }
+    toast(label === null ? "已撤销" : `已撤销：${label}`);
+    refresh();
+  }
+
+  function runRedo(): void {
+    const label = editor.historyInfo().redoLabel;
+    if (!editor.redo()) {
+      toast("没有可重做的操作");
+      return;
+    }
+    toast(label === null ? "已重做" : `已重做：${label}`);
+    refresh();
   }
 
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-add-object]")) {
@@ -408,6 +466,43 @@ export function mountEditorPanel(editor: SceneEditor, hooks: EditorPanelHooks = 
       });
   });
 
+  undoButton.addEventListener("click", runUndo);
+  redoButton.addEventListener("click", runRedo);
+
+  memoryStatus.addEventListener("click", () => {
+    if (editingMemoryId === null) return;
+    const entry = editor.snapshot()?.memories.find((memory) => memory.id === editingMemoryId);
+    if (!entry) return;
+    const next = entry.status === "draft" ? "confirmed" : "draft";
+    try {
+      editor.setMemoryStatus(entry.id, next);
+      toast(next === "confirmed" ? `已确认「${entry.title}」` : `已退回草稿「${entry.title}」`);
+    } catch (error) {
+      fail(error);
+    }
+    refresh();
+  });
+
+  const onKeyDown = (event: KeyboardEvent): void => {
+    if (!(event.metaKey || event.ctrlKey)) return;
+    const key = event.key.toLowerCase();
+    if (key !== "z" && key !== "y") return;
+    const target = event.target;
+    if (
+      target instanceof HTMLElement &&
+      (target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.tagName === "SELECT" ||
+        target.isContentEditable)
+    ) {
+      return;
+    }
+    event.preventDefault();
+    if (key === "y" || (key === "z" && event.shiftKey)) runRedo();
+    else runUndo();
+  };
+  document.addEventListener("keydown", onKeyDown);
+
   labelsToggle.addEventListener("change", () => {
     editor.setLabelsVisible(labelsToggle.checked);
   });
@@ -429,6 +524,9 @@ export function mountEditorPanel(editor: SceneEditor, hooks: EditorPanelHooks = 
 
   return {
     refresh,
-    dispose: unsubscribe,
+    dispose: () => {
+      document.removeEventListener("keydown", onKeyDown);
+      unsubscribe();
+    },
   };
 }

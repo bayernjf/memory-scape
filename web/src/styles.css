@@ -651,3 +651,19 @@ input {
     display: none;
   }
 }
+
+.history-row {
+  flex-wrap: wrap;
+}
+
+.history-row .history-info {
+  flex: 1 0 100%;
+  text-align: right;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.memory-item-meta.confirmed {
+  color: #9fe3b2;
+}

@@ -4,14 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
-    <title>忆间 · M0.4 导入导出</title>
+    <title>忆间 · M1.1 编辑完整</title>
   </head>
   <body>
     <div id="app">
       <header class="topbar">
         <div class="brand">
           <span class="brand-mark">忆间</span>
-          <span class="brand-sub">memory-scape · M0.4</span>
+          <span class="brand-sub">memory-scape · M1.1</span>
         </div>
         <div class="scene-title" id="scene-title">未加载场景</div>
         <div class="top-status" id="status">初始化…</div>
@@ -51,7 +51,12 @@
         </section>
 
         <section>
-          <h2>编辑 · M0.4</h2>
+          <h2>编辑 · M1.1</h2>
+          <div class="row history-row">
+            <button id="history-undo" class="ghost" type="button" disabled>撤销</button>
+            <button id="history-redo" class="ghost" type="button" disabled>重做</button>
+            <span class="history-info" id="history-info">0 步</span>
+          </div>
           <div class="editor-toolbar">
             <button data-add-object="box" type="button">+ 盒子</button>
             <button data-add-object="cylinder" type="button">+ 圆柱</button>
@@ -125,6 +130,9 @@
             <button id="memory-save" class="ghost" type="button" disabled>保存修改</button>
             <button id="memory-cancel" class="ghost" type="button" disabled>取消</button>
           </div>
+          <button id="memory-status" class="ghost" type="button" disabled>
+            确认这条记忆
+          </button>
           <label class="file-input compact-file">
             <span>附加媒体（OPFS）</span>
             <input id="memory-media" type="file" accept="image/*,audio/*" disabled />

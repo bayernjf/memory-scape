@@ -6,6 +6,7 @@ import type { LoadedScene } from "../runtime/scene";
 import { Autosave, type AutosaveStatus } from "../storage/autosave";
 import type { ProjectStore } from "../storage/idb";
 import type { MediaStore } from "../storage/opfs";
+import { History } from "./history";
 import { buildMproject, parseMproject, type MprojectMedia } from "../storage/mproject";
 import {
   addMemory as addMemoryCommand,
@@ -33,6 +34,7 @@ import {
 import type {
   MediaRef,
   MemoryEntry,
+  MemoryStatus,
   ProjectState,
   ProxyKind,
   SceneObject,
@@ -82,12 +84,13 @@ export class SceneEditor {
   private readonly visuals = new Map<string, ProxyVisual>();
   private readonly listeners = new Set<() => void>();
   private readonly raycaster = new THREE.Raycaster();
+  private readonly history = new History<ProjectState>(100);
 
   private scene: LoadedScene | null = null;
   private state: ProjectState | null = null;
   private selectedId: string | null = null;
   private transformMode: TransformMode = "translate";
-  private viewMode: ViewMode = "diorama";
+  private viewModeValue: ViewMode = "diorama";
   private gizmo: TransformControls | null = null;
   private pointerStart: { x: number; y: number } | null = null;
   private disposing = false;
@@ -132,6 +135,27 @@ export class SceneEditor {
     return this.transformMode;
   }
 
+  get viewMode(): ViewMode {
+    return this.viewModeValue;
+  }
+
+  get canUndo(): boolean {
+    return this.history.canUndo;
+  }
+
+  get canRedo(): boolean {
+    return this.history.canRedo;
+  }
+
+  historyInfo(): { undoDepth: number; redoDepth: number; undoLabel: string | null; redoLabel: string | null } {
+    return {
+      undoDepth: this.history.undoDepth,
+      redoDepth: this.history.redoDepth,
+      undoLabel: this.history.undoLabel,
+      redoLabel: this.history.redoLabel,
+    };
+  }
+
   get hasMediaStore(): boolean {
     return Boolean(this.options.mediaStore);
   }
@@ -145,6 +169,7 @@ export class SceneEditor {
 
   async attach(scene: LoadedScene): Promise<AttachResult> {
     this.detachScene();
+    this.history.clear();
     this.scene = scene;
     const manifest = scene.manifest;
     this.upSign = manifest.coordinateSystem.up === "-Y" ? -1 : 1;
@@ -175,7 +200,7 @@ export class SceneEditor {
   }
 
   setViewMode(mode: ViewMode): void {
-    this.viewMode = mode;
+    this.viewModeValue = mode;
     if (mode === "first_person") {
       this.gizmo?.detach();
     } else {
@@ -206,10 +231,11 @@ export class SceneEditor {
   }
 
   addObject(kind: ProxyKind, transform?: Transform3D): SceneObject | null {
+    this.assertDiorama("添加物件");
     if (this.state === null) return null;
     const placed = transform ?? this.nextPlacement(kind);
     const { state, object } = addObjectCommand(this.state, { kind, transform: placed });
-    this.state = state;
+    this.commit(state, "添加物件");
     const visual = createProxyVisual(object, this.upSign);
     this.visuals.set(object.id, visual);
     this.root.add(visual.group);
@@ -220,8 +246,11 @@ export class SceneEditor {
   }
 
   removeSelected(): void {
+    this.assertDiorama("删除物件");
     if (this.state === null || this.selectedId === null) return;
     const removedId = this.selectedId;
+    const next = removeObjectCommand(this.state, removedId, nowIso());
+    if (!this.commit(next, "删除物件")) return;
     const visual = this.visuals.get(removedId);
     if (visual) {
       disposeProxyVisual(visual);
@@ -229,16 +258,14 @@ export class SceneEditor {
     }
     this.gizmo?.detach();
     this.selectedId = null;
-    this.state = removeObjectCommand(this.state, removedId, nowIso());
-    this.autosave.schedule(this.state);
     this.notify();
   }
 
   updateObject(id: string, patch: { name?: string; transform?: Transform3D }): void {
+    this.assertDiorama("修改物件");
     if (this.state === null) return;
     const next = updateObjectCommand(this.state, id, patch, nowIso());
-    if (next === this.state) return;
-    this.state = next;
+    if (!this.commit(next, "修改物件")) return;
     const object = next.objects.find((entry) => entry.id === id);
     const visual = this.visuals.get(id);
     if (object && visual) {
@@ -248,7 +275,6 @@ export class SceneEditor {
         visual.group.userData.objectId = object.id;
       }
     }
-    this.autosave.schedule(next);
     this.notify();
   }
 
@@ -280,8 +306,7 @@ export class SceneEditor {
       },
       nowIso(),
     );
-    this.state = state;
-    this.autosave.schedule(state);
+    this.commit(state, "添加记忆");
     this.notify();
     return entry;
   }
@@ -289,19 +314,42 @@ export class SceneEditor {
   updateMemory(id: string, patch: MemoryPatch): void {
     if (this.state === null) return;
     const next = updateMemoryCommand(this.state, id, patch, nowIso());
-    if (next === this.state) return;
-    this.state = next;
-    this.autosave.schedule(next);
+    if (!this.commit(next, "编辑记忆")) return;
+    this.notify();
+  }
+
+  setMemoryStatus(id: string, status: MemoryStatus): void {
+    if (this.state === null) return;
+    const next = updateMemoryCommand(this.state, id, { status }, nowIso());
+    if (!this.commit(next, status === "confirmed" ? "确认记忆" : "退回草稿")) return;
     this.notify();
   }
 
   removeMemory(id: string): void {
     if (this.state === null) return;
     const next = removeMemoryCommand(this.state, id, nowIso());
-    if (next === this.state) return;
-    this.state = next;
-    this.autosave.schedule(next);
+    if (!this.commit(next, "删除记忆")) return;
     this.notify();
+  }
+
+  confirmedCount(): number {
+    return this.state?.memories.filter((memory) => memory.status === "confirmed").length ?? 0;
+  }
+
+  undo(): boolean {
+    if (this.state === null) return false;
+    const entry = this.history.undo(this.state);
+    if (entry === null) return false;
+    this.restore(entry.state);
+    return true;
+  }
+
+  redo(): boolean {
+    if (this.state === null) return false;
+    const entry = this.history.redo(this.state);
+    if (entry === null) return false;
+    this.restore(entry.state);
+    return true;
   }
 
   async attachMedia(memoryId: string, file: File): Promise<MediaRef | null> {
@@ -312,7 +360,14 @@ export class SceneEditor {
     if (!memory) throw new Error(`记忆 ${memoryId} 不存在`);
     const bytes = new Uint8Array(await file.arrayBuffer());
     const asset = await mediaStore.put(bytes, file.type || "application/octet-stream", file.name);
-    this.updateMemory(memoryId, { media: [...memory.media, asset] });
+    const next = updateMemoryCommand(
+      this.state,
+      memoryId,
+      { media: [...memory.media, asset] },
+      nowIso(),
+    );
+    this.commit(next, "附加媒体");
+    this.notify();
     return asset;
   }
 
@@ -365,6 +420,7 @@ export class SceneEditor {
     }
 
     await this.autosave.flush().catch(() => undefined);
+    this.history.clear();
     this.state = archive.project;
     this.selectedId = null;
     this.rebuild();
@@ -381,6 +437,7 @@ export class SceneEditor {
   async clearProject(): Promise<void> {
     if (this.scene === null) return;
     await this.autosave.flush().catch(() => undefined);
+    this.recordHistory("清空项目");
     await this.options.store.remove(this.scene.manifest.sceneId);
     this.state = createProject({
       sceneId: this.scene.manifest.sceneId,
@@ -420,6 +477,35 @@ export class SceneEditor {
     this.detachScene();
   }
 
+  private assertDiorama(action: string): void {
+    if (this.viewModeValue !== "diorama") {
+      throw new Error(`第一人称只读布景，无法${action}；请切回沙盘`);
+    }
+  }
+
+  private recordHistory(label: string): void {
+    if (this.state === null) return;
+    this.history.record(this.state, label);
+  }
+
+  private commit(next: ProjectState, label: string): boolean {
+    if (this.state === null || next === this.state) return false;
+    this.history.record(this.state, label);
+    this.state = next;
+    this.autosave.schedule(next);
+    return true;
+  }
+
+  private restore(state: ProjectState): void {
+    this.state = state;
+    if (this.selectedId !== null && !state.objects.some((object) => object.id === this.selectedId)) {
+      this.selectedId = null;
+    }
+    this.rebuild();
+    this.autosave.schedule(state);
+    this.notify();
+  }
+
   private detachScene(): void {
     this.gizmo?.detach();
     const helper = this.gizmo?.getHelper();
@@ -435,6 +521,7 @@ export class SceneEditor {
     this.scene = null;
     this.state = null;
     this.upSign = 1;
+    this.history.clear();
   }
 
   private rebuild(): void {
@@ -456,7 +543,7 @@ export class SceneEditor {
   }
 
   private attachGizmo(): void {
-    if (this.viewMode !== "diorama" || this.selectedId === null) {
+    if (this.viewModeValue !== "diorama" || this.selectedId === null) {
       this.gizmo?.detach();
       return;
     }
@@ -477,6 +564,7 @@ export class SceneEditor {
     gizmo.addEventListener("dragging-changed", (event) => {
       const dragging = Boolean(event.value);
       this.runtime.setOrbitEnabled(!dragging);
+      if (dragging) this.recordHistory("变换物件");
       if (!dragging) this.commitGizmoTransform();
     });
     gizmo.addEventListener("objectChange", () => this.applyGizmoTransform());

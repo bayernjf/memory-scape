@@ -160,6 +160,23 @@ describe("serialization", () => {
     expect(restored.memories).toHaveLength(10);
   });
 
+  it("confirms and reverts a memory without changing its content", () => {
+    const { state, boxId } = projectWithObjects();
+    const created = addMemory(
+      state,
+      { objectId: boxId, title: "旧沙发", body: "靠窗", year: 1998 },
+      NOW,
+      "memory-1",
+    );
+    const confirmed = updateMemory(created.state, "memory-1", { status: "confirmed" }, NOW);
+    expect(confirmed.memories[0]?.status).toBe("confirmed");
+    expect(confirmed.memories[0]?.title).toBe("旧沙发");
+    expect(confirmed.memories[0]?.body).toBe("靠窗");
+
+    const reverted = updateMemory(confirmed, "memory-1", { status: "draft" }, NOW);
+    expect(reverted.memories[0]?.status).toBe("draft");
+  });
+
   it("rejects unknown schema versions and orphan memories", () => {
     const project = emptyProject();
     expect(() => parseProjectJson(JSON.stringify({ ...project, schemaVersion: "2.0.0" }))).toThrow(
