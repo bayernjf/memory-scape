@@ -12,7 +12,7 @@
 
 1. **容器用 zip，扩展名 `.mproject`**，浏览器内用 `fflate` 同步打包/解包；不引入服务端。
 2. **M0 固定五个条目**：
-   - `project.json`：`format`、`schemaVersion`（0.1.0）、`projectId`、`name`、`sceneRef {sceneId, sceneTitle}`、`createdAt`、`updatedAt`、`exportedAt`；
+   - `project.json`：`format`、`schemaVersion`（0.1.0）、`projectId`、`name`、`sceneRef {sceneId, sceneTitle}`、`createdAt`、`updatedAt`、`exportedAt`；M1.3 起可选 `story`（旧归档无字段仍兼容）；
    - `objects.json`：`{schemaVersion, objects[]}`；
    - `memories.json`：`{schemaVersion, memories[]}`；
    - `provenance.json`：来源计数摘要（仅记忆，M0 物件没有 provenance 字段）；

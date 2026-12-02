@@ -38,6 +38,6 @@ M1.3 的出口是：从已确认记忆生成 55–65 秒、5–7 个镜头的可
 ## 证据
 
 - 代码：`web/src/story/types.ts`、`planner.ts`、`model.ts`、`context.ts`、`panel.ts`
-- 单测：`web/src/story/story.test.ts`（10 项）
+- 单测：`web/src/story/story.test.ts`（10 项）+ `web/src/storage/mproject.test.ts` 故事往返（1 项）
 - 验证：`npm run verify:m1-3`，报告 `web/artifacts/report-m13-story.json`
 - 截图：`web/artifacts/m13-story.png`、`m13-confirmed.png`、`m13-restored.png`
