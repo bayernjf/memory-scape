@@ -3,7 +3,7 @@
 ## 待办登记（标准）
 
 > 本段是本产品唯一活跃待办入口；完成一项改 `done`，并在「最近变更」留证据。
-> 最近同步：2026-12-02（M3.0 收口）
+> 最近同步：2026-12-03（blocker 分层归档）
 
 <!-- tier:todos v1 -->
 | id | title | status | priority | owner | next | evidence | updated |
@@ -15,7 +15,7 @@
 | MS-05 | 采集优先级拍板 | done | p1 | owner | 已定：M0/M1 只消费预生成 `.mscene`，手机视频→3DGS 管线放 P1 | `docs/prd/PRD.md` §8.1 | 2026-12-01 |
 | MS-06 | 隐私模式拍板 | done | p1 | owner | 已定：M1 本地优先（IndexedDB + OPFS），不做账号/云同步；AI/TTS 只发文本、按次授权 | `docs/prd/PRD.md` §8.2、`ADR-0002` | 2026-12-01 |
 | MS-07 | M1 后公开策略拍板 | done | p2 | owner | 2026-12-02 owner 已在 BayJF `src/data/projectCatalog.ts` 的 Tier 3 追加 `memory-scape`；公开策略已定，进入对外展示 | BayJF `src/data/projectCatalog.ts`、`docs/prd/PRD.md` §8.3 | 2026-12-02 |
-| MS-08 | 正式名确认 | open | p2 | owner | 2026-12-02 owner 明确先不管中文名；继续使用「忆间」，不作为 M3 阻塞 | `docs/prd/PRD.md` §8.4 | 2026-12-02 |
+| MS-08 | 正式名确认 | planned | p3 | owner | 2026-12-02 owner 明确先不管中文名；继续使用「忆间」，不作为 M3 阻塞；发布前再拍 | `docs/prd/PRD.md` §8.4 | 2026-12-03 |
 | MS-09 | M0/M1 技术设计与 ADR | done | p1 | self | 技术设计已落；`ADR-0003` 在 M0.1 后选定 Spark 2.4.0；`ADR-0006`～`0011` 固定编辑存储、导出格式、M1.1～M1.4 基线 | `docs/design/M0-M1-技术设计.md`、`docs/decisions/ADR-0001`～`0011` | 2026-12-02 |
 | MS-10 | 双模式方案定稿（沙盘 + 第一人称） | done | p1 | owner | 已定：沙盘为入口/编辑器/分享物，第一人称为进入/体验/轻量录入；共用 SceneGraph；见 `ADR-0005` | `docs/prd/PRD.md` §8.6、`ADR-0005` | 2026-12-01 |
 | MS-11 | M0.1 渲染库对比与 ADR-0003 回写 | done | p1 | self | Spark 2.4.0 vs GaussianSplats3D 0.4.7，同一 playroom-7k 样本；选定 Spark 为 M1 主库，附 M0.2 性能 gate | `docs/design/M0.1-渲染库对比报告.md`、`ADR-0003`、`spikes/m0-1/artifacts/` | 2026-12-02 |
