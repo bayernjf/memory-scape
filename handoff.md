@@ -1,4 +1,4 @@
-# memory-scape — handoff
+# Handoff — memory-scape
 
 ## 待办登记（标准）
 
@@ -38,6 +38,16 @@
 | MS-28 | M2.7b 标签 LOD 与 2D 降级 | done | p1 | self | `lod.ts` 8 单测、`flat.ts` 4 单测；`panel.ts` 记忆/物件标签 LOD（4.35/3.55，12/20 配额，屏幕碰撞）、SVG 2D（65/63 节点边，保留筛选/选中/卡片/键盘/双击）、`setMode`/`setCameraDistance`、WebGL 失败与 contextlost 回退；内置浏览器 `bib` 1016×811 全量/筛选/空结果/模式保持/合成降级通过；`npm test` 19 文件 / 119 测试、`typecheck`、`web:build` 通过 | `web/src/brain/lod.ts`、`flat.ts`、`panel.ts`、`docs/design/M2.7b-标签LOD与2D降级.md`、`docs/design/M2.7b-内置浏览器验证.md` | 2026-12-02 |
 | MS-29 | M3.0 只读分享快照 | done | p1 | self | `.mshare` 自包含包（`share.json` / `world.mworld` / `world.json` / `scenes.json` / `scenes/<sha>.mscene`）；导出当前世界/项目/媒体/场景，独立 IndexedDB 存储与 `?share=` 只读查看；`readOnly` 写守卫、世界面板按钮隐藏、虚拟 origin 场景加载；内置浏览器 `bib` 1280×960 验证 38,404,926 字节 / 1 项目 1 场景 / 2 物件 2 记忆 / 9 节点 7 关联 / 2026 空项目 / 写拦截 / 退出恢复，文件导入通过；`npm test` 21 文件 / 128 测试、`typecheck`、`web:build` 通过 | `web/src/share/`、`web/src/main.ts`、`web/src/editor/editor.ts`、`web/src/world/panel.ts`、`docs/design/M3.0-只读分享快照.md`、`docs/design/M3.0-内置浏览器验证.md` | 2026-12-02 |
 <!-- /tier:todos -->
+
+## 文档地图
+
+- 文档入口：`docs/README.md`。
+- 待办入口：本文件 `## 待办登记（标准）`。
+
+## 归档惯例
+
+- 最近 5 条变更保留在本文件；更早记录滚入 `docs/handoff-archive-YYYY-MM-DD.md`。
+- 归档文件冻结只读，不再追加新决策。
 
 ## 当前状态（2026-12-02）
 
