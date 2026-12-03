@@ -1,9 +1,9 @@
-# memory-scape — handoff
+# Handoff — memory-scape
 
 ## 待办登记（标准）
 
 > 本段是本产品唯一活跃待办入口；完成一项改 `done`，并在「最近变更」留证据。
-> 最近同步：2026-12-02（M3.0 收口）
+> 最近同步：2026-12-03（blocker 分层归档）
 
 <!-- tier:todos v1 -->
 | id | title | status | priority | owner | next | evidence | updated |
@@ -15,7 +15,7 @@
 | MS-05 | 采集优先级拍板 | done | p1 | owner | 已定：M0/M1 只消费预生成 `.mscene`，手机视频→3DGS 管线放 P1 | `docs/prd/PRD.md` §8.1 | 2026-12-01 |
 | MS-06 | 隐私模式拍板 | done | p1 | owner | 已定：M1 本地优先（IndexedDB + OPFS），不做账号/云同步；AI/TTS 只发文本、按次授权 | `docs/prd/PRD.md` §8.2、`ADR-0002` | 2026-12-01 |
 | MS-07 | M1 后公开策略拍板 | done | p2 | owner | 2026-12-02 owner 已在 BayJF `src/data/projectCatalog.ts` 的 Tier 3 追加 `memory-scape`；公开策略已定，进入对外展示 | BayJF `src/data/projectCatalog.ts`、`docs/prd/PRD.md` §8.3 | 2026-12-02 |
-| MS-08 | 正式名确认 | open | p2 | owner | 2026-12-02 owner 明确先不管中文名；继续使用「忆间」，不作为 M3 阻塞 | `docs/prd/PRD.md` §8.4 | 2026-12-02 |
+| MS-08 | 正式名确认 | planned | p3 | owner | 2026-12-02 owner 明确先不管中文名；继续使用「忆间」，不作为 M3 阻塞；发布前再拍 | `docs/prd/PRD.md` §8.4 | 2026-12-03 |
 | MS-09 | M0/M1 技术设计与 ADR | done | p1 | self | 技术设计已落；`ADR-0003` 在 M0.1 后选定 Spark 2.4.0；`ADR-0006`～`0011` 固定编辑存储、导出格式、M1.1～M1.4 基线 | `docs/design/M0-M1-技术设计.md`、`docs/decisions/ADR-0001`～`0011` | 2026-12-02 |
 | MS-10 | 双模式方案定稿（沙盘 + 第一人称） | done | p1 | owner | 已定：沙盘为入口/编辑器/分享物，第一人称为进入/体验/轻量录入；共用 SceneGraph；见 `ADR-0005` | `docs/prd/PRD.md` §8.6、`ADR-0005` | 2026-12-01 |
 | MS-11 | M0.1 渲染库对比与 ADR-0003 回写 | done | p1 | self | Spark 2.4.0 vs GaussianSplats3D 0.4.7，同一 playroom-7k 样本；选定 Spark 为 M1 主库，附 M0.2 性能 gate | `docs/design/M0.1-渲染库对比报告.md`、`ADR-0003`、`spikes/m0-1/artifacts/` | 2026-12-02 |
@@ -38,6 +38,16 @@
 | MS-28 | M2.7b 标签 LOD 与 2D 降级 | done | p1 | self | `lod.ts` 8 单测、`flat.ts` 4 单测；`panel.ts` 记忆/物件标签 LOD（4.35/3.55，12/20 配额，屏幕碰撞）、SVG 2D（65/63 节点边，保留筛选/选中/卡片/键盘/双击）、`setMode`/`setCameraDistance`、WebGL 失败与 contextlost 回退；内置浏览器 `bib` 1016×811 全量/筛选/空结果/模式保持/合成降级通过；`npm test` 19 文件 / 119 测试、`typecheck`、`web:build` 通过 | `web/src/brain/lod.ts`、`flat.ts`、`panel.ts`、`docs/design/M2.7b-标签LOD与2D降级.md`、`docs/design/M2.7b-内置浏览器验证.md` | 2026-12-02 |
 | MS-29 | M3.0 只读分享快照 | done | p1 | self | `.mshare` 自包含包（`share.json` / `world.mworld` / `world.json` / `scenes.json` / `scenes/<sha>.mscene`）；导出当前世界/项目/媒体/场景，独立 IndexedDB 存储与 `?share=` 只读查看；`readOnly` 写守卫、世界面板按钮隐藏、虚拟 origin 场景加载；内置浏览器 `bib` 1280×960 验证 38,404,926 字节 / 1 项目 1 场景 / 2 物件 2 记忆 / 9 节点 7 关联 / 2026 空项目 / 写拦截 / 退出恢复，文件导入通过；`npm test` 21 文件 / 128 测试、`typecheck`、`web:build` 通过 | `web/src/share/`、`web/src/main.ts`、`web/src/editor/editor.ts`、`web/src/world/panel.ts`、`docs/design/M3.0-只读分享快照.md`、`docs/design/M3.0-内置浏览器验证.md` | 2026-12-02 |
 <!-- /tier:todos -->
+
+## 文档地图
+
+- 文档入口：`docs/README.md`。
+- 待办入口：本文件 `## 待办登记（标准）`。
+
+## 归档惯例
+
+- 最近 5 条变更保留在本文件；更早记录滚入 `docs/handoff-archive-YYYY-MM-DD.md`。
+- 归档文件冻结只读，不再追加新决策。
 
 ## 当前状态（2026-12-02）
 
