@@ -49,12 +49,6 @@ npm run typecheck:web && npm run web:build
 
 M0.2 60 s 基准：`npm run measure:m0-2`；产物在 `web/artifacts/`（Git 忽略）。
 
-## 提交
-
-- 英文原子提交：`<type>(<scope>): <subject>`。
-- 提交作者必须是用户本人，禁止 AI co-author trailer。
-- 未授权不得 commit / push；本轮建仓与首次推送已获 owner 明确授权。
-
 ## 全局文档与 Git 规范
 
 - Git 分支、提交、PR：优先读本地 `../bayjf/docs/GIT-CONVENTION.md`；远程/CI 兜底读 [GitHub](https://github.com/bayernjf/bayjf/blob/dev/docs/GIT-CONVENTION.md)。
